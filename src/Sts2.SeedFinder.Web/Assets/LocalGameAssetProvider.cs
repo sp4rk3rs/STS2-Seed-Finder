@@ -196,6 +196,12 @@ public sealed partial class LocalGameAssetProvider : IGameAssetProvider
     public AssetText? TryGetCardText(string slug) =>
         _cardText.TryGetValue(slug, out var t) ? t : null;
 
+    /// <summary>Set once, while loading.</summary>
+    private IReadOnlyDictionary<string, AssetText> PotionText { get; init; } = new Dictionary<string, AssetText>();
+
+    public AssetText? TryGetPotionText(string slug) =>
+        PotionText.TryGetValue(slug, out var t) ? t : null;
+
     public AssetText? TryGetEventText(string slug) =>
         _eventText.TryGetValue(slug, out var t) ? t : null;
 
@@ -296,7 +302,8 @@ public sealed partial class LocalGameAssetProvider : IGameAssetProvider
         return new LocalGameAssetProvider(pck, chosen, status, servable, text,
             cardPaths, cardsServable, cardText, charPaths, charsServable,
             ancientPaths, ancientsServable, eventPaths, eventsServable, eventText,
-            bossPaths, bossesServable, mapIcons);
+            bossPaths, bossesServable, mapIcons)
+        { PotionText = GameText.ReadPotions(pck, vars.Potions) };
     }
 
     /// <summary>

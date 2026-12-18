@@ -53,9 +53,11 @@ public readonly record struct ModelVars(
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, RelicVar>> Relics,
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, RelicVar>> Cards,
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, RelicVar>> Events,
+    IReadOnlyDictionary<string, IReadOnlyDictionary<string, RelicVar>> Potions,
     IReadOnlyDictionary<string, IReadOnlyList<string>> ModelRefs)
 {
     public static ModelVars Empty { get; } = new(
+        new Dictionary<string, IReadOnlyDictionary<string, RelicVar>>(),
         new Dictionary<string, IReadOnlyDictionary<string, RelicVar>>(),
         new Dictionary<string, IReadOnlyDictionary<string, RelicVar>>(),
         new Dictionary<string, IReadOnlyDictionary<string, RelicVar>>(),
@@ -97,6 +99,7 @@ public static partial class RelicVars
         // Events keep their numbers the same way relics do, and their model type names are the
         // slugs we already use (ZenWeaver, ByrdonisNest), so nothing extra has to be mapped.
         var eventModel = sts2.GetType("MegaCrit.Sts2.Core.Models.EventModel");
+        var potionModel = sts2.GetType("MegaCrit.Sts2.Core.Models.PotionModel");
         var stringHelper = sts2.GetType("MegaCrit.Sts2.Core.Helpers.StringHelper")
                            ?? sts2.GetTypes().FirstOrDefault(t => t.Name == "StringHelper");
         var slugify = stringHelper?.GetMethod("Slugify", BindingFlags.Public | BindingFlags.Static);
@@ -105,6 +108,7 @@ public static partial class RelicVars
         var relics = new Dictionary<string, IReadOnlyDictionary<string, RelicVar>>(StringComparer.OrdinalIgnoreCase);
         var cards = new Dictionary<string, IReadOnlyDictionary<string, RelicVar>>(StringComparer.OrdinalIgnoreCase);
         var events = new Dictionary<string, IReadOnlyDictionary<string, RelicVar>>(StringComparer.OrdinalIgnoreCase);
+        var potions = new Dictionary<string, IReadOnlyDictionary<string, RelicVar>>(StringComparer.OrdinalIgnoreCase);
 
         // Populate the game's own model database FIRST, with everything, exactly as `--refresh`
         // does (see GameModels in the CLI). Models resolve each other through that registry in
@@ -163,6 +167,7 @@ public static partial class RelicVars
             var into = relicModel?.IsAssignableFrom(type) == true ? relics
                      : cardModel?.IsAssignableFrom(type) == true ? cards
                      : eventModel?.IsAssignableFrom(type) == true ? events
+                     : potionModel?.IsAssignableFrom(type) == true ? potions
                      : null;
             if (into is null) continue;
 
@@ -206,7 +211,7 @@ public static partial class RelicVars
             catch { /* no references readable for this one */ }
         }
 
-        return new ModelVars(relics, cards, events, refs);
+        return new ModelVars(relics, cards, events, potions, refs);
     }
 
     /// <summary>

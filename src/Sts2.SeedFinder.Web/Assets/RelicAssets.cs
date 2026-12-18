@@ -51,6 +51,9 @@ public interface IGameAssetProvider
     /// <summary>The card's own title and rules text, as the game words them.</summary>
     AssetText? TryGetCardText(string slug) => null;
 
+    /// <summary>The potion's own title and effect, as the game words them.</summary>
+    AssetText? TryGetPotionText(string slug) => null;
+
     /// <summary>Character slugs with portrait art, e.g. <c>ironclad</c>.</summary>
     IReadOnlySet<string> AvailableCharacterSlugs => new HashSet<string>();
 

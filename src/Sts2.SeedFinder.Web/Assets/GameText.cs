@@ -30,6 +30,7 @@ public static partial class GameText
 {
     private const string RelicsJson = "localization/eng/relics.json";
     private const string CardsJson = "localization/eng/cards.json";
+    private const string PotionsJson = "localization/eng/potions.json";
     private const string EventsJson = "localization/eng/events.json";
 
     /// <summary>
@@ -294,11 +295,22 @@ public static partial class GameText
     /// </summary>
     public static IReadOnlyDictionary<string, AssetText> ReadCards(
         GodotPck pck,
-        IReadOnlyDictionary<string, IReadOnlyDictionary<string, RelicVar>>? vars = null)
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, RelicVar>>? vars = null) =>
+        ReadTitled(pck, CardsJson, vars);
+
+    /// <summary>Potion titles and text, which the game stores the same way as cards.</summary>
+    public static IReadOnlyDictionary<string, AssetText> ReadPotions(
+        GodotPck pck,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, RelicVar>>? vars = null) =>
+        ReadTitled(pck, PotionsJson, vars);
+
+    private static IReadOnlyDictionary<string, AssetText> ReadTitled(
+        GodotPck pck, string file,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, RelicVar>>? vars)
     {
         var result = new Dictionary<string, AssetText>(StringComparer.OrdinalIgnoreCase);
 
-        var raw = pck.Read(CardsJson);
+        var raw = pck.Read(file);
         if (raw is null) return result;
 
         try
