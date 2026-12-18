@@ -105,7 +105,7 @@ state they are merged, which keeps the search from blowing up. Gold is checked i
 
 **Limits.** Events, HP, potions, most relic side effects and Kaleidoscope cards are not modelled,
 and the whole route predictor has not yet been checked against a played run. Surviving the fights
-is up to you. Treat a route as a strong lead, not a guarantee.
+is up to you. Findings are not guaranteed to be accurate.
 
 ### Elite and gold goals
 
@@ -123,7 +123,7 @@ walk keeps, for each room, only the routes that no other route beats on both gol
 
 `Web/wwwroot/app.js`, `Core/SeedSearcher.cs`
 
-A **Standard / Dread** switch. Dread is the game's own mode, not a modifier.
+A **Standard / Dread** switch. 
 All its effects happen in combat, and it is always Ascension 10, so a Dread run generates exactly
 like an A10 Standard run. The switch pins the ascension at 10 so you cannot set up a search no
 Dread run could produce, and copied seeds are labelled "(Dread)".
@@ -189,8 +189,6 @@ and **50 / 95 / 99% scan sizing**.
 - **Middle:** the running search's details and its results as they come in.
 - **Right:** your saved seeds.
 - Clicking a seed anywhere opens its full breakdown in a pop-up, without pausing the search.
-- Every colour is taken from the Slay the Spire 2 title art. The difficulty bar blends the
-  characters' portrait colours.
 
 **How it works.** The redesign is two add-on files, `layout.js` and `layout.css`, loaded after
 `app.js`. `app.js` still owns every filter, the search and how a seed is drawn. `layout.js` only
@@ -229,7 +227,6 @@ search finds its matches on the CPU in milliseconds. So every search now starts 
 away. If it is still running once the GPU is ready, the rest of the seed range is handed to the
 GPU. The range is cut at the handover, so every seed is still checked exactly once and the results
 are identical. The app also prepares the most-used GPU kernels in the background when it starts.
-Easy searches went from about 8 seconds to about 0.3 seconds to their first matches.
 
 ### How the GPU search was made faster
 
@@ -265,40 +262,12 @@ Easy searches went from about 8 seconds to about 0.3 seconds to their first matc
   uses all CPU cores. Map path-pruning finds duplicate route segments by looking only where two
   paths split and meet again, rather than listing every route.
 
-The October work before that added the first quick GPU filter and faster card matching.
-
 ### Measurements
 
 See [README.md](../README.md#benchmarks-this-project-vs-the-original-v211) for the comparison with
-the original v2.1.1. The full scan-speed results from the December benchmark (test project
-`--bench`, same laptop, GPU idle, identical matches, before = this project's build before the
-December work):
-
-| Search | Before | Now | Faster by |
-|---|---:|---:|---:|
-| Ancient + shop + chest relic | 16.1M seeds/s | 7.02B seeds/s | 437x |
-| Specialized: ten Claws | 43.8M seeds/s | 4.85B seeds/s | 111x |
-| Draft cards + chest relic | 40.0M seeds/s | 3.24B seeds/s | 81x |
-| Draft cards + ancient, boss and chest relics | 44.9M seeds/s | 1.79B seeds/s | 40x |
-| Nine Draft cards + Specialized | 207M seeds/s | 5.40B seeds/s | 26x |
-| Eight Draft cards + Specialized | 328M seeds/s | 5.34B seeds/s | 16x |
-| Seven chests in a row | 541M seeds/s | 3.01B seeds/s | 5.6x |
-| Shop only | 5.41M seeds/s | 7.64M seeds/s | 1.4x |
-| Route search (Mind Blast route, GPU narrowed) | 129K seeds/s | 62.1M seeds/s | 481x |
-| Route search (Chemical X route, CPU) | 267 seeds/s | 39.8K seeds/s | 149x |
-
-Shop-only searches were not part of the speed work. The chest-streak kernels now run at 85 to 94%
-of the card's measured limit for simply hashing seeds and reading forty draws (`--ceiling`), so
-there is little left to gain there on this hardware.
-
-Earlier (October) measurements, same machine, three-run medians, identical matches:
-
-| Search | Before | After |
-|---|---:|---:|
-| Eight Draft cards + Specialized | 387M seeds/s | 803M seeds/s |
-| Five Draft cards + Specialized | 398M seeds/s | 789M seeds/s |
-| Eight Draft cards only | 88M seeds/s | 309M seeds/s |
-| Eight Insanity cards + Specialized | 1.07B seeds/s | 1.37B seeds/s |
+the original v2.1.1. The chest-streak kernels run at 85 to 94% of the card's measured limit for
+simply hashing seeds and reading forty draws (`--ceiling`), so there is little left to gain there
+on this hardware.
 
 ---
 
