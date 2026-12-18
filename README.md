@@ -40,15 +40,38 @@ The additions and changes listed below are mine ([sp4rk3rs](https://github.com/s
 
 ## Benchmarks: this project vs the original v2.1.1
 
-Measured on 2026-12-18 on one laptop, with nothing else using the GPU: Ryzen 9 6900HS, Radeon RX 6700S laptop GPU (OpenCL, gfx1032),
-.NET SDK 10.0.100, game branch beta (v0.115.0). It is expected that most people will have similar results, but better GPUs should be faster. 
+Measured on 2026-12-18 on one laptop, with nothing else using the GPU: Ryzen 9 6900HS, Radeon
+RX 6700S laptop GPU, game branch beta (v0.115.0). It is expected that most people will have
+similar results, but better GPUs should be faster.
 
-**How it was measured.** The original is Alejandro's v2.1.1 release. Both ran the same
-`sts2seed` command with `--branch beta --start 1000000 --players 2` plus the search's own flags.
-Each run lasted at least a minute (65 to 74 seconds), and seeds per second is the seeds scanned
-divided by the whole run time, startup included. The original ran on its CPU search; this project
-ran on the GPU. The searches were made strict enough that matches are rare, so the test measures
-searching rather than printing results. Every seed the original found, this project found too.
+### Time until 10 matches
+
+What a player actually waits for: start a search and time it until 10 matches are found,
+startup included. Solo Ironclad, median of 3 runs. The original ran on its CPU search; this
+project starts on the CPU and brings in the GPU if the search is still going.
+
+| Search | How rare | Original | This project | Faster by |
+|---|---:|---:|---:|---:|
+| Neow relic | 1 in 10 | 0.28 s | 0.30 s | even |
+| Neow relic + shop relic | 1 in 267 | 0.32 s | 0.36 s | even |
+| Neow + card + chest relic | 1 in 131K | 1.37 s | 0.84 s | 1.6x |
+| Ten Draft cards + Specialized | 1 in 2M | 2.6 s | 2.0 s | 1.3x |
+| Neow + shop + card + two chests + boss | 1 in 20M | 22.7 s | 14.5 s | 1.6x |
+| Ten Draft cards + Specialized + chest | 1 in 100M | 143 s | 13.2 s | 11x |
+| The same + two bosses | 1 in 896M | ~25 min* | 21 s | ~72x |
+| Ten Draft cards + Specialized + two chests | 1 in 4.4B | ~1 h 49 min* | 43 s | ~150x |
+
+\* Projected from the original's measured speed, since it passed the 10-minute limit.
+
+The two versions check seeds in a different order, so they find different first matches and small
+gaps (under 2x) partly come down to luck. Each version confirmed every seed the other found.
+
+### Search speed over a minute
+
+Both versions ran the same search for 65 to 74 seconds; seeds per second is seeds scanned divided
+by the whole run time, startup included. These searches are strict enough that matches are rare,
+so this measures searching rather than printing results. Every seed the original found, this
+project found too.
 
 | Search | Original (CPU) | This project (GPU) | Faster by |
 |---|---:|---:|---:|
