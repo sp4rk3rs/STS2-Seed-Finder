@@ -36,7 +36,7 @@ The additions and changes listed below are mine ([sp4rk3rs](https://github.com/s
 
 ## Benchmarks: this project vs the original v2.1.1
 
-Measured on 2026-12-17 on one laptop: Ryzen 9 6900HS, Radeon RX 6700S 4 GB (OpenCL, gfx1032),
+Measured on 2026-12-17 on one laptop: Ryzen 9 6900HS, Radeon RX 6700S laptop GPU (OpenCL, gfx1032),
 .NET SDK 10.0.100, game branch beta (v0.115.0).
 
 **How it was measured.** The original is the unmodified v2.1.1 release source, built with
