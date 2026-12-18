@@ -104,6 +104,10 @@ pool is a host constant; the counterpart removals are a five-row table keyed by 
 rolled (`NeowPrefilterView.RemovedMask`); and the coin flips append in a fixed order. The
 Large Capsule skip is a `continue`, not a burned draw, because it genuinely removes a draw.
 
+**The odds sample uses the same planner** (`OddsSampler.cs`, 2026-12-18). Behind the match estimate it
+counts matches in up to a billion seeds through `PlanNow` and the full CPU check. The planner serves
+one scan at a time, so anything that starts a search must call `SearchHistory.StopSampling` first.
+
 **Not ported: treasure chests, and Ancient OFFERS.** Both for structural reasons, not lack of
 time. An Ancient's offer runs `AncientOffers.Branches`, which returns variable-length branch
 sets — the GPU filters on which Ancient turns up and the CPU decides what it offers. Chests are

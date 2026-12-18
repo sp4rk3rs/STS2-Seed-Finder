@@ -49,10 +49,12 @@ public sealed class SearchHistory
         public Task? Worker;
         public CancellationTokenSource? Stop;
         public readonly Lazy<SearchOddsEstimate> Estimate = new(() => SearchOddsPredictor.Estimate(data.Criteria));
+        public string? OddsKey;
     }
     private readonly object _gate = new();
     private readonly Dictionary<string, Job> _jobs = new();
     private readonly GpuSearchPlanner _planner;
+    private readonly OddsSampler _sampler;
     private readonly Func<GameRules, string> _versionOf;
     public static JsonSerializerOptions CreateJsonOptions() => new(JsonSerializerDefaults.Web)
     {
@@ -71,6 +73,7 @@ public sealed class SearchHistory
     {
         DirectoryPath = Path.GetFullPath(directory);
         _planner = planner;
+        _sampler = new OddsSampler(planner);
         _versionOf = versionOf;
         Directory.CreateDirectory(DirectoryPath);
         foreach (string file in Directory.EnumerateFiles(DirectoryPath, "*.json"))
@@ -116,12 +119,51 @@ public sealed class SearchHistory
         scanned = (d.Next - d.Start).ToString(), total = (d.End - d.Start).ToString(),
     };
 
+    private string OddsKey(SearchCriteria criteria) => JsonSerializer.Serialize(criteria, _json);
+
+    /// <summary>Clear the background sample away, for anything that wants the computer to itself.</summary>
+    public void StopSampling() => _sampler.Stop();
+
+    /// <summary>The estimate for these settings so far, with its large sample started or kept going.</summary>
+    public SearchOddsEstimate SampleOdds(SearchCriteria criteria, CancellationToken ct)
+    {
+        string key = OddsKey(criteria);
+        while (true)
+        {
+            // Held so that no search can start between the check and the sample.
+            lock (_gate)
+            {
+                if (_jobs.Values.Any(j => j.Worker?.IsCompleted == false))
+                    throw new ArgumentException("Stop the active search before estimating new settings.");
+                if (_sampler.Continue(key) is { } estimate) return estimate;
+            }
+            QuickOdds(criteria, ct);
+        }
+    }
+
+    /// <summary>The quick figure, or a better one if these settings have been sampled already.</summary>
+    public SearchOddsEstimate QuickOdds(SearchCriteria criteria, CancellationToken ct)
+    {
+        // Another settings' sample would only slow this one down.
+        _sampler.Stop();
+        string key = OddsKey(criteria);
+        if (_sampler.Known(key) is { } known) return known;
+        var quick = SearchOddsPredictor.Estimate(criteria, ct);
+        _sampler.Open(key, criteria, quick);
+        return quick;
+    }
+
+    /// <summary>What the large sample made of a search's odds, or the quick figure if it never ran.</summary>
+    private SearchOddsEstimate Odds(Job job) =>
+        _sampler.Known(job.OddsKey ??= OddsKey(job.Data.Criteria)) ?? job.Estimate.Value;
+
     public object Get(string id)
     {
         var d = Read(id);
+        var odds = Odds(Find(id));
         return new { summary = Summary(d), d.UiState, d.ResultsPerRun, count = d.ScanCount.ToString(),
-            estimate = WithSpeed(Find(id).Estimate.Value, d.Criteria, d),
-            observation = SearchPlanning.Observe(d.Next - d.Start, d.Seeds.Length, Find(id).Estimate.Value) };
+            estimate = WithSpeed(odds, d.Criteria, d),
+            observation = SearchPlanning.Observe(d.Next - d.Start, d.Seeds.Length, odds) };
     }
 
     /// <summary>Which kinds of requirement a search has. Searches asking for the same kinds run at about the same speed.</summary>
@@ -193,6 +235,7 @@ public sealed class SearchHistory
         lock (_gate)
         {
             EnsureIdle();
+            _sampler.Stop();
             var job = new Job(data);
             _ = job.Estimate.Value;
             Save(data);
@@ -207,6 +250,7 @@ public sealed class SearchHistory
         lock (_gate)
         {
             EnsureIdle();
+            _sampler.Stop();
             var job = Find(id);
             lock (job.Gate)
             {
@@ -412,7 +456,22 @@ public static class SearchHistoryApi
                 var q = new QueryCollection(QueryHelpers.ParseQuery(request.Query));
                 var (criteria, _, _) = Query.BuildCriteria(q, config["Saves:Directory"]);
                 history.ValidateRunCompatibility?.Invoke(criteria);
-                var estimate = await Task.Run(() => SearchOddsPredictor.Estimate(criteria, ct), ct);
+                var estimate = await Task.Run(() => history.QuickOdds(criteria, ct), ct);
+                return Results.Json(history.WithSpeed(estimate, criteria));
+            }
+            catch (Exception ex) when (ex is ArgumentException or OverflowException)
+            { return Results.BadRequest(new { error = ex.Message }); }
+        });
+        // Asked again and again by a page that is showing these settings. The sample runs only while it is.
+        routes.MapPost("/estimate/sample", async (EstimateSearchRequest request, IConfiguration config, CancellationToken ct) =>
+        {
+            try
+            {
+                if (request.Query.Length > 100_000) throw new ArgumentException("Search settings are too large.");
+                var q = new QueryCollection(QueryHelpers.ParseQuery(request.Query));
+                var (criteria, _, _) = Query.BuildCriteria(q, config["Saves:Directory"]);
+                history.ValidateRunCompatibility?.Invoke(criteria);
+                var estimate = await Task.Run(() => history.SampleOdds(criteria, ct), ct);
                 return Results.Json(history.WithSpeed(estimate, criteria));
             }
             catch (Exception ex) when (ex is ArgumentException or OverflowException)

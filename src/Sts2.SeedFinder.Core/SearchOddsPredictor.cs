@@ -13,6 +13,8 @@ public sealed record SearchOddsEstimate(
     public RequirementImpact[] Impacts { get; init; } = [];
     /// <summary>How fast this search is expected to run here, or null before anything has been measured.</summary>
     public double? SeedsPerSecond { get; init; }
+    /// <summary>The large background sample this came from, or null for the quick first figure.</summary>
+    public OddsSampling? Sampling { get; init; }
 }
 
 /// <summary>
@@ -26,6 +28,50 @@ public static class SearchOddsPredictor
     {
         var estimate = EstimateBasic(c, cancellationToken);
         return estimate with { Impacts = RequirementInsights.Analyze(c, estimate, cancellationToken) };
+    }
+
+    /// <summary>
+    /// Where every sample starts. Fixed and well inside the space, so repeated edits give the same
+    /// figure without sampling the start of a user's actual saved range.
+    /// </summary>
+    public static ulong SampleStart(ulong space, ulong count) => Math.Min(1329023578038374493UL, space - count);
+
+    /// <summary>
+    /// What to count in a sample of <paramref name="goal"/> seeds to improve on
+    /// <paramref name="quick"/>, or null when there is nothing to gain: the figure is already exact
+    /// arithmetic, or it is arithmetic for something too rare to see in that many seeds.
+    /// </summary>
+    public static OddsSamplePlan? PlanSample(SearchCriteria c, SearchOddsEstimate quick, ulong goal, CancellationToken ct = default)
+    {
+        if (quick.Method == "model" && quick.ProbabilityHigh <= quick.ProbabilityLow * 1.02) return null;
+        var whole = new OddsSamplePlan(c, 1, 1, quick, []);
+        bool modelled = c.StartingCards.Count > 0 || c.Specialized.Count > 0 || c.ChestStreak > 0;
+        // Counting the search itself needs no assumption about how its parts go together.
+        if (!modelled || quick.ProbabilityLow * goal >= 100) return whole;
+        var rest = c with { StartingCards = [], Specialized = [], ChestStreak = 0, ChestStreakJuzu = false };
+        // A streak that needs the bracelet has no arithmetic for getting it, only a count can tell.
+        if (c.ChestStreakJuzu) return whole;
+        if (RequirementInsights.AsksNothing(rest)) return null;
+        var model = Calculate(RequirementInsights.CustomOnly(c) with { RunItems = [], ChestStreak = c.ChestStreak }, ct);
+        return new(rest, model.ProbabilityLow, model.ProbabilityHigh, quick,
+            [.. model.Notes, "Starting cards or chest streaks this rare are worked out, not counted. The other filters were counted in the sample, and the two are multiplied as if independent."]);
+    }
+
+    /// <summary>The estimate that <paramref name="hits"/> matches in <paramref name="samples"/> seeds gives.</summary>
+    public static SearchOddsEstimate Refine(OddsSamplePlan plan, long samples, long hits)
+    {
+        var (low, high) = Interval(samples, hits);
+        string counted = hits == 0
+            ? $"No matches in {samples:N0} sampled seeds, so the odds are rarer than that can measure. Only the least number of seeds to expect is shown."
+            : $"Counted by running the real check on {samples:N0} seeds. The range is the 95% statistical uncertainty of that count. It is not a countdown or a guarantee.";
+        var result = Result(plan.Whole ? "sample" : "model+sample", true, low * plan.FactorLow, high * plan.FactorHigh,
+            (int)samples, (int)hits, [.. plan.Notes, counted]);
+        return result with
+        {
+            SeedSpace = plan.Quick.SeedSpace, SeedSpaceExact = plan.Quick.SeedSpaceExact,
+            SeedsPerSecond = plan.Quick.SeedsPerSecond,
+            Impacts = RequirementInsights.Rebase(plan.Quick.Impacts, result),
+        };
     }
 
     internal static SearchOddsEstimate EstimateBasic(SearchCriteria c, CancellationToken cancellationToken)
@@ -276,24 +322,24 @@ public static class SearchOddsPredictor
     {
         ulong space = SeedCodec.SpaceSize(c.SeedLength) ?? throw new ArgumentException("Seed space is too large to estimate.");
         int count = (int)Math.Min(c.RunItems.Count>0 ? 128UL : c.GoldTotal>0 ? 512UL : 4096UL, space);
-        // A fixed dispersed starting location makes repeated edits reproducible without
-        // sampling the start of a user's actual saved range or advancing their checkpoint.
-        ulong start = Math.Min(1329023578038374493UL, space - (ulong)count);
+        ulong start = SampleStart(space, (ulong)count);
         int hits = SeedSearcher.Search(c, start, (ulong)count, int.MaxValue, cancellationToken: ct).Count();
         ct.ThrowIfCancellationRequested();
-        double low, high;
-        if (hits == 0) { low = 0; high = AtLeastOne(1 - Math.Pow(0.05, 1d / count), 1); }
-        else
-        {
-            const double z = 1.959963984540054;
-            double p = hits / (double)count, denominator = 1 + z * z / count;
-            double centre = (p + z * z / (2 * count)) / denominator;
-            double margin = z * Math.Sqrt(p * (1 - p) / count + z * z / (4d * count * count)) / denominator;
-            low = Math.Max(0, centre - margin); high = Math.Min(1, centre + margin);
-        }
+        var (low, high) = Interval(count, hits);
         return Result("sample", true, low, high, count, hits,
             [hits == 0 ? $"No matches in the {count:N0}-seed sample. The full search may still find seeds; this sample cannot measure very rare requirements. Only an optimistic seed-count limit is shown."
                 : "Sample estimate with a 95% statistical interval. Rare searches need more evidence; this is not a countdown or a guarantee."]);
+    }
+
+    /// <summary>The 95% range for a rate seen as <paramref name="hits"/> in <paramref name="count"/>.</summary>
+    private static (double Low, double High) Interval(long count, long hits)
+    {
+        if (hits == 0) return (0, AtLeastOne(1 - Math.Pow(0.05, 1d / count), 1));
+        const double z = 1.959963984540054;
+        double n = count, p = hits / n, denominator = 1 + z * z / n;
+        double centre = (p + z * z / (2 * n)) / denominator;
+        double margin = z * Math.Sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator;
+        return (Math.Max(0, centre - margin), Math.Min(1, centre + margin));
     }
 
     private static SearchOddsEstimate Result(string method, bool complete, double low, double high, int samples, int hits, string[] notes)

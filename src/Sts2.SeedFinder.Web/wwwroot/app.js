@@ -4043,6 +4043,7 @@ let estimateTimer = null, estimateRevision = 0, estimateController = null;
 let observedOdds = null, savedCriteriaQuery = null, savedNext = null, estimateRenderKey = null;
 let planConfidence = .95, planData = null, planKey = null, planRevision = 0, planController = null;
 let planApplied = false, planMessage = '', impactOpen = false, notesOpen = false;
+let difficultyShown = 0;
 
 function oddsQuery() {
   const q = buildQuery();
@@ -4104,6 +4105,7 @@ function renderEstimate(estimate) {
   track.setAttribute('aria-valuetext',label + (estimate.meanSeedsHigh == null ? ', estimate uncertain' : ''));
   track.title = 'Difficulty uses a logarithmic scale of average seeds for one match; full red means one trillion seeds or more. This is not scan progress.';
   const fill = el('div','difficulty-fill'); track.appendChild(fill); box.append(header,track);
+  fill.style.width = difficultyShown + '%'; difficultyShown = difficulty;   // moves on from where it was
   requestAnimationFrame(() => {fill.style.width = difficulty + '%'; fill.style.backgroundColor = `hsl(${120*(1-difficulty/100)} 60% 48%)`;});
   if (estimate.meanSeedsHigh == null) box.appendChild(el('p','hint','Minimum difficulty only: the odds are still too uncertain to measure reliably.'));
   const values = el('div','estimate-values');
@@ -4116,6 +4118,7 @@ function renderEstimate(estimate) {
   if (target > 1) value('Average seeds for ' + target.toLocaleString() + ' matches',
     estimateRange(estimate.meanSeedsLow * target, estimate.meanSeedsHigh == null ? null : estimate.meanSeedsHigh * target));
   box.appendChild(values);
+  const sampled = el('p','estimate-sampled'); sampled.id = 'estimateSampled'; box.appendChild(sampled); renderSampled();
   const observed = el('div','estimate-observed'); observed.id = 'estimateObserved'; box.appendChild(observed);
 
   const planner = el('div','estimate-planner');
@@ -4158,6 +4161,50 @@ function renderEstimate(estimate) {
   if (estimate.seedSpace && estimate.meanSeedsLow > estimate.seedSpace)
     box.appendChild(el('p','hint','The estimate exceeds the entire seed space. A matching seed may not exist.'));
   renderObserved(); renderExpectedTime(); requestPlan();
+}
+
+/** How many seeds the odds were counted on, which grows in the background after the first figure. */
+function renderSampled() {
+  const line=$('#estimateSampled'), s=estimateValue?.sampling; if (!line) return;
+  line.hidden = !s || s.state==='exact'; if (line.hidden) return;
+  const found=`${s.hits.toLocaleString()} ${s.hits===1?'match':'matches'}`, seeds=estimateNumber(s.samples), goal=estimateNumber(s.goal);
+  line.textContent = s.state==='running' && !searchRunning
+      ? `Checking more seeds in the background: ${seeds} of ${goal}, ${found} so far.`
+    : s.state==='enough' ? `Counted on ${seeds} seeds: ${found}, enough to settle the odds.`
+    : s.state==='time' ? `Counted on ${seeds} seeds: ${found}. These requirements are too slow to check on ${goal}.`
+    : s.state==='failed' ? `Counted on ${seeds} seeds: ${found}. The background check stopped early.`
+    : `Counted on ${seeds} seeds: ${found}.`;
+}
+
+/** Everything the panel shows of an estimate. The same text means there is nothing to redraw. */
+function estimateText(e) {
+  return JSON.stringify([e.method, e.seedsPerSecond > 0, estimateRange(e.meanSeedsLow,e.meanSeedsHigh), estimateRange(e.seeds95Low,e.seeds95High)]);
+}
+
+/**
+ * Keep the server's large sample going while these settings are on screen, and take up each better
+ * figure. It stops by itself soon after nobody asks.
+ */
+async function followSample(revision, query) {
+  for (let failures = 0; failures < 3;) {
+    await new Promise(done => setTimeout(done, 700));
+    if (revision !== estimateRevision || searchRunning) return;
+    try {
+      const response = await fetch('/api/searches/estimate/sample', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({query}), signal:estimateController.signal});
+      const data = await response.json();
+      if (revision !== estimateRevision || searchRunning || !response.ok) return;
+      failures = 0;
+      const ended = !['running','paused'].includes(data.sampling?.state), changed = estimateText(data) !== estimateText(estimateValue);
+      if (changed || ended) { estimateValue = data; renderEstimate(data); }
+      // Between redraws only the count moves, so buttons and open sections stay put.
+      else { estimateValue = {...estimateValue, sampling:data.sampling}; renderSampled(); }
+      if (ended) return;
+    } catch (error) {
+      if (revision !== estimateRevision || error.name === 'AbortError') return;
+      failures++;
+    }
+  }
 }
 
 /**
@@ -4297,6 +4344,7 @@ async function refreshEstimate() {
     if (revision !== estimateRevision) return;
     if (!response.ok) throw Error(data.error || 'Could not estimate this search.');
     estimateValue = data; renderEstimate(data);
+    followSample(revision, query);
   } catch (error) {
     if (revision !== estimateRevision || error.name === 'AbortError') return;
     $('#searchEstimate').replaceChildren(el('strong',null,'Match estimate'), el('p','hint',error.message));

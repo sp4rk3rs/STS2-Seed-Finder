@@ -24,6 +24,8 @@ if (args.Contains("--gpu")) { GpuRegression.Run(); return; }
 if (args.Contains("--chest-total")) { ChestTotalRegression.Run(args); return; }
 if (args.Contains("--route-goals")) { RouteGoalRegression.Run(args); return; }
 if (args.Contains("--chest-streak")) { ChestStreakRegression.Run(); return; }
+if (args.Contains("--odds-sample")) { OddsSampleRegression.Run(); return; }
+if (args.Contains("--odds-speed")) { OddsSampleRegression.Speed(args); return; }
 if (args.Contains("--odds")) { PredictorRegression.Run(); return; }
 if (args.Contains("--planning")) { PlanningRegression.Run(); return; }
 if (args.Contains("--copies")) { CopyRegression.Run(); return; }

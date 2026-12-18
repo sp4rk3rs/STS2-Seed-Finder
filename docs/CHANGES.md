@@ -154,7 +154,7 @@ overwritten. Searches made on another game version are not resumed.
 ## Odds and planning
 
 `Core/SearchOddsPredictor.cs`, `Core/SearchPlanning.cs`, `Core/CopyOdds.cs`,
-`Core/RequirementInsights.cs`
+`Core/RequirementInsights.cs`, `Core/OddsSample.cs`, `Gpu/OddsSampler.cs`
 
 **What it does.** Before you search, a **match estimate** shows the odds per seed, the average
 number of seeds to the first match, seeds needed for a 95% chance, and the chance within your
@@ -166,9 +166,12 @@ and **50 / 95 / 99% scan sizing**.
 
 - Draft and Insanity odds are calculated exactly from the card pools, rarities and copy counts,
   using sums that stay accurate for very small probabilities.
-- Every other requirement is estimated by running the real check on a sample of 4,096 seeds, all
-  requirements together so their interactions are kept. A sample with no matches reports "too rare
-  to estimate" instead of making up a number.
+- Every other requirement is estimated by running the real check on sample seeds, all
+  requirements together so their interactions are kept. A quick sample of 4,096 seeds gives the
+  first figure. While the settings stay on screen, the app keeps counting matches in the background
+  (`Gpu/OddsSampler.cs`, on the GPU where the filters allow it) and the odds sharpen as it goes. It
+  stops at a billion seeds, at 40,000 matches, after two minutes for slow filters, or when a search
+  starts. A sample with no matches reports "too rare to estimate" instead of making up a number.
 - Observed vs predicted uses a 95% Jeffreys interval, which stays honest when a search stops early
   at a result target, and only flags a mismatch after 20 or more matches.
 - "What makes this difficult" recomputes the odds with each requirement removed in turn.
@@ -295,7 +298,7 @@ dotnet run -c Release --project tests/Sts2.SeedFinder.Tests            # core ch
 dotnet run -c Release --project tests/Sts2.SeedFinder.Tests -- <flag>
 ```
 
-Flags: `--chest-streak`, `--chest-total`, `--pause`, `--quick`, `--gpu`, `--odds`, `--planning`,
+Flags: `--chest-streak`, `--chest-total`, `--pause`, `--quick`, `--gpu`, `--odds`, `--odds-sample`, `--planning`,
 `--copies`, `--favorites`, `--run-search`, `--routes`, `--reward-state`, `--gold-budget`,
 `--gold-components`, `--deck-state`, `--draft-deck`, `--unknown-rooms`, `--unknown-components`,
 `--chest-owners`, `--bench`, `--ceiling`. Add `--beta` to test the beta branch's rules.

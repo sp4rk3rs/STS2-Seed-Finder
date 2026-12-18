@@ -31,6 +31,7 @@
 .difficulty-fill { height:100%; width:0; border-radius:8px; background:hsl(120 55% 48%); transition:width .4s ease, background-color .4s ease; }
 .difficulty-track.uncertain { background:repeating-linear-gradient(135deg,var(--bg-3),var(--bg-3) 6px,var(--bg-2) 6px,var(--bg-2) 12px); }
 .estimate-observed { margin-top:8px; padding-top:6px; border-top:1px solid var(--border); font-size:12px; }
+.estimate-sampled { margin:6px 0 0; font-size:12px; color:var(--text-1); }
 .estimate-warning { color:var(--warn); }
 .copy-tile { display:flex; flex-direction:column; gap:4px; min-width:0; }
 .copy-tile .tile { width:100%; flex:1; }

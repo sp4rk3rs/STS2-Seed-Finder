@@ -850,6 +850,7 @@ app.MapGet("/api/search", async (HttpContext http, IConfiguration config) =>
     // The pre-filter only narrows which indices get examined; every one it yields still goes
     // through the same criteria chain, so an accelerated search and a plain one return the
     // same set. Reported to the client so the UI can say which engine ran.
+    searchHistory.StopSampling();
     var planner = app.Services.GetRequiredService<Sts2.SeedFinder.Gpu.GpuSearchPlanner>();
     var progress = new SearchProgress();
     var search = new Sts2.SeedFinder.Gpu.StagedSearch(new Lazy<Sts2.SeedFinder.Gpu.GpuSearchPlanner>(planner));

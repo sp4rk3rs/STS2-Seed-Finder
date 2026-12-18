@@ -3,7 +3,13 @@ using Sts2.SeedFinder.Core.Cards;
 namespace Sts2.SeedFinder.Core;
 
 public sealed record RequirementImpact(string Change, double? FactorLow, double? FactorHigh,
-    double MeanSeedsLow, double? MeanSeedsHigh, string? Note);
+    double MeanSeedsLow, double? MeanSeedsHigh, string? Note)
+{
+    /// <summary>The factor is exact arithmetic, so a better baseline moves the seed counts and not it.</summary>
+    internal bool Paired { get; init; }
+    /// <summary>Nothing was measured for this row.</summary>
+    internal bool Unmeasured { get; init; }
+}
 
 internal static class RequirementInsights
 {
@@ -81,7 +87,7 @@ internal static class RequirementInsights
                     result.Add(new(candidate.Label, low, high,
                         baseline.MeanSeedsLow * (customBaseline.ProbabilityHigh / after.ProbabilityHigh),
                         baseline.MeanSeedsHigh * (customBaseline.ProbabilityLow / after.ProbabilityLow),
-                        "Seed-count comparison; changing requirements can also change scan speed."));
+                        "Seed-count comparison; changing requirements can also change scan speed.") { Paired = true });
                 }
                 else
                 {
@@ -98,15 +104,33 @@ internal static class RequirementInsights
                 // Removing a payload/pick dependency can make an otherwise valid search's
                 // hypothetical settings incoherent. Explain that row instead of failing all odds.
                 result.Add(new(candidate.Label, null, null, baseline.MeanSeedsLow, baseline.MeanSeedsHigh,
-                    "This change also needs another dependent requirement adjusted."));
+                    "This change also needs another dependent requirement adjusted.") { Unmeasured = true });
             }
         }
-        return result.OrderByDescending(x => x.FactorLow.HasValue
+        return Ranked(result);
+    }
+
+    /// <summary>The same comparisons against a better figure for the search itself.</summary>
+    internal static RequirementImpact[] Rebase(RequirementImpact[] rows, SearchOddsEstimate now) =>
+        Ranked(rows.Select(row =>
+        {
+            if (row.Unmeasured) return row with { MeanSeedsLow = now.MeanSeedsLow, MeanSeedsHigh = now.MeanSeedsHigh };
+            if (row.Paired) return row with { MeanSeedsLow = now.MeanSeedsLow / row.FactorHigh!.Value,
+                MeanSeedsHigh = now.MeanSeedsHigh / row.FactorLow!.Value };
+            double? low = row.MeanSeedsHigh is { } most ? now.MeanSeedsLow / most : null;
+            double? high = now.MeanSeedsHigh / row.MeanSeedsLow;
+            return row with { FactorLow = low, FactorHigh = high,
+                Note = low is null || high is null ? "Too few sample matches to measure the effect precisely." : "Approximate comparison from sampled odds." };
+        }));
+
+    private static RequirementImpact[] Ranked(IEnumerable<RequirementImpact> rows)
+    {
+        return rows.OrderByDescending(x => x.FactorLow.HasValue
             ? x.FactorHigh.HasValue ? Math.Sqrt(x.FactorLow.Value) * Math.Sqrt(x.FactorHigh.Value) : x.FactorLow.Value : 0).ToArray();
     }
 
     private static string Slot(int slot) => slot < 0 ? "any player" : $"P{slot + 1}";
-    private static SearchCriteria CustomOnly(SearchCriteria c) => c with { Relic = null, NeowRelicsWanted = [],
+    internal static SearchCriteria CustomOnly(SearchCriteria c) => c with { Relic = null, NeowRelicsWanted = [],
         AllStar = [], Draft = [], ChestStreak = 0, ChestStreakJuzu = false, ChestTotal = 0, EliteCount = 0, GoldTotal = 0, Act1 = null, Ancients = [], Bosses = [], Events = [], Cards = [], ShopRelicsWanted = [], ChestRelicsWanted = [] };
     internal static bool AsksNothing(SearchCriteria c) =>
         c.NeowCriteria.Count == 0 && c.Act1 is null && !c.NeedsRun && c.Cards.Count == 0
