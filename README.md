@@ -75,7 +75,8 @@ Short version here. [docs/CHANGES.md](docs/CHANGES.md) explains how each one wor
 - **Route search preview (experimental).** One route through Acts 1 to 3 that collects the cards
   and relics you ask for, within a gold budget, shown on the real map. Events are not modelled
   yet, so findings are not 100% confident.
-- **Dread mode.** A Standard/Dread switch that pins Ascension 10 and limits searches based on Dread's changes.
+- **Dread mode.** A Standard/Dread switch. Dread runs are always Ascension 10, so the switch locks
+  the ascension and the search options follow A10's rules, such as its two final bosses in Act 3.
 - **Clearer results view.**
 - **A working, much faster GPU search** (see the benchmarks above), with a self-test that falls back
   to the CPU on a card that gets arithmetic wrong.
@@ -109,8 +110,8 @@ sts2seed --help                                         # every option
 Everything else about how the app works (your save file and unlocks, Main vs Beta, what
 to do after a game update, the command line and the project layout) is covered in
 [Alejandro's original README](https://github.com/AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder/blob/main/README.md),
-and all of it applies here too. Problems with this project's features can be voiced via **Report a
-problem** in this app's header, not on the original.
+and all of it applies here too. Please report problems with this project here, using **Report a
+problem** in the app's header, not on the original project.
 
 ## License
 
