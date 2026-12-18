@@ -3107,15 +3107,12 @@ function renderChests() {
     .map(c => c.act)
     .filter(act => chestRowsFor(act) > state.players);
 
-  const hint = $('#chestHint');
   if (over.length) {
-    hint.classList.add('warn');
-    setHint('#chestHint',
+    setWarning('#chestHint',
       `Act ${over.join(' and ')}'s chest holds one relic per player, so a ${state.players}-player `
       + 'lobby cannot have that many named in it. Remove one, or add a player.');
     return;
   }
-  hint.classList.remove('warn');
   setHint('#chestHint', '');
 }
 
@@ -4423,39 +4420,72 @@ async function followSample(revision, query) {
 
 /**
  * How long the next match should take, and the rest of the matches this search is after. The speed
- * is what this search is doing right now; before it has started, what similar searches did here.
+ * is what this search is doing; before it has started, what similar searches did here.
  */
 function renderExpectedTime() {
   const line=$('#expectedTime'); if (!line) return;
   const rate=estimateRate ?? estimateValue?.seedsPerSecond;
-  const say=(...parts)=>line.replaceChildren(el('span',null,'Expected time: '),...parts);
+  const say=(...parts)=>{ steadyTime=null; line.replaceChildren(el('span',null,'Expected time: '),...parts); };
   if (!estimateValue) { say(estimatePending ? 'working it out…' : estimateFailed ? 'not available for these settings' : 'add a requirement first'); return; }
   if (!(rate>0)) { say('measuring speed…'); return; }
-  // Enough real matches beat a prediction.
-  const found=observedOdds?.found ?? 0, checked=observedOdds?.checked ?? 0;
-  const seen=found>=5 && observedOdds.meanSeeds>0;
-  const high=estimateValue.meanSeedsHigh, least=found===0 && high==null;
+
+  const found=observedOdds?.found ?? 0, checked=observedOdds?.checked ?? 0, high=estimateValue.meanSeedsHigh;
   const guess=high==null ? estimateValue.meanSeedsLow : Math.sqrt(estimateValue.meanSeedsLow*high);
-  // A long dry spell says a match is rarer than predicted.
-  const mean=seen ? observedOdds.meanSeeds : Math.max(guess,checked/(found+1));
+  // The prediction counts as this many matches already seen, more when it is better pinned down, so
+  // real matches and dry spells take over from it bit by bit and no single match moves the time much.
+  const weight={'very high':20,high:10,medium:5,low:2}[estimateAccuracy(estimateValue)] ?? 1;
+  const each=steadySeconds((checked+weight*guess)/(found+weight)/rate, estimateQueryKey);
+
   const target=Math.min(10000,Math.max(1,Number($('#results').value)||1)), left=searchRunning && searchLeft>0 ? searchLeft : target;
-  const time=n=>{ const t=estimateDuration(mean*n/rate); return least ? 'at least ' + (t.startsWith('<') ? '1 s' : t) : t.startsWith('<') ? t : '~' + t; };
-  say(el('b',null,time(1)), searchRunning ? ' to the next seed' : ' for one seed',
+  const least=found===0 && high==null, now=performance.now();
+  const mode=JSON.stringify([searchRunning,currentSearchId,least,target]);
+  // The count of matches left can drop many times a second on an easy search.
+  if (searchRunning && steadyTime.mode===mode && now-steadyTime.drawn<2000) return;
+  steadyTime.mode=mode; steadyTime.drawn=now;
+
+  const time=n=>{ const t=estimateDuration(each*n); return least ? 'at least ' + (t.startsWith('<') ? '1 s' : t) : t.startsWith('<') ? t : '~' + t; };
+  line.replaceChildren(el('span',null,'Expected time: '), el('b',null,time(1)), searchRunning ? ' to the next seed' : ' for one seed',
     ...(left>1 ? [' · ', el('b',null,time(left)), ` for ${left.toLocaleString()}${searchRunning ? ' more' : ''}`] : []));
 }
 
-// The last few seconds of checkpoints, so the time follows the speed the search has now rather than
-// its average since it began. A saved search carries hours of older history.
+/**
+ * Settles the time for one match, so the line reads as one figure and not as every wobble behind
+ * it. It drifts towards the newest value and what is shown changes only once it is 10% out. A change
+ * of more than three times that lasts, such as the GPU taking over, is taken up at once.
+ */
+let steadyTime=null, steadyTimer=null;
+function steadySeconds(latest, key) {
+  const now=performance.now()/1000;
+  if (steadyTime?.key!==key) steadyTime={key,value:latest,shown:latest,at:now,since:null,mode:null,drawn:0};
+  const t=steadyTime, gap=Math.log(latest/t.value), far=Math.log(3);
+  t.since = Math.abs(gap)>far ? t.since ?? now : null;
+  if (t.since!==null && now-t.since>=3) { t.value=t.shown=latest; t.since=null; }
+  else t.value*=Math.exp(Math.max(-far,Math.min(far,gap))*(1-Math.exp(-(now-t.at)/(searchRunning ? 20 : 4))));
+  t.at=now;
+  if (Math.abs(Math.log(t.value/t.shown))>.1) t.shown=t.value;
+
+  // A running search calls this again by itself. Otherwise keep going until the figure has settled.
+  clearTimeout(steadyTimer);
+  if (!searchRunning && Math.abs(Math.log(latest/t.shown))>.1) steadyTimer=setTimeout(renderExpectedTime,1000);
+  return t.shown;
+}
+
+// The last minute of checkpoints, not the average since the search began: a saved search carries
+// hours of older history. A lasting change of speed shows in the last ten seconds and drops the rest.
 let speedWindow=[], searchLeft=0, estimatePending=false, estimateFailed=false;
 function currentSpeed(d) {
   const scanned=Number(d.scanned), seconds=d.seconds;
   const last=speedWindow.at(-1);
   if (last && (last.id!==currentSearchId || scanned<last.scanned || seconds<last.seconds)) speedWindow=[];
   if (!speedWindow.length || speedWindow.at(-1).seconds<seconds) speedWindow.push({id:currentSearchId,scanned,seconds});
-  while (speedWindow.length>2 && seconds-speedWindow[1].seconds>=10) speedWindow.shift();
-  const first=speedWindow[0];
-  if (seconds-first.seconds>=1 && scanned>first.scanned) return (scanned-first.scanned)/(seconds-first.seconds);
-  return seconds>0 && scanned>0 ? scanned/seconds : null;
+  while (speedWindow.length>2 && seconds-speedWindow[1].seconds>=60) speedWindow.shift();
+  // Warming up, the first moments say nothing about the speed to come.
+  if (searchRunning && seconds<2) return null;
+  const since=from=>seconds-from.seconds>=1 && scanned>from.scanned ? (scanned-from.scanned)/(seconds-from.seconds) : null;
+  const minute=since(speedWindow[0]), recentAt=speedWindow.findLastIndex(x=>seconds-x.seconds>=10);
+  const recent=recentAt>0 ? since(speedWindow[recentAt]) : null;
+  if (minute && recent && Math.abs(Math.log(recent/minute))>Math.log(2)) { speedWindow.splice(0,recentAt); return recent; }
+  return minute ?? (seconds>0 && scanned>0 ? scanned/seconds : null);
 }
 
 function renderObserved() {
