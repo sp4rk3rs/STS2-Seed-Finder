@@ -5,6 +5,12 @@ Neow relics, card rewards, shops, chests, Ancients, bosses, custom-run starting 
 row, and whole routes through the first three acts. Searches run on your GPU and check billions of
 seeds a second.
 
+> **Disclaimer.** This is an unofficial fan-made tool. I do not own Slay the Spire 2 or anything
+> in it. Slay the Spire 2, its name, art, cards, relics, text and all other game content are the
+> property of [Mega Crit](https://www.megacrit.com/). This project is not affiliated with, endorsed
+> by or sponsored by Mega Crit. No game files, art or text are included here; the app reads them
+> from your own installed copy of the game.
+
 ## Credits
 
 This project would not exist without two others. Please check them out.
@@ -23,8 +29,7 @@ This project would not exist without two others. Please check them out.
 > one. It is a great choice for single-player seeds.
 
 Also: `MegaRandom` is xoshiro256\*\* (Blackman & Vigna, public domain) by way of Redzen (MIT,
-© Colin D. Green). Not affiliated with or endorsed by Mega Crit. Slay the Spire 2 and its assets
-are theirs.
+© Colin D. Green).
 
 My additions and changes are by Parker ([sp4rk3rs](https://github.com/sp4rk3rs)). They are listed
 below, and [docs/CHANGES.md](docs/CHANGES.md) explains how each one works.
