@@ -4,7 +4,7 @@ StS2 Seed Finder starts from
 [StS2 Multiplayer Seed Finder](https://github.com/AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder)
 **v2.1.1** by Alejandro Gonzalez-Anleo Alonso (commit `82f9166`, game v0.111.1 main and v0.115.0
 beta). Support for those game versions was already in v2.1.1. Everything below was added on top by
-Parker. The original's history is kept in git, and its MIT license and copyright notice are in
+me. The original's history is kept in git, and its MIT license and copyright notice are in
 [LICENSE](../LICENSE).
 
 Paths are under `src/Sts2.SeedFinder.*` unless they start with `tests/`.
@@ -208,7 +208,7 @@ page never stops one.
 
 `Gpu/OpenClWrappingArithmetic.cs`, `Gpu/GpuSeedScan.cs`
 
-- **OpenCL overflow fix.** The GPU library (ILGPU) writes C#'s wrap-around 64-bit maths as
+- **OpenCL overflow fix.** The GPU library (ILGPU) writes C#'s wrap-around 64-bit math as
   signed arithmetic in OpenCL, where overflow is undefined. AMD's compiler uses that freedom and
   gets the seed hash wrong. This project makes it emit unsigned arithmetic, which wraps the same
   way C# does.
@@ -244,7 +244,7 @@ Easy searches went from about 8 seconds to about 0.3 seconds to their first matc
 - **A small kernel per search.** One kernel containing every possible test needs registers for
   all of them, which slows everything. Each kind of search now gets a kernel with only its own
   tests, compiled the first time it is used.
-- **Whole numbers instead of decimals.** Consumer graphics cards run 64-bit decimal maths at a
+- **Whole numbers instead of decimals.** Consumer graphics cards run 64-bit decimal math at a
   sixteenth of integer speed or worse. Random draws are now worked out with integers, and only the
   rare draw (about one in a billion) that lands within rounding distance of an answer takes the
   exact decimal route, so results are identical.
