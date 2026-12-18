@@ -62,29 +62,29 @@ Short version here. [docs/CHANGES.md](docs/CHANGES.md) explains how each one wor
 
 - **A working, much faster GPU search** (see the benchmarks above), with a self-test that falls back
   to the CPU on a card that gets the maths wrong.
+- **Odds and planning.** Before you search: the odds per seed, seeds to the first match, how many
+  seeds give a 50/95/99% chance, a difficulty bar, and which requirement makes it hardest.
+- **Saved searches with pause and resume.** Every search is saved to disk. Stop & save keeps every
+  match so far, and Resume carries on from the next unchecked seed, so no seed is checked twice.
+  Export downloads all matches.
+- **Saved fun seeds.** Bookmark a result with a name and notes, and come back to it later.
+- **Draft and Insanity starting cards.** Search these custom modes for the cards each player
+  starts with.
+- **Route search preview (experimental).** One route through Acts 1 to 3 that collects the cards
+  and relics you ask for, within a gold budget, shown on the real map. Events are not modelled
+  yet, so findings are not 100% confident.
+- **A regression and benchmark test suite** in `tests/Sts2.SeedFinder.Tests`.
 - **A redesigned interface.** Everything fits on one screen: pick characters by portrait, add only
   the search filters you need from a "Search parameters" menu, watch the search and its results in
   the middle, and keep your saved seeds on the right. Click any seed to inspect it in a pop-up
   without stopping the search. The colours come from the Slay the Spire 2 title art.
 - **Chests in a row and chests in total.** Find a route with at least N treasure rooms in a row in
   one act (with or without Juzu Bracelet), or at least N in total across the run.
-- **Route search preview (experimental).** One route through Acts 1 to 3 that collects the cards
-  and relics you ask for, within a gold budget, shown on the real map. Events are not modelled
-  yet, so findings are not 100% confident.
-- **Odds and planning.** Before you search: the odds per seed, seeds to the first match, how many
-  seeds give a 50/95/99% chance, a difficulty bar, and which requirement makes it hardest.
-- **Saved searches with pause and resume.** Every search is saved to disk. Stop & save keeps every
-  match so far, and Resume carries on from the next unchecked seed, so no seed is checked twice.
-  Export downloads all matches.
-- **Draft and Insanity starting cards.** Search these custom modes for the cards each player
-  starts with.
 - **Easier card reward searches.** Ask for cards anywhere in a player's first three card rewards
   instead of naming the exact fight. Require every card you list or just one of them, and ask for
   two or more copies of a card.
-- **Saved fun seeds.** Bookmark a result with a name and notes, and come back to it later.
 - **Dread mode.** A Standard/Dread switch. Dread runs are always Ascension 10, so the switch locks
   the ascension and the search options follow A10's rules.
-- **A regression and benchmark test suite** in `tests/Sts2.SeedFinder.Tests`.
 
 ---
 
