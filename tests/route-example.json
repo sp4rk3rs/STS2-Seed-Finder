@@ -1,0 +1,219 @@
+{
+  "route": [
+    {
+      "act": 1,
+      "row": 1,
+      "column": 6,
+      "room": "Monster"
+    },
+    {
+      "act": 1,
+      "row": 2,
+      "column": 5,
+      "room": "Monster"
+    },
+    {
+      "act": 1,
+      "row": 3,
+      "column": 6,
+      "room": "Monster"
+    },
+    {
+      "act": 1,
+      "row": 4,
+      "column": 7,
+      "room": "Monster"
+    },
+    {
+      "act": 1,
+      "row": 5,
+      "column": 7,
+      "room": "Monster"
+    },
+    {
+      "act": 1,
+      "row": 6,
+      "column": 7,
+      "room": "Monster"
+    },
+    {
+      "act": 1,
+      "row": 7,
+      "column": 7,
+      "room": "Monster"
+    },
+    {
+      "act": 1,
+      "row": 8,
+      "column": 7,
+      "room": "Elite"
+    },
+    {
+      "act": 1,
+      "row": 9,
+      "column": 7,
+      "room": "Treasure"
+    },
+    {
+      "act": 1,
+      "row": 10,
+      "column": 7,
+      "room": "RestSite"
+    },
+    {
+      "act": 1,
+      "row": 11,
+      "column": 6,
+      "room": "Monster"
+    },
+    {
+      "act": 1,
+      "row": 12,
+      "column": 5,
+      "room": "Monster"
+    },
+    {
+      "act": 1,
+      "row": 13,
+      "column": 6,
+      "room": "Monster"
+    },
+    {
+      "act": 1,
+      "row": 14,
+      "column": 5,
+      "room": "Monster"
+    },
+    {
+      "act": 1,
+      "row": 15,
+      "column": 4,
+      "room": "RestSite"
+    },
+    {
+      "act": 1,
+      "row": 16,
+      "column": 4,
+      "room": "Boss"
+    },
+    {
+      "act": 2,
+      "row": 0,
+      "column": 4,
+      "room": "Ancient"
+    },
+    {
+      "act": 2,
+      "row": 1,
+      "column": 5,
+      "room": "Monster"
+    },
+    {
+      "act": 2,
+      "row": 2,
+      "column": 6,
+      "room": "Shop"
+    },
+    {
+      "act": 2,
+      "row": 3,
+      "column": 6,
+      "room": "Monster"
+    },
+    {
+      "act": 2,
+      "row": 4,
+      "column": 6,
+      "room": "Monster"
+    },
+    {
+      "act": 2,
+      "row": 5,
+      "column": 6,
+      "room": "Monster"
+    },
+    {
+      "act": 2,
+      "row": 6,
+      "column": 7,
+      "room": "Monster"
+    },
+    {
+      "act": 2,
+      "row": 7,
+      "column": 6,
+      "room": "Shop"
+    },
+    {
+      "act": 2,
+      "row": 8,
+      "column": 7,
+      "room": "Treasure"
+    },
+    {
+      "act": 2,
+      "row": 9,
+      "column": 6,
+      "room": "RestSite"
+    },
+    {
+      "act": 2,
+      "row": 10,
+      "column": 7,
+      "room": "Elite"
+    },
+    {
+      "act": 2,
+      "row": 11,
+      "column": 7,
+      "room": "RestSite"
+    },
+    {
+      "act": 2,
+      "row": 12,
+      "column": 7,
+      "room": "Elite"
+    },
+    {
+      "act": 2,
+      "row": 13,
+      "column": 6,
+      "room": "Monster"
+    },
+    {
+      "act": 2,
+      "row": 14,
+      "column": 7,
+      "room": "RestSite"
+    },
+    {
+      "act": 2,
+      "row": 15,
+      "column": 4,
+      "room": "Boss"
+    },
+    {
+      "act": 3,
+      "row": 0,
+      "column": 4,
+      "room": "Ancient"
+    },
+    {
+      "act": 3,
+      "row": 1,
+      "column": 3,
+      "room": "Monster"
+    },
+    {
+      "act": 3,
+      "row": 2,
+      "column": 3,
+      "room": "Shop"
+    }
+  ],
+  "matches": [],
+  "instructions": [
+    "This diagram reproduces the supplied route coordinates. Follow Act 1, then Act 2, then Act 3.",
+    "Required relic, card, Ancient and event choices were not included in the pasted route. Use the seedfinder result’s accompanying choices and conditions; they cannot be inferred from room coordinates alone."
+  ]
+}

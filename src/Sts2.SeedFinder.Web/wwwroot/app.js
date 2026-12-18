@@ -9,6 +9,7 @@ const el = (tag, cls, text) => {
 };
 
 let catalog = null;
+let runCatalog = { relics: [], cards: [], coverage: [] };
 
 // This machine's own profile, once /api/profile answers. Held because the epoch sheet offers
 // this account's code for sending to somebody else, which is the same exchange in reverse.
@@ -36,13 +37,21 @@ function defaultState() {
     // you play, not what you are looking for.
     branch: null,
     players: 2, characters: ['Ironclad', 'Silent'], act1: 'any', ascension: 0,
+    // 'standard' or 'dread'. Dread is the game's own mode, not a modifier: it locks the run to
+    // Ascension 10. A Dread run with your own seed is started from the Custom Run screen (its Game
+    // mode dropdown), which can also tick modifiers, so those stay available. Everything else it does
+    // (each act's dominion, the stronger bosses, an Ascender's Bane on entering acts 2 and 3)
+    // happens in combat or after the deck predicates are read, and draws nothing the finder
+    // predicts. So for generation a Dread run IS an A10 Standard run; this switch exists to pin
+    // those two facts so a search cannot be set up that no Dread run could produce.
+    gameMode: 'standard',
     // Neow requirements, one per row: { relic, require, cards }. A list for the same reason
     // the Ancients are one, each row carrying its own slot rule. `cards` is only ever filled
     // for the two relics that hand cards over, and naming one says that player takes it.
     neow: [],
     // Which Neow option each player is assumed to take, by slot: '' for nothing that draws
-    // cards. Not a criterion — it asks nothing of the seed, it says how to READ that player's
-    // card rewards, because ten of Neow's options draw off the same stream first.
+    // cards. A manual choice also fills the matching Neow offer requirement so the seed
+    // can supply that pick; its draw cost determines how to read the fight rewards.
     neowPicks: [],
     // Which slots of `neowPicks` the user has set themselves, by slot. An untouched slot is
     // purely derived from the Neow requirements and is refilled on every redraw; a touched one
@@ -58,8 +67,15 @@ function defaultState() {
     // bag, the acts included.
     epochs: [],
     ancients: [], bosses: [], events: [], cards: [], shops: [], chests: [],
+    runItems: [],
+    runThroughAct: 3, runMaxStates: 50000, runUnknownRooms: false, runFirstRun: false,
+    // Minimum chests in a row on one route, or 0 for no requirement.
+    chestStreak: 0, chestJuzu: false,
+    // Minimum chests in TOTAL on one route, across the acts searched, or 0 for no requirement.
+    chestTotal: 0,
     // Exact by default: a pick's badge means the fight it names until the user says otherwise.
-    cardOrder: 'exact',
+    cardOrder: 'unordered', cardMatch: 'all',
+    startingMode: '', startingCards: [], startingMatch: 'all',
     // Keyed by act, NOT stored on each chest row. How far the shared bag had been drained when
     // the party reached a chest is one fact about the run, so every relic named for that chest
     // has to be read at the same drain count. See ChestSatisfies.
@@ -78,10 +94,6 @@ function defaultState() {
     // which is possible: each of the five draws sees the whole pool again.
     allStarOn: false,
     allStar: [],
-    // Draft offers ten rewards of three and the player takes one from each, so this is up to ten
-    // wanted slugs per slot, and they have to land in DIFFERENT rewards to all be takeable.
-    draftOn: false,
-    draft: [],
     otherModsOn: false,
     specialized: [],
     // Which CharacterCards tickboxes are on, by character name. Lobby-wide, but what each adds
@@ -592,6 +604,12 @@ let pickerResolve = null;
 // fights and simply leave.
 let pickerMulti = null;
 
+function cardCopies(picks) {
+  const counts = new Map();
+  for (const slug of picks ?? []) if (slug) counts.set(slug, (counts.get(slug) ?? 0) + 1);
+  return [...counts].map(([slug,count]) => ({slug,count}));
+}
+
 /**
  * Opens the picker.
  *
@@ -662,8 +680,9 @@ function openPicker(title, groups, kind = 'relic', multi = null) {
           const full = pickerMulti.chosen.length >= pickerMulti.max;
           // Judged at the position the NEXT pick would take, which is the fight it would name.
           // The same card can be illegal as fight 1 and legal as fight 3.
-          const blocked = pickerMulti.disableAt?.(r, pickerMulti.chosen.length, pickerMulti.chosen)
-            ?? false;
+          const limit = typeof pickerMulti.copyLimit === 'function' ? pickerMulti.copyLimit(r) : pickerMulti.copyLimit;
+          const blocked = (pickerMulti.disableAt?.(r, pickerMulti.chosen.length, pickerMulti.chosen) ?? false)
+            || (limit != null && held.length >= limit);
 
           if (held.length > 0) {
             tile.classList.add('is-picked');
@@ -773,7 +792,7 @@ function openPicker(title, groups, kind = 'relic', multi = null) {
    * the one-card case behaving exactly as it always has: click to pick, click again to undo.
    * A second copy is only ever added through the stepper, so it cannot happen by accident.
    */
-  function toggle(item, filter) {
+  function toggle(item, filter, delta = 1) {
     const chosen = pickerMulti.chosen;
     if (chosen.includes(item.slug)) {
       for (let i = chosen.length - 1; i >= 0; i--)
@@ -820,7 +839,7 @@ function openPicker(title, groups, kind = 'relic', multi = null) {
       else i++;
     }
 
-    if (chosen.length >= pickerMulti.max) { $('#picker').close(); return; }
+    if (!pickerMulti.copies && chosen.length >= pickerMulti.max) { $('#picker').close(); return; }
     render(filter);
   }
 }
@@ -928,10 +947,8 @@ const INFO = {
       { lead: 'The first room of a run is always a fight, and each player rolls their own reward '
             + 'for it, so fight 1 needs no assumptions.' },
       { h: 'What the rows mean' },
-      `Pick up to ${MAX_FIGHT} cards per player: the first is fight 1, the next fight 2, then `
-        + 'fight 3.',
-      'Exact order pins each pick to the fight beside it. Any order still wants one card per '
-        + 'fight, it just stops caring which, so it is the looser ask and the faster search.',
+      'Anywhere searches all nine offered cards across the first three fights. Select as many alternatives as you want; All needs every selected card and Any needs at least one selected card per player.',
+      'All can request up to nine distinct offered cards. This does not promise you can collect them all: normally you take one card from each fight. Exact fights optionally assigns up to three picks to specific fights.',
       { h: 'What has to be true when you play' },
       'Every fight after the first assumes you walk straight into the next monster room, with no '
         + `shop, elite, event or rest between, so all ${MAX_FIGHT} have to be consecutive.`,
@@ -994,13 +1011,13 @@ const INFO = {
   },
 
   modifiers: {
-    title: 'Modifiers',
+    title: 'Custom run modifiers',
     body: () => [
       { lead: 'Slay the Spire 2 Custom runs can be started with modifiers ticked on. This panel '
             + 'is where you tell the finder which ones, because a Custom run is a different kind '
             + 'of run rather than another filter on this one.' },
       { h: 'What is supported' },
-      'Four have their own controls and are predicted in full: Specialized, Draft, All Star, and '
+      'Five have their own controls and are predicted in full: Draft, Insanity, Specialized, All Star, and '
         + 'adding another character\u2019s cards. Each has its own "?" with the detail. Seven more '
         + 'sit behind a single switch at the bottom, because they change nothing this tool '
         + 'predicts and so one of them on is the same as all seven.',
@@ -1009,7 +1026,7 @@ const INFO = {
       { h: 'They combine' },
       'Tick as many as your lobby has. The ones that hand out cards do it in the game\u2019s own '
         + 'order, off the same per-player stream the fight card rewards come from, so the rewards '
-        + 'below are read from after them. Specialized spends one draw, All Star five and Draft '
+        + 'below are read from after them. Specialized spends one draw, All Star five, Insanity thirty and Draft '
         + 'sixty, and the card panel accounts for whichever are on.',
       { h: 'What it does to Neow' },
       'A Custom run has no Neow offer at all. The game replaces the three options with one forced '
@@ -1033,6 +1050,26 @@ const INFO = {
     ],
   },
 
+  startingDeck: {
+    title: 'Draft and Insanity',
+    body: () => [
+      { lead: 'These two replace your starting deck, so only one of them can be on. Set each '
+            + 'player’s character, choose a starting mode, then select the cards you want.' },
+      { h: 'Draft' },
+      'Ten rounds offer three cards each, and you keep one from each. All selected cards means there '
+        + 'is a way to pick every requested card, with one pick per round. Any selected card means at '
+        + 'least one choice appears. Results show all ten rounds.',
+      'Draft uses the plain base rarity odds, so a Rare can appear in any round, including the first. '
+        + 'Another character’s added cards can turn up here too.',
+      { h: 'Insanity: 30 random cards' },
+      'The starting deck is thirty independent draws from your own character’s pool and may include '
+        + 'duplicates. All requires every selected card at least once; Any requires at least one.',
+      { h: 'Other effects' },
+      'Both also remove Pandora’s Box from the relic bags. Fight rewards include the draws spent '
+        + 'generating the starting cards.',
+    ],
+  },
+
   specialized: {
     title: 'Specialized',
     body: () => [
@@ -1050,28 +1087,6 @@ const INFO = {
         + 'its card a different way from a reward, one the added pools are not applied to, so '
         + 'the two can be on together without the starting card changing.',
       'Verified against a real custom run, with the saved deck as the oracle.',
-    ],
-  },
-
-  draft: {
-    title: 'Draft',
-    body: () => [
-      { lead: 'Draft replaces your starting deck with ten card rewards of three, taken one after '
-            + 'another at the start of the run. You keep one card from each, and you cannot '
-            + 'skip, so you come away with exactly ten.' },
-      { h: 'What the seed decides, and what you do' },
-      'The seed fixes all thirty cards on offer and which reward each sits in. Which ten you '
-        + 'come away with is your choice, so a pick here is a claim about what is REACHABLE '
-        + 'rather than about what you end up holding.',
-      'Two cards you ask for have to turn up in different rewards, because taking one closes '
-        + 'that reward. Asking for the same card twice asks for it in two of the ten.',
-      { h: 'Rares behave differently here' },
-      'A fight reward starts with the rare chance pushed below zero, which is why fight 1 can '
-        + 'never offer one. Draft rolls against the plain base odds instead, and never moves that '
-        + 'counter, so a Rare can appear in any of the ten rewards, including the first.',
-      'Because it moves no counter, it also leaves your later fight rewards starting from the '
-        + 'normal odds. It spends sixty draws, so those rewards shift along, and the panel '
-        + 'accounts for that.',
     ],
   },
 
@@ -1192,7 +1207,7 @@ function setHint(sel, text) {
 
 /** Whether this lobby is a Custom run at all, from either half of the panel. */
 function anyModifier() {
-  return state.specializedOn === true || state.allStarOn === true || state.draftOn === true
+  return state.specializedOn === true || state.allStarOn === true || !!state.startingMode
     || state.otherModsOn === true || state.charCards.length > 0;
 }
 
@@ -1238,14 +1253,6 @@ function inertModifiers() {
  * that was already there. It is also the honest reading of the switch: the user is saying some of
  * these are on, and which ones cannot change the answer.
  */
-/** The wanted draftable cards, one parameter each. The server derives the modifier. */
-function appendDraft(q) {
-  if (!state.draftOn) return;
-  state.draft.forEach((cards, i) => {
-    for (const slug of cards ?? []) q.append('draft', `${i + 1}:${slug}`);
-  });
-}
-
 /** The wanted AllStar cards, one parameter each. The server derives the modifier from them. */
 function appendAllStar(q) {
   if (!state.allStarOn) return;
@@ -1254,8 +1261,9 @@ function appendAllStar(q) {
   });
 }
 
-function appendOtherModifiers(q) {
-  if (state.otherModsOn) for (const m of inertModifiers()) q.append('modifier', m.slug);
+function appendModifiers(q) {
+  for (const m of enabledModifiers()) if (m.slug !== 'character_cards') q.append('modifier', m.slug);
+  appendAllStar(q);
 
   // Its own parameter rather than ?modifier, because this one modifier is five tickboxes and
   // each carries a character. The server derives the modifier itself from a non-empty list.
@@ -1267,7 +1275,7 @@ function enabledModifiers() {
   return (catalog.modifiers ?? []).filter(m =>
     (state.specializedOn && m.slug === 'specialized')
     || (state.allStarOn && m.slug === 'all_star')
-    || (state.draftOn && m.slug === 'draft')
+    || m.slug === state.startingMode
     || (state.charCards.length > 0 && m.slug === 'character_cards')
     || (state.otherModsOn && m.inert));
 }
@@ -1276,7 +1284,7 @@ function enabledModifiers() {
  * What those modifiers cost every player's card-reward stream before their first fight.
  *
  * Null would mean one of them has no countable cost, which the panel cannot currently produce
- * since only Specialized is offered; it is handled anyway so this does not become a silent zero
+ * with the supported modifiers; it is handled anyway so this does not become a silent zero
  * the day another one is.
  */
 function modifierDraws() {
@@ -1297,7 +1305,8 @@ function modifierDraws() {
 function cardPoolOwn(slot) {
   const c = state.characters[slot];
   const cards = (c && catalog.cardPools.find(p => p.character === c)?.cards) || [];
-  return state.players === 1 ? cards.filter(card => !card.multiplayerOnly) : cards;
+  const unavailable = new Set((state.epochs[slot] || myProfile)?.unavailableCards || []);
+  return cards.filter(card => !unavailable.has(card.slug) && (state.players !== 1 || !card.multiplayerOnly));
 }
 
 /** Cards Specialized could hand this slot: their whole own pool, since it ignores rarity. */
@@ -1306,6 +1315,7 @@ function specializedPoolFor(slot) {
 }
 
 function renderModifiers() {
+  renderStartingCards();
   const box = $('#specialized');
   hideTip();
   box.replaceChildren();
@@ -1316,13 +1326,7 @@ function renderModifiers() {
   ], state.specializedOn ? 'on' : 'off', v => {
     state.specializedOn = v === 'on';
     if (!state.specializedOn) state.specialized = [];
-    renderModifiers();
-    // Turning it on takes Neow away, and turning it off gives it back.
-    renderNeow();
-    syncNeowAvailability();
-    // The card panel's "took at Neow" row becomes a statement rather than a choice, and the
-    // rewards under it move by however many draws the modifier spends.
-    renderCards();
+    renderCriteria();
   });
 
   state.specialized.length = state.players;
@@ -1376,7 +1380,6 @@ function renderModifiers() {
     }
   }
 
-  renderDraft();
   renderAllStar();
   renderCharCards();
 
@@ -1386,12 +1389,7 @@ function renderModifiers() {
     { label: 'On', value: 'on' },
   ], state.otherModsOn ? 'on' : 'off', v => {
     state.otherModsOn = v === 'on';
-    renderModifiers();
-    renderNeow();
-    syncNeowAvailability();
-    // These spend no draws, so the rewards do not move. The panel is redrawn anyway because its
-    // "took at Neow" row is a statement rather than a choice once the run is Custom.
-    renderCards();
+    renderCriteria();
   });
 
   const inert = inertModifiers();
@@ -1412,65 +1410,6 @@ function renderModifiers() {
 }
 
 /**
- * Draft: a toggle, then up to ten cards a player must be able to take.
- *
- * The cards come from the player's own pool, widened by any CharacterCards tickbox, because
- * Draft's rewards are ordinary card rewards. A tenth is the limit, since ten rewards means ten
- * cards come home.
- */
-function renderDraft() {
-  const box = $('#draft');
-  box.replaceChildren();
-
-  mount('#draftOn', [
-    { label: 'Off', value: 'off' },
-    { label: 'On', value: 'on' },
-  ], state.draftOn ? 'on' : 'off', v => {
-    state.draftOn = v === 'on';
-    if (!state.draftOn) state.draft = [];
-    renderModifiers();
-    renderNeow();
-    syncNeowAvailability();
-    // Sixty draws off the stream the fight rewards share, so those move a long way.
-    renderCards();
-  });
-
-  if (!state.draftOn) return;
-
-  state.draft.length = state.players;
-
-  for (let i = 0; i < state.players; i++) {
-    const want = state.draft[i] || (state.draft[i] = []);
-    const pool = cardPoolFor(i);
-
-    // A character swap strands cards that belonged to the previous one.
-    for (let at = want.length - 1; at >= 0; at--)
-      if (!pool.some(c => c.slug === want[at])) want.splice(at, 1);
-
-    box.appendChild(cardListField({
-      label: `P${i + 1} can take`,
-      chosen: want,
-      pool,
-      max: 10,
-      title: `P${i + 1} can take from their draft…`,
-      // Draft rolls rarity with the base odds and no pity offset, so a Rare is reachable in any
-      // of the ten rewards, unlike a fight reward. Nothing is greyed out.
-      rarities: ['Common', 'Uncommon', 'Rare'],
-      hint: 'Click up to ten cards. Each has to turn up in a different one of the ten rewards, '
-        + 'since you take one card from each, so the order you pick in does not matter. Close '
-        + 'this when you have the ones you want.',
-      onChange: cards => { state.draft[i] = cards; renderDraft(); },
-    }));
-  }
-
-  setHint('#draftHint', state.players > 0
-    ? 'One card is taken from each of the ten rewards, so cards asked for here have to turn up '
-      + 'in different rewards. Asking for the same card twice asks to take it twice, which needs '
-      + 'it offered in two of the ten.'
-    : '');
-}
-
-/**
  * All Star: a toggle, then up to five wanted cards a player.
  *
  * Unlike Specialized this is a LIST per player, because AllStar hands out five cards and the
@@ -1487,11 +1426,7 @@ function renderAllStar() {
   ], state.allStarOn ? 'on' : 'off', v => {
     state.allStarOn = v === 'on';
     if (!state.allStarOn) state.allStar = [];
-    renderModifiers();
-    renderNeow();
-    syncNeowAvailability();
-    // Five draws off the same stream the fight rewards use, so the rewards below move.
-    renderCards();
+    renderCriteria();
   });
 
   if (!state.allStarOn) return;
@@ -1520,8 +1455,7 @@ function renderAllStar() {
 /**
  * A row that holds several wanted cards behind one multi-select picker.
  *
- * Shared by Draft and All Star, which are the two places a criterion is a SET of cards rather
- * than one. Both used to be a chip list with an Add button that reopened a single-pick dialog
+ * All Star asks for a SET of cards rather than one. This used to be a chip list with an Add button that reopened a single-pick dialog
  * per card, which made naming four cards four round trips through the same grid.
  *
  * The picker's fight strip stays hidden because no `skippable` is passed: neither of these has
@@ -1616,11 +1550,7 @@ function renderCharCards() {
       state.charCards = on
         ? state.charCards.filter(c => c !== name)
         : state.charCards.concat(name);
-      renderModifiers();
-      // Turning one on takes Neow away, and the card pickers below grow by a whole pool.
-      renderNeow();
-      syncNeowAvailability();
-      renderCards();
+      renderCriteria();
     };
     box.appendChild(b);
   }
@@ -1642,6 +1572,49 @@ function renderCharCards() {
     'Each one adds that character’s whole pool to every fight card reward, so the pickers '
     + 'above offer those cards too. Ticking a character somebody is already playing adds nothing '
     + 'for them, since they already draw from it. ' + lines.join('. ') + '.');
+}
+
+function renderStartingCards() {
+  mount('#startingMode', [
+    { label: 'Normal starting deck', value: '' },
+    { label: 'Draft — choose 10 cards', value: 'draft' },
+    { label: 'Insanity — 30 random cards', value: 'insanity' },
+  ], state.startingMode || '', value => {
+    state.startingMode = value;
+    renderCriteria();
+  });
+  const box = $('#startingCards'); box.replaceChildren();
+  $('#startingMatchRow').hidden = !state.startingMode;
+  mount('#startingMatch', [{label:'All selected cards', value:'all'}, {label:'Any selected card', value:'any'}],
+    state.startingMatch, value => { state.startingMatch = value; renderStartingCards(); });
+  if (!state.startingMode) return;
+  state.startingCards.length = state.players;
+  for (let slot = 0; slot < state.players; slot++) {
+    // Draft is made of card rewards, which added character pools reach. Insanity is not.
+    const pool = state.startingMode === 'draft' ? cardPoolFor(slot) : cardPoolOwn(slot);
+    let picks = state.startingCards[slot] ?? [];
+    picks = picks.filter(slug => pool.some(c => c.slug === slug));
+    state.startingCards[slot] = picks;
+    const row = el('div', 'row'); row.appendChild(el('label', null, 'P' + (slot + 1) + ' starts with'));
+    const field = el('button', 'relic-field card-field'); field.type = 'button'; field.disabled = !pool.length;
+    const list = el('span', 'picks');
+    for (const {slug,count} of cardCopies(picks)) {
+      const card = pool.find(c => c.slug === slug);
+      const chip = el('span', 'pick'); chip.append(iconFor(slug, card.name, 22, 'card'), el('span', null, card.name + (count>1 ? ' ×' + count : ''))); list.appendChild(chip);
+    }
+    field.appendChild(picks.length ? list : el('span', 'name', pool.length ? 'Choose starting cards…' : 'Pick a character first'));
+    field.onclick = async () => {
+      const chosen = await openPicker('P' + (slot + 1) + ' — ' + state.startingMode,
+        ['Common','Uncommon','Rare'].map(r => ({title:r, items:pool.filter(c => c.rarity === r)})), 'card',
+        {max:state.startingMatch === 'all' ? (state.startingMode==='draft' ? 10 : 30) : pool.length*(state.startingMode==='draft' ? 10 : 30),
+         copies:true, copyLimit:state.startingMode==='draft' ? 10 : 30, initial:picks, ordered:false, itemFor:slug => pool.find(c => c.slug === slug),
+         hint:state.startingMode === 'draft'
+           ? 'Click a card to pick it, then + for another copy. All requires all requested copies, one pick per Draft round (10 total). Any requires the full copy count of at least one chosen card. Close when done.'
+           : 'Click a card to pick it, then + for another copy. All requires all requested copies in the 30-card deck. Any requires the full copy count of at least one chosen card. Close when done.'});
+      if (chosen) { state.startingCards[slot] = chosen; renderStartingCards(); }
+    };
+    row.appendChild(field); box.appendChild(row);
+  }
 }
 
 /**
@@ -1775,12 +1748,6 @@ function svgEl(tag, attrs) {
   return node;
 }
 
-/**
- * The query parameters that describe the LOBBY rather than the criteria: what a seed is
- * generated for, as opposed to what it was filtered on.
- */
-const LOBBY_PARAMS = ['branch', 'players', 'characters', 'ascension', 'epochs', 'unlocks'];
-
 /** Adds the branch to a request, so the server predicts the game the page is set to. */
 function withBranch(q) {
   if (state.branch) q.set('branch', state.branch);
@@ -1788,34 +1755,18 @@ function withBranch(q) {
 }
 
 /**
- * The lobby a set of results was produced for, taken from the query that produced them.
- *
- * A result card keeps this so that anything it opens later describes the same run the card
- * does, whatever the panel has been changed to since. The map is where that bites: ascension 1
- * takes a map from 5 elites to 8, which re-deals room types across the whole act, so a seed
- * found at A10 and mapped at A0 shows the right paths with the wrong rooms on them.
+ * `settings` is the criteria a result was found with, captured when its card was drawn, so the
+ * map describes the same run the card does whatever the panel has been changed to since.
+ * Ascension 1 alone takes a map from 5 elites to 8, which re-deals room types across the act.
  */
-function lobbyOf(queryText) {
-  const from = new URLSearchParams(queryText);
-  const q = new URLSearchParams();
-  for (const k of LOBBY_PARAMS) for (const v of from.getAll(k)) q.append(k, v);
-  return q;
-}
-
-/** The lobby as the panel currently describes it, for a map opened with no result behind it. */
-function currentLobby() {
-  const q = withBranch(new URLSearchParams({ players: state.players }));
-  if (charactersReady()) q.set('characters', state.characters.join(','));
-  if (state.ascension > 0) q.set('ascension', state.ascension);
+async function openMapView(seed, witness = null, settings = state) {
+  const q = new URLSearchParams({ seed, players: settings.players });
+  if (settings.branch) q.set('branch', settings.branch);
+  if (settings.characters.slice(0,settings.players).every(Boolean)) q.set('characters', settings.characters.slice(0,settings.players).join(','));
+  if (settings.ascension > 0) q.set('ascension', settings.ascension);
   // Act SELECTION depends on unlock state, so the lobby has to come along or a partly unlocked
   // party would be shown maps for acts it will never see.
-  state.epochs.forEach((e, i) => { if (e) q.append('epochs', `${i + 1}:${e.code}`); });
-  return q;
-}
-
-async function openMapView(seed, lobby = null) {
-  const q = new URLSearchParams(lobby ?? currentLobby());
-  q.set('seed', seed);
+  settings.epochs.forEach((e, i) => { if (e) q.append('epochs', `${i + 1}:${e.code}`); });
 
   // The status bar is holding the search summary — how many seeds were scanned, on what engine.
   // setBusy empties it, and this is a side trip rather than a new search, so put it back after.
@@ -1845,7 +1796,27 @@ async function openMapView(seed, lobby = null) {
 
   const cols = $('#mapCols');
   cols.replaceChildren();
-  for (const act of body.acts) cols.appendChild(renderActMap(act));
+  try {
+    for (const act of body.acts) cols.appendChild(renderActMap(act, witness));
+  } catch (error) {
+    $('#out').prepend(el('p','err',error.message)); return;
+  }
+  let choices = $('#mapChoices');
+  if (!choices) { choices = el('div','route-choices'); choices.id='mapChoices'; cols.after(choices); }
+  choices.replaceChildren(); choices.hidden = !witness;
+  if (witness) {
+    choices.appendChild(el('p',null,'Gold nodes and solid lines show the required route. Amber rings mark matched rewards. Unhighlighted rooms after the last required step are outside this route.'));
+    const plan=routeActionPlan(witness);
+    for(const [act,actions] of plan.beforeActs)
+      choices.appendChild(el('p','route-choice',`Before Act ${act}: ${actions.join(' ')}`));
+    for(const step of witness.route) {
+      const actions=plan.at.get(`${step.act}:${step.row}:${step.column}`);
+      if(actions?.length) choices.appendChild(el('p','route-choice',`Act ${step.act}, row ${step.row}, column ${step.column}: ${actions.join(' ')}`));
+    }
+    const conditions=el('details'); conditions.appendChild(el('summary',null,'Other conditions and lobby settings'));
+    for (const instruction of plan.general) conditions.appendChild(el('p',null,instruction));
+    choices.appendChild(conditions);
+  }
 
   renderMapLegend();
 
@@ -1946,7 +1917,9 @@ function nodeArt(act, node) {
   return null;
 }
 
-function renderActMap(act) {
+function renderActMap(act, witness = null) {
+  const route = mapRouteHighlight(act, witness);
+  const routeActions = witness ? routeActionPlan(witness) : null;
   const box = el('div', 'map-col');
   box.appendChild(el('h3', '', `Act ${act.index}: ${act.act}`));
 
@@ -1984,7 +1957,8 @@ function renderActMap(act) {
     for (const child of node.children) {
       const [col, row] = child.split(',').map(Number);
       const [x2, y2] = at(col, row);
-      svg.appendChild(svgEl('line', { class: 'map-edge', x1, y1, x2, y2 }));
+      const selected = route.edges.has(`${node.col},${node.row}>${col},${row}`);
+      svg.appendChild(svgEl('line', { class: 'map-edge' + (selected ? ' is-route' : route.active ? ' is-off-route' : ''), x1, y1, x2, y2 }));
     }
   }
 
@@ -1992,7 +1966,11 @@ function renderActMap(act) {
     const def = MAP_NODES[node.type] || { glyph: '●', color: '#888', label: node.type };
     const [x, y] = at(node.col, node.row);
 
-    const g = svgEl('g', { class: 'map-node' });
+    const selected = route.nodes.has(`${node.col},${node.row}`);
+    const matched = witness?.matches.filter(match=>match.act===act.index && match.row===node.row && match.column===node.col+1) ?? [];
+    const g = svgEl('g', { class: 'map-node' + (selected ? ' is-route' : route.active ? ' is-off-route' : '') });
+    if (selected) g.appendChild(svgEl('circle',{cx:x,cy:y,r:MAP_RADIUS+5,fill:'#e5bc5920',stroke:'#e5bc59','stroke-width':3,class:'route-ring'}));
+    if (matched.length) g.appendChild(svgEl('circle',{cx:x,cy:y,r:MAP_RADIUS+9,fill:'none',stroke:'#ffa947','stroke-width':3,class:'route-ring match-ring'}));
 
     const title = svgEl('title');
     title.textContent = node === act.start ? `Ancient: ${act.ancient}`
@@ -2000,6 +1978,9 @@ function renderActMap(act) {
       : node === act.secondBossNode ? `Second boss: ${act.secondBoss}`
       : def.label;
     g.appendChild(title);
+    title.textContent += ` · row ${node.row}, column ${node.col+1}` + matched.map(match=>'\n'+match.instruction+(match.condition?' Required condition: '+match.condition:'')).join('');
+    const actions=routeActions?.at.get(`${act.index}:${node.row}:${node.col+1}`);
+    if(actions?.length) title.textContent += '\n'+actions.join('\n');
 
     // The ancient and the bosses are the two nodes the game ships as individual images, so they
     // are drawn with the player's own art. Everything else lives inside a sprite atlas the game
@@ -2542,7 +2523,10 @@ function cardPoolFor(slot) {
   const cards = (c && catalog.cardPools.find(p => p.character === c)?.cards) || [];
   // A solo run strips the five multiplayer-only cards per character, so none of them can be asked
   // for, and none can turn up in a reward or as a Specialized pick.
-  const own = state.players === 1 ? cards.filter(card => !card.multiplayerOnly) : cards;
+  const unavailable = new Set((state.epochs[slot] || myProfile)?.unavailableCards || []);
+  const usable = list => list.filter(card =>
+    !unavailable.has(card.slug) && (state.players !== 1 || !card.multiplayerOnly));
+  const own = usable(cards);
 
   // Specialized is deliberately NOT widened by this: its CardCreationOptions never set the
   // IsCardReward flag the CharacterCards hook requires, so it always draws from the player's own
@@ -2550,10 +2534,8 @@ function cardPoolFor(slot) {
   const added = addedPoolsFor(slot);
   if (added.length === 0) return own;
 
-  return own.concat(...added.map(name => {
-    const extra = catalog.cardPools.find(p => p.character === name)?.cards || [];
-    return state.players === 1 ? extra.filter(card => !card.multiplayerOnly) : extra;
-  }));
+  return own.concat(...added.map(name =>
+    usable(catalog.cardPools.find(p => p.character === name)?.cards || [])));
 }
 
 /**
@@ -2571,7 +2553,7 @@ function pinnedPick(slot) {
     && ((n.cards?.length ?? 0) > 0
         || ((n.relics?.length ?? 0) > 0 && neowRelicPayload(n.relic))
         || (n.curse && neowRelicPayload(n.relic)?.kind === 'bones'))
-    && (n.require === 'all' || n.require === `p${slot + 1}`));
+    && (n.require === 'all' || n.require === `p${slot + 1}` || state.players === 1 && n.require === 'any'));
   return row ? row.relic : null;
 }
 
@@ -2590,11 +2572,22 @@ function pinnedPick(slot) {
  * included (its draw count is negative, meaning it depends on the seed).
  */
 function impliedPick(slot) {
-  const row = state.neow.find(n =>
+  const rows = state.neow.filter(n =>
     n.relic
-    && (n.require === 'all' || n.require === `p${slot + 1}`)
+    && (n.require === 'all' || n.require === `p${slot + 1}` || state.players === 1 && n.require === 'any')
     && (neowCardRelic(n.relic)?.draws ?? 0) !== 0);
-  return row ? row.relic : null;
+  const relics = [...new Set(rows.map(row => row.relic))];
+  return relics.length === 1 ? relics[0] : null;
+}
+
+// An explicit edit to a Neow requirement supersedes an old manual reward assumption.
+function neowRequirementChanged(crit) {
+  for (let slot = 0; slot < state.players; slot++)
+    if (crit.require === 'all' || crit.require === `p${slot + 1}` || state.players === 1) {
+      state.neowPickSet[slot] = false;
+      state.neowPicks[slot] = '';
+    }
+  renderCriteria();
 }
 
 /**
@@ -2651,6 +2644,7 @@ function rareGroupTitle() {
 }
 
 function renderCards() {
+  renderRunItems();
   const box = $('#cards');
   hideTip();
   box.replaceChildren();
@@ -2707,9 +2701,9 @@ function renderCards() {
 
     const picker = dropdown(options, state.neowPicks[i] || '', v => {
       state.neowPicks[i] = v;
-      // From here on this slot is yours, and nothing derived writes over it again.
+      // A later explicit Neow requirement edit can replace this assumption.
       state.neowPickSet[i] = true;
-      renderCards();
+      renderCriteria();
     });
     // Settled by a criterion above, so it is shown rather than offered: changing it here would
     // let the search look for one thing and the results be read as another.
@@ -2734,7 +2728,8 @@ function renderCards() {
       slug && !pool.some(c => c.slug === slug) ? null : slug));
     // So does changing the ascension: from A7 a rare can only sit in fight 3, so a rare picked
     // for fight 2 has nowhere left to land.
-    want.picks = legalCardPicks(want.picks, pool);
+    if (state.cardOrder === 'exact') want.picks = legalCardPicks(want.picks.slice(0, MAX_FIGHT), pool);
+    else want.picks = want.picks.filter(Boolean);
 
     const row = el('div', 'row');
     row.appendChild(el('label', null, `P${i + 1} is offered`));
@@ -2752,14 +2747,15 @@ function renderCards() {
       // One chip per pick, each carrying the fight it stands for. The badge is the whole point
       // of the multi-select: it replaces what used to be a per-fight dropdown on every row.
       const list = el('span', 'picks');
-      want.picks.forEach((slug, k) => {
+      const displayPicks=state.cardOrder==='exact' ? want.picks.map(slug => ({slug,count:1})) : cardCopies(want.picks);
+      displayPicks.forEach(({slug,count}, k) => {
         // A skipped fight has no chip; the badges on the others say which fights they are.
         if (!slug) return;
         const card = pool.find(c => c.slug === slug);
         const chip = el('span', 'pick');
-        chip.appendChild(el('span', 'fight-badge', String(k + 1)));
+        if (state.cardOrder === 'exact') chip.appendChild(el('span', 'fight-badge', String(k + 1)));
         chip.appendChild(iconFor(slug, card?.name ?? slug, 22, 'card'));
-        chip.appendChild(el('span', null, card?.name ?? slug));
+        chip.appendChild(el('span', null, (card?.name ?? slug) + (count>1 ? ' ×'+count : '')));
         list.appendChild(withTip(chip, slug, card?.name ?? slug, 'card'));
       });
       field.appendChild(list);
@@ -2783,11 +2779,15 @@ function renderCards() {
         })),
         'card',
         {
-          max: MAX_FIGHT,
+          max: state.cardOrder === 'exact' ? MAX_FIGHT : state.cardMatch === 'all' ? 9 : pool.length*3,
+          copies:true, copyLimit:item => item.rarity==='Rare' ? 1 : MAX_FIGHT,
           initial: want.picks,
           itemFor: slug => pool.find(c => c.slug === slug),
-          disableAt: (c, at) => !cardAllowedAt(c, at),
-          skippable: true,
+          disableAt: state.cardOrder === 'exact' ? (c, at) => !cardAllowedAt(c, at) : null,
+          skippable: state.cardOrder === 'exact', ordered: state.cardOrder === 'exact',
+          hint: state.cardOrder === 'exact'
+            ? 'Click cards in fight order. One card per fight; + on a picked card asks for it again in the next fight, and Skip leaves a fight open. Click a picked card to clear it. Close when done.'
+            : 'Click a card to pick it, then + for another copy; click it again to clear it. A card can appear once per fight, up to three copies across these rewards. All requires every requested copy (nine total). Any requires one chosen card’s full copy count.',
         });
       if (picked) { want.picks = picked; renderCards(); }
     };
@@ -2800,16 +2800,21 @@ function renderCards() {
   // at a time rather than all at once.
   // Only meaningful when a player has picked more than one card: with a single pick there is
   // only one assignment, so the control would claim to change something it cannot.
-  const anyMultiPick = state.cards.some(c => (c?.picks ?? []).filter(Boolean).length > 1);
-  $('#cardOrderRow').hidden = !anyMultiPick;
-  if (!anyMultiPick) state.cardOrder = 'exact';
+  $('#cardOrderRow').hidden = false;
   mount('#cardOrder', [
-    { label: 'Exact order', value: 'exact' },
-    { label: 'Any order', value: 'any' },
-  ], state.cardOrder ?? 'exact', v => { state.cardOrder = v; renderCards(); });
-
-  setHint('#cardHint', state.characters.some(Boolean)
-    ? '' : 'Pick a character to choose from their card pool.');
+    { label: 'Anywhere in the first 3 fights', value: 'unordered' },
+    { label: 'Exact fights (up to 3 picks)', value: 'exact' },
+  ], state.cardOrder, value => {
+    if (value === 'exact' && state.cards.some(w => (w?.picks?.length || 0) > MAX_FIGHT)) {
+      renderCards();
+      setHint('#cardHint', 'Exact fights supports three picks per player. Remove extra selections before switching; your current selections have been kept.');
+      return;
+    }
+    state.cardOrder = value; renderCards();
+  });
+  mount('#cardMatch', [{label:'All selected cards',value:'all'}, {label:'Any selected card',value:'any'}],
+    state.cardMatch, value => { state.cardMatch = value; renderCards(); });
+  setHint('#cardHint', 'Fights 2 and 3 assume consecutive normal combats, with no intervening reward, shop, event or rest. “All” means offered; you can usually take only one card per fight.');
 }
 
 // ---- Shop relics ---------------------------------------------------------------------------
@@ -3050,12 +3055,12 @@ function renderBosses() {
     const where = dropdown(
       catalog.actContent.map(c => ({ label: `Act ${c.act}`, value: c.act })),
       crit.act,
-      v => { crit.act = v; crit.boss = ''; renderBosses(); });
+      v => { crit.act = v; crit.boss = ''; renderCriteria(); });
 
     const rm = el('button', 'icon-btn', '×');
     rm.type = 'button';
     rm.title = 'Remove';
-    rm.onclick = () => { state.bosses.splice(idx, 1); renderBosses(); };
+    rm.onclick = () => { state.bosses.splice(idx, 1); renderCriteria(); };
 
     row.append(where, rm);
 
@@ -3071,7 +3076,7 @@ function renderBosses() {
         },
       ],
       crit.exclude ? '!' : '',
-      v => { crit.exclude = v === '!'; renderBosses(); });
+      v => { crit.exclude = v === '!'; renderCriteria(); });
     mode.classList.add('span');
     row.appendChild(mode);
 
@@ -3095,7 +3100,7 @@ function renderBosses() {
       items.push(...options.map(bossOption));
     }
 
-    const which = dropdown(items, crit.boss, v => { crit.boss = v; renderBosses(); });
+    const which = dropdown(items, crit.boss, v => { crit.boss = v; renderCriteria(); });
     which.classList.add('span');
     row.appendChild(which);
 
@@ -3125,12 +3130,12 @@ function renderEvents() {
     const where = dropdown(
       catalog.actContent.map(c => ({ label: `Act ${c.act}`, value: c.act })),
       crit.act,
-      v => { crit.act = v; crit.event = ''; renderEvents(); });
+      v => { crit.act = v; crit.event = ''; renderCriteria(); });
 
     const rm = el('button', 'icon-btn', '×');
     rm.type = 'button';
     rm.title = 'Remove';
-    rm.onclick = () => { state.events.splice(idx, 1); renderEvents(); };
+    rm.onclick = () => { state.events.splice(idx, 1); renderCriteria(); };
 
     row.append(where, rm);
 
@@ -3147,10 +3152,10 @@ function renderEvents() {
       newRelicField(), options.find(e => e.slug === crit.event) ?? null, 'Any event', 'event');
     which.classList.add('span');
     which.onclick = async ev => {
-      if (ev.target.dataset.clear) { crit.event = ''; renderEvents(); return; }
+      if (ev.target.dataset.clear) { crit.event = ''; renderCriteria(); return; }
       const picked = await openPicker(
         `Act ${crit.act} hands out…`, [{ title: 'In this act', items: options }], 'event');
-      if (picked) { crit.event = picked.slug; renderEvents(); }
+      if (picked) { crit.event = picked.slug; renderCriteria(); }
     };
     row.appendChild(which);
 
@@ -3238,6 +3243,10 @@ function renderAncients() {
     if (note) {
       const n = el('div', 'hint note', note);
       row.appendChild(n);
+    }
+    if (crit.impliedBy) {
+      row.appendChild(el('p', 'hint span', `Filled from ${crit.impliedBy}. Edit that source to change this requirement.`));
+      for (const button of row.querySelectorAll('button')) { button.disabled = true; button.dataset.locked = '1'; }
     }
     box.appendChild(row);
   });
@@ -3429,7 +3438,7 @@ function firstFightBlock(rewards) {
       // leave a card you asked for looking unmatched purely because the seed swapped it with
       // another one you also asked for.
       const picks = state.cards[r.slot]?.picks ?? [];
-      const hit = state.cardOrder === 'any'
+      const hit = state.cardOrder !== 'exact'
         ? picks.includes(slug)
         : picks[(r.fight || 1) - 1] === slug;
       const p = el('span', 'pill is-card' + (hit ? ' is-match' : ''));
@@ -3553,40 +3562,214 @@ function eventList(act) {
   return d;
 }
 
+const ROOM_LOOK = {
+  Monster:  { label: 'Monster',   sprite: 'map_monster', unknown: 'map_unknown_monster' },
+  Elite:    { label: 'Elite',     sprite: 'map_elite',   unknown: 'map_unknown_elite' },
+  Treasure: { label: 'Chest',     sprite: 'map_chest',   unknown: 'map_unknown_chest' },
+  RestSite: { label: 'Rest site', sprite: 'map_rest' },
+  Shop:     { label: 'Shop',      sprite: 'map_shop',    unknown: 'map_unknown_shop' },
+  Boss:     { label: 'Boss',      sprite: 'map_chest_boss' },
+  Event:    { label: 'Event',     sprite: 'map_unknown', unknown: 'map_unknown' },
+  Ancient:  { label: 'Ancient' },
+};
+
+const titleFromSlug = slug => String(slug).split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+/** The room's own map icon, or its initial when this install cannot serve the art. */
+function roomIcon(step) {
+  const look = ROOM_LOOK[step.room] ?? { label: step.room };
+  const box = el('span', 'room-icon');
+  const sprite = step.room === 'Boss' ? null : (step.fromUnknown && look.unknown) || look.sprite;
+  if (!sprite) { box.textContent = look.label[0]; return box; }
+  const img = el('img');
+  img.src = '/api/asset/mapicon/' + sprite; img.alt = ''; img.loading = 'lazy';
+  img.onerror = () => { box.textContent = step.fromUnknown ? '?' : look.label[0]; };
+  box.appendChild(img);
+  return box;
+}
+
 /**
- * One result card. <paramref name="position"/> is the 1-based place in the result list, or null
- * for an inspected seed, where a "#1" would be noise rather than information.
+ * The route as one list per act, first room at the top. What a room needs is said beside it once;
+ * rules that hold for every room of a kind are collected underneath instead of being repeated.
+ */
+function routeView(witness) {
+  const box = el('div', 'route-view');
+  const plan = routeActionPlan(witness), streak = routeStreak(witness);
+  const keyOf = step => `${step.act}:${step.row}:${step.column}`;
+
+  const RULE = 'Room rules: ';
+  const perRoom = new Map();
+  for (const step of witness.route) for (const text of plan.at.get(keyOf(step)) ?? []) {
+    if (!text.startsWith(RULE)) continue;
+    const counts = perRoom.get(step.room) ?? new Map();
+    counts.set(text, (counts.get(text) ?? 0) + 1); perRoom.set(step.room, counts);
+  }
+  // The commonest wording is the general rule. Any other wording is about that one room.
+  const general = new Map([...perRoom].map(([room, counts]) =>
+    [room, [...counts].sort((a, b) => b[1] - a[1])[0][0]]));
+
+  const acts = el('div', 'route-acts');
+  for (const act of new Set(witness.route.map(step => step.act))) {
+    const col = el('section', 'route-act');
+    const name = el('h4', null, 'Act ' + act);
+    col.appendChild(name);
+    for (const text of plan.beforeActs.get(act) ?? []) col.appendChild(el('p', 'route-note', text));
+    const list = el('ol', 'route-steps');
+    for (const step of witness.route.filter(step => step.act === act)) {
+      const place = streak?.keys.indexOf(keyOf(step)) ?? -1;
+      const matched = witness.matches.some(m => keyOf(m) === keyOf(step));
+      const row = el('li', 'route-step' + (matched ? ' is-match' : ''));
+      row.append(el('span', 'route-row', String(step.row)), roomIcon(step));
+      const main = el('div', 'route-main'), line = el('div', 'route-line');
+      line.appendChild(el('b', null, ROOM_LOOK[step.room]?.label ?? step.room));
+      if (step.fromUnknown) line.appendChild(el('span', 'route-unknown', 'from a ? room'));
+      if (place >= 0) line.appendChild(el('span', 'route-count', `${place + 1} of ${streak.keys.length}`));
+      if (step.room !== 'Boss') line.appendChild(el('span', 'route-col', 'column ' + step.column));
+      main.appendChild(line);
+      for (const text of plan.at.get(keyOf(step)) ?? []) {
+        if (text === general.get(step.room) || place >= 0 && /^chest \d+ of \d+/.test(text)) continue;
+        main.appendChild(el('p', 'route-note', text.startsWith(RULE) ? text.slice(RULE.length) : text));
+      }
+      row.appendChild(main); list.appendChild(row);
+    }
+    col.appendChild(list); acts.appendChild(col);
+  }
+  box.appendChild(acts);
+
+  if (general.size) {
+    const rules = el('section', 'route-rules');
+    rules.appendChild(el('h4', null, 'Rules for each kind of room'));
+    const list = el('dl');
+    for (const [room, text] of general)
+      list.append(el('dt', null, ROOM_LOOK[room]?.label ?? room), el('dd', null, text.slice(RULE.length)));
+    rules.appendChild(list); box.appendChild(rules);
+  }
+
+  const notes = plan.general.filter(text => !/^\d+ chests in a row in Act/.test(text));
+  if (notes.length) {
+    // A streak has a few short conditions, all of which can lose it. A route for named items has
+    // a page of them, so that one starts folded.
+    const rules = el(streak ? 'section' : 'details', 'route-rules');
+    rules.appendChild(el(streak ? 'h4' : 'summary', null, streak ? 'To keep the streak' : 'Conditions and lobby settings'));
+    const list = el('ul');
+    for (const text of notes) list.appendChild(el('li', null, text));
+    rules.appendChild(list); box.appendChild(rules);
+  }
+  return box;
+}
+
+/** What made this seed a match, short enough for one line of the list. */
+function hitFacts(hit, more) {
+  const facts = el('span', 'hit-facts');
+  const fact = (strong, rest, icon) => {
+    const f = el('span', 'fact');
+    if (icon) f.appendChild(icon);
+    f.appendChild(el('b', null, strong));
+    if (rest) f.appendChild(el('span', null, rest));
+    facts.appendChild(f);
+  };
+  const witness = hit.runSearch;
+  if (!witness) {
+    if (hit.runSearchStatus) { facts.appendChild(el('span', 'fact-none', hit.runSearchStatus)); return facts; }
+    const seen = new Set();
+    for (const p of more.querySelectorAll('.pill.is-match')) {
+      if (seen.has(p.textContent)) continue;
+      seen.add(p.textContent);
+      if (seen.size <= 6) facts.appendChild(p.cloneNode(true));
+    }
+    if (seen.size > 6) facts.appendChild(el('span', 'fact-none', `+${seen.size - 6} more`));
+    return facts;
+  }
+  const streak = routeStreak(witness);
+  if (streak) fact(`${streak.keys.length} chests in a row`, `Act ${streak.act}, rows ${streak.from}–${streak.to}`);
+  const seen = new Set();
+  for (const m of witness.matches) {
+    if (m.item === 'treasure') continue;
+    const id = `${m.kind}:${m.item}:${m.slot}:${m.act}:${m.row}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const name = (m.kind === 'card' ? cardNames : relicNames).get(m.item) ?? titleFromSlug(m.item);
+    const where = m.row === 0 ? m.source : `Act ${m.act}, row ${m.row} · ${m.source}`;
+    const who = hit.neow?.length > 1 ? `P${m.slot + 1} · ` : '';
+    fact(name, who + where + (m.goldCost ? ` · ${m.goldCost} gold` : ''), iconFor(m.item, name, 22, m.kind));
+  }
+  return facts;
+}
+
+let hitIds = 0;
+
+/**
+ * One result: a single readable line that opens to the route and everything else the seed holds.
+ * <paramref name="position"/> is the 1-based place in the result list, or null for an inspected
+ * seed, which is the only one on the page and so starts open.
  */
 function renderHit(hit, position = null) {
-  const card = el('div', 'hit');
+  const card = el('article', 'hit');
+  const savedSettings=structuredClone(state);
+  const witness = hit.runSearch;
 
   const head = el('div', 'hit-head');
-
-  const ident = el('div', 'hit-id');
-  if (position !== null) ident.appendChild(el('span', 'hit-num', `Seed #${position}`));
-  ident.appendChild(el('span', 'seed', hit.seed));
-  head.appendChild(ident);
+  const toggle = el('button', 'hit-toggle'); toggle.type = 'button';
+  if (position !== null) toggle.appendChild(el('span', 'hit-num', String(position)));
+  toggle.appendChild(el('span', 'seed', hit.seed));
+  head.appendChild(toggle);
   const copy = el('button', 'icon-btn copy', 'Copy');
-  copy.type = 'button';
+  copy.type = 'button'; copy.setAttribute('aria-label', 'Copy seed ' + hit.seed);
   copy.onclick = async () => {
     await navigator.clipboard.writeText(hit.seed);
     copy.textContent = 'Copied';
     setTimeout(() => (copy.textContent = 'Copy'), 1200);
   };
-  // Map first, then Copy, matching the order the map view's own header uses.
-  const mapBtn = el('button', 'icon-btn map-btn', 'Map Visual');
-  mapBtn.type = 'button';
-  mapBtn.title = 'Show this seed’s three act maps';
-  // Captured now, not read on click: the card shows the run its query asked for, and the map has
-  // to be of that same run even after the ascension or the party has been changed in the panel.
-  // A new search or inspect clears the results first, so lastQuery here is always this card's.
-  const lobby = lastQuery ? lobbyOf(lastQuery.text) : null;
-  mapBtn.onclick = () => openMapView(hit.seed, lobby);
-  head.appendChild(mapBtn);
-
-  head.appendChild(copy);
-
+  const save=el('button','icon-btn','Save seed'); save.type='button';
+  save.setAttribute('aria-label','Save seed ' + hit.seed);
+  save.onclick=() => openFavoriteEditor({seed:hit.seed,uiState:savedSettings},save);
+  head.append(copy, save);
   card.appendChild(head);
+
+  const body = el('div', 'hit-body');
+  body.id = 'hit-body-' + (++hitIds);
+  toggle.setAttribute('aria-controls', body.id);
+  const setOpen = open => {
+    body.hidden = !open; card.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.onclick = () => setOpen(body.hidden);
+  card.appendChild(body);
+
+  const actions = el('div', 'route-actions');
+  const mapBtn = el('button', 'icon-btn', witness?.route.length ? 'Show route on the map' : 'Show act maps');
+  mapBtn.type = 'button';
+  mapBtn.onclick = () => openMapView(hit.seed, witness, savedSettings);
+  actions.appendChild(mapBtn);
+  body.appendChild(actions);
+
+  if (witness) {
+    const lines = [...witness.instructions,
+      ...witness.matches.map(m => m.instruction + (m.condition ? ` Required condition: ${m.condition}` : ''))];
+    if (witness.route.length) {
+      lines.push('Route:', witness.route.map(p => `Act ${p.act}, row ${p.row}, column ${p.column}: ${p.room}`).join('\n'));
+      const download = el('a', 'icon-btn', 'Download route image');
+      download.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(routeDiagramSvg(witness, hit.seed));
+      download.download = `${hit.seed}-route.svg`;
+      actions.appendChild(download);
+    }
+    const copyRoute = el('button', 'icon-btn', 'Copy route as text'); copyRoute.type = 'button';
+    copyRoute.onclick = async () => {
+      await navigator.clipboard.writeText(`Seed: ${hit.seed}\nLobby: ${savedSettings.characters.slice(0,savedSettings.players).join(', ')}; ascension ${savedSettings.ascension}${savedSettings.gameMode === 'dread' ? ' (Dread)' : ''}\n${lines.join('\n')}\nCoverage:\n${witness.coverage.join('\n')}`);
+      copyRoute.textContent = 'Copied'; setTimeout(() => copyRoute.textContent = 'Copy route as text', 1200);
+    };
+    actions.appendChild(copyRoute);
+
+    body.appendChild(routeView(witness));
+    const coverage = el('details', 'route-rules'); coverage.appendChild(el('summary', null, 'What this prediction covers'));
+    const list = el('ul');
+    for (const text of witness.coverage) list.appendChild(el('li', null, text));
+    coverage.appendChild(list); body.appendChild(coverage);
+  } else if (hit.runSearchStatus) body.appendChild(el('p', 'route-note', hit.runSearchStatus));
+
+  // Everything else the seed holds. With a route on screen this is background, so it is folded.
+  const more = el(witness ? 'details' : 'div', 'hit-more');
+  if (witness) more.appendChild(el('summary', null, 'Relics, events, shops and card rewards in this seed'));
 
   // Act 1 — Neow
   const act1 = el('div', 'act');
@@ -3630,28 +3813,6 @@ function renderHit(hit, position = null) {
     act1.appendChild(row);
   }
 
-  // Draft's ten rewards, numbered. Grouping is the whole point: one card comes from each, so
-  // two wanted cards sharing a reward is the case a reader needs to be able to see.
-  for (const dr of hit.draft ?? []) {
-    const wanted = new Set(state.draft[dr.slot] ?? []);
-    const head = el('div', 'slot');
-    head.appendChild(el('div', 'slot-label', `P${dr.slot + 1} draft`));
-    act1.appendChild(head);
-
-    dr.rewards.forEach((reward, r) => {
-      const line = el('div', 'offer');
-      line.appendChild(el('div', 'slot-label', `${r + 1}.`));
-      reward.forEach((slug, i) => {
-        const name = dr.names[r][i];
-        const p = el('span', 'pill is-card' + (wanted.has(slug) ? ' is-match' : ''));
-        p.appendChild(iconFor(slug, name, 20, 'card'));
-        p.appendChild(el('span', null, name));
-        line.appendChild(withTip(p, slug, name, 'card'));
-      });
-      act1.appendChild(line);
-    });
-  }
-
   // All Star's five, in draw order. A repeat is a real outcome, so they are not de-duplicated,
   // and each wanted card lights up once rather than lighting every copy.
   for (const as of hit.allStar ?? []) {
@@ -3675,6 +3836,24 @@ function renderHit(hit, position = null) {
 
   // The first fight sits in Act 1 because that is where it happens, and after Neow because the
   // Neow pick is what can shift it.
+  for (const deck of hit.startingDecks ?? []) {
+    const detail = el('details', 'branches starting-deck');
+    detail.appendChild(el('summary', null, 'P' + (deck.slot + 1) + (deck.modifier === 'draft' ? ' Draft — 10 rounds of choices' : ' Insanity — 30 starting cards')));
+    deck.offers.forEach((cards, round) => {
+      const row = el('div', 'slot');
+      row.appendChild(el('div', 'slot-label', deck.modifier === 'draft' ? 'Round ' + (round + 1) : 'Deck'));
+      const offer = el('div', 'offer');
+      for (const slug of cards) {
+        const name = cardNames.get(slug) ?? slug;
+        const picked = (state.startingCards[deck.slot] ?? []).includes(slug);
+        const card = el('span', 'pill is-card' + (picked ? ' is-match' : ''));
+        card.append(iconFor(slug, name, 20, 'card'), el('span', null, name));
+        offer.appendChild(withTip(card, slug, name, 'card'));
+      }
+      row.appendChild(offer); detail.appendChild(row);
+    });
+    act1.appendChild(detail);
+  }
   const first = firstFightBlock(hit.firstFight);
   if (first) act1.appendChild(first);
 
@@ -3685,7 +3864,7 @@ function renderHit(hit, position = null) {
 
   const act1Events = eventList(hit.acts[0]);
   if (act1Events) act1.appendChild(act1Events);
-  card.appendChild(act1);
+  more.appendChild(act1);
 
   // Acts 2 and 3
   for (const ao of hit.ancientOffers) {
@@ -3723,14 +3902,17 @@ function renderHit(hit, position = null) {
     if (chest) box.appendChild(chest);
     const events = eventList(act);
     if (events) box.appendChild(events);
-    card.appendChild(box);
+    more.appendChild(box);
   }
 
   // Shops last, and outside the acts: a player's shop order runs across the whole run, and
   // which act a given visit lands in depends on the route they take.
   const shops = shopBlock(hit.shops);
-  if (shops) card.appendChild(shops);
+  if (shops) more.appendChild(shops);
 
+  body.appendChild(more);
+  toggle.append(hitFacts(hit, more), el('span', 'hit-chevron'));
+  setOpen(position === null);
   return card;
 }
 
@@ -3740,6 +3922,11 @@ function buildQuery() {
   const q = withBranch(new URLSearchParams());
   q.set('players', state.players);
   if (charactersReady()) q.set('characters', state.characters.join(','));
+  for (const want of state.runItems ?? [])
+    if (want.item) q.append('runItem', `${want.kind}:${want.slot < 0 ? 'any' : want.slot + 1}:${want.item}`);
+  if((state.runItems??[]).some(w=>w.item)) { q.set('runThroughAct',state.runThroughAct??3); q.set('runMaxStates',state.runMaxStates??50000); if(state.runUnknownRooms)q.set('runUnknownRooms','1'); if(state.runFirstRun)q.set('runFirstRun','1'); }
+  appendChestStreak(q);
+  appendChestTotal(q);
   if (state.act1 !== 'any') q.set('act1', state.act1);
   // `where` is deliberately not sent. The API still accepts it, for the CLI and for older
   // links, but a relic's branch is decided by the relic, so the server's default is always
@@ -3749,7 +3936,7 @@ function buildQuery() {
   // half-filled form rather than a wildcard, so it is skipped instead of being sent as one.
   // A row that names the cards its relic gives sends them as a third field, which the server
   // reads as one criterion about one player rather than two loose ones.
-  for (const n of state.neow) {
+  for (const n of (anyModifier() ? [] : state.neow)) {
     if (!n.relic) continue;
     // Cards for the card-granting relics; relics, and Bones' curse, for the relic-granting
     // ones. A row only ever carries one kind, so they share the third field.
@@ -3769,12 +3956,14 @@ function buildQuery() {
   state.epochs.forEach((e, i) => {
     if (e) q.append('epochs', `${i + 1}:${e.code}`);
   });
-  if (state.cardOrder === 'any') q.set('cardOrder', 'any');
+  q.set('cardOrder', state.cardOrder);
+  q.set('cardMatch', state.cardMatch);
+  q.set('startingMatch', state.startingMatch);
   // Clamped here as well as in the markup, because `max` on a number input only governs the
   // spinner and native validation: a typed or pasted 2500 sails straight through. Written back
   // into the field so the correction is visible rather than silent.
   const resultsField = $('#results');
-  const capped = Math.min(Math.max(parseInt(resultsField.value, 10) || 25, 1), 100);
+  const capped = Math.min(Math.max(parseInt(resultsField.value, 10) || 25, 1), 10000);
   resultsField.value = capped;
   q.set('results', capped);
   q.set('count', $('#count').value);
@@ -3797,8 +3986,12 @@ function buildQuery() {
   // Slots go out 1-based, matching the P1..P4 labels rather than the internal index. One
   // parameter per pick: position in the list IS the fight, which is what the badges show.
   state.cards.forEach((want, i) => {
+    if (state.cardOrder !== 'exact') {
+      for (const {slug,count} of cardCopies(want?.picks)) q.append('card',`${i+1}:${slug}:1:${count}`);
+      return;
+    }
     (want?.picks ?? []).forEach((slug, k) => {
-      if (slug) q.append('card', `${i + 1}:${slug}:${k + 1}`);
+      if (slug) q.append('card', `${i + 1}:${slug}:${state.cardOrder === 'exact' ? k + 1 : 1}`);
     });
   });
   state.shops.forEach((want, i) => {
@@ -3813,15 +4006,15 @@ function buildQuery() {
 
   // The modifier goes on the wire even with no card named, because it is what tells the server
   // this is a Custom run and so that there is no Neow offer to report.
+  appendModifiers(q);
+  if (state.startingMode) state.startingCards.forEach((picks, i) => {
+    for (const {slug,count} of cardCopies(picks)) q.append('startingCard', `${i + 1}:${state.startingMode}:${slug}:${count}`);
+  });
   if (state.specializedOn) {
-    q.append('modifier', 'specialized');
     state.specialized.forEach((want, i) => {
       if (want?.card) q.append('specialized', `${i + 1}:${want.card}`);
     });
   }
-  appendAllStar(q);
-  appendDraft(q);
-  appendOtherModifiers(q);
 
   // Only A10 changes anything, but send whatever is set so the answer matches the lobby.
   if (state.ascension > 0) q.set('ascension', state.ascension);
@@ -3834,86 +4027,466 @@ function setBusy(busy, text) {
   bar.replaceChildren();
   if (busy) bar.appendChild(el('div', 'spinner'));
   if (text) bar.appendChild(el('span', null, text));
-  $('#go').textContent = busy ? 'Cancel' : 'Search';
-  $('#go').classList.toggle('danger', busy);
+  $('#go').textContent = 'Search';
 }
 
-function startSearch() {
-  const out = $('#out');
-  out.replaceChildren();
-  let found = 0;
+let currentSearchId = null, searchRunning = false, shownHits = 0, pollTimer = null, pollGeneration = 0;
+let savedFound = 0, resultState = null;
+let estimateValue = null, estimateQueryKey = null, estimateSearchId = null, estimateRate = null;
+let estimateTimer = null, estimateRevision = 0, estimateController = null;
+let observedOdds = null, savedCriteriaQuery = null, savedNext = null, estimateRenderKey = null;
+let planConfidence = .95, planData = null, planKey = null, planRevision = 0, planController = null;
+let planApplied = false, planMessage = '', impactOpen = false, notesOpen = false;
 
+function oddsQuery() {
   const q = buildQuery();
-  lastQuery = { kind: 'search', text: q.toString() };
-  stream = new EventSource('/api/search?' + q);
-  setBusy(true, 'Searching…');
-
-  let total = 0;
-
-  stream.addEventListener('start', e => {
-    const d = JSON.parse(e.data);
-    lastStart = d.start;
-    lastScanned = 0;
-    total = Number(d.count);
-    lastEngine = (d.engine && d.engine !== 'cpu') ? `GPU: ${d.device || d.engine}` : 'CPU';
-    // Deliberately not written back into the field — see buildQuery.
-    setBusy(true, `Scanning ${total.toLocaleString()} seeds from ` +
-      `${Number(d.start).toLocaleString()}… · ${lastEngine}`);
-  });
-
-  // Timed here rather than taken from the server's own clock, so the rate keeps moving between
-  // ticks instead of freezing at whatever the last event said.
-  const startedAt = performance.now();
-  const elapsed = () => (performance.now() - startedAt) / 1000;
-
-  // Progress and hits both write the same line, so both build it the same way. A hit arriving
-  // between ticks must not blank the rate, and a tick must not lose the count of what was found.
-  const scanLine = () => [
-    `${lastScanned.toLocaleString()} of ${total.toLocaleString()} scanned`,
-    formatRate(lastScanned, elapsed()),
-    lastEngine,
-    found > 0 ? `${found} found` : null,
-  ].filter(Boolean).join(' · ') + '…';
-
-  stream.addEventListener('progress', e => {
-    const d = JSON.parse(e.data);
-    lastScanned = Number(d.scanned);
-    setBusy(true, scanLine());
-  });
-
-  stream.addEventListener('hit', e => {
-    found++;
-    out.appendChild(renderHit(JSON.parse(e.data), found));
-    setBusy(true, scanLine());
-  });
-
-  stream.addEventListener('done', e => {
-    const d = JSON.parse(e.data);
-    lastScanned = Number(d.scanned ?? 0);
-    const rate = formatRate(lastScanned, d.seconds);
-    stopSearch([
-      `${d.found} seed${d.found === 1 ? '' : 's'} in ${d.seconds.toFixed(2)}s` +
-        (d.found === 0 ? ', so try a larger scan or loosen a requirement' : ''),
-      rate,
-      lastScanned > 0 ? `${lastScanned.toLocaleString()} scanned` : null,
-      lastStart != null ? `from ${Number(lastStart).toLocaleString()}` : null,
-      lastEngine,
-    ].filter(Boolean).join(' · '));
-  });
-
-  stream.addEventListener('error', e => {
-    let msg = 'Connection lost.';
-    try { msg = JSON.parse(e.data).error; } catch { /* transport error, not ours */ }
-    out.prepend(el('div', 'err', msg));
-    stopSearch('');
-  });
+  for (const name of ['start','count','results']) q.delete(name);
+  return q.toString();
 }
 
-function stopSearch(text) {
-  stream?.close();
-  stream = null;
-  setBusy(false, text);
+function estimateNumber(n) {
+  if (n < 1000) return n.toLocaleString(undefined,{maximumSignificantDigits:2});
+  for (const [size, suffix] of [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])
+    if (n >= size && n < size * 1000) return (n / size).toLocaleString(undefined,{maximumSignificantDigits:2}) + suffix;
+  return n.toExponential(1);
 }
+
+function estimateRange(low, high, format = estimateNumber) {
+  if (high == null) return 'at least ' + format(low);
+  return format(low) === format(high) ? '~' + format(low) : '~' + format(low) + '–' + format(high);
+}
+
+function estimatePercent(p) {
+  if (p === 0) return '0%';
+  if (p < 0.00001) return (p * 100).toExponential(1) + '%';
+  if (p < 1 && p > 0.999) return '>99.9%';
+  return (p * 100).toLocaleString(undefined,{maximumSignificantDigits:3}) + '%';
+}
+
+function estimateDuration(seconds) {
+  if (seconds < 1) return '<1s';
+  for (const [unit, label] of [[31557600,'years'],[86400,'days'],[3600,'hours'],[60,'min'],[1,'s']])
+    if (seconds >= unit) return (seconds / unit).toLocaleString(undefined,{maximumSignificantDigits:2}) + ' ' + label;
+}
+
+function renderEstimate(estimate, rate = estimateRate) {
+  if (!estimate) return;
+  const count = Number($('#count').value), target = Math.min(10000,Math.max(1,Number($('#results').value) || 1));
+  const key = JSON.stringify([estimate, count, target, searchRunning, planConfidence]);
+  if (key === estimateRenderKey) { renderObserved(); renderMeasuredTime(rate); renderPlan(); return; }
+  estimateRenderKey = key;
+  const box = $('#searchEstimate'); box.replaceChildren();
+  box.appendChild(el('strong', null, estimate.complete ? 'Match estimate · first seed' : 'Starting-card estimate only · first seed'));
+  const logMean = estimate.meanSeedsHigh == null ? Math.log10(estimate.meanSeedsLow)
+    : (Math.log10(estimate.meanSeedsLow) + Math.log10(estimate.meanSeedsHigh)) / 2;
+  const difficulty = Math.max(0,Math.min(100, logMean / 12 * 100));
+  const label = difficulty < 20 ? 'Easy' : difficulty < 45 ? 'Moderate' : difficulty < 70 ? 'Hard'
+    : difficulty < 90 ? 'Very hard' : 'Extreme';
+  const header = el('div','difficulty-header');
+  header.append(el('span',null,'Search difficulty'), el('b',null,(estimate.meanSeedsHigh == null ? 'At least ' : '') + label));
+  const track = el('div','difficulty-track' + (estimate.meanSeedsHigh == null ? ' uncertain' : ''));
+  track.setAttribute('role','meter'); track.setAttribute('aria-label','Search difficulty');
+  track.setAttribute('aria-valuemin','0'); track.setAttribute('aria-valuemax','100');
+  track.setAttribute('aria-valuenow',String(Math.round(difficulty)));
+  track.setAttribute('aria-valuetext',label + (estimate.meanSeedsHigh == null ? ', estimate uncertain' : ''));
+  track.title = 'Difficulty uses a logarithmic scale of average seeds for one match; full red means one trillion seeds or more. This is not scan progress.';
+  const fill = el('div','difficulty-fill'); track.appendChild(fill); box.append(header,track);
+  requestAnimationFrame(() => {fill.style.width = difficulty + '%'; fill.style.backgroundColor = `hsl(${120*(1-difficulty/100)} 60% 48%)`;});
+  if (estimate.meanSeedsHigh == null) box.appendChild(el('p','hint','Minimum difficulty only: the odds are still too uncertain to measure reliably.'));
+  const values = el('div','estimate-values');
+  function value(label, text) {
+    const item = el('span',null,label + ': '); item.appendChild(el('b',null,text)); values.appendChild(item);
+  }
+  value('Odds', '1 in ' + estimateRange(estimate.meanSeedsLow, estimate.meanSeedsHigh).replace(/^~/,''));
+  value('Average seeds', estimateRange(estimate.meanSeedsLow, estimate.meanSeedsHigh));
+  value('Seeds for 95% chance', estimateRange(estimate.seeds95Low, estimate.seeds95High));
+  if (target > 1) value('Average seeds for ' + target.toLocaleString() + ' matches',
+    estimateRange(estimate.meanSeedsLow * target, estimate.meanSeedsHigh == null ? null : estimate.meanSeedsHigh * target));
+  box.appendChild(values);
+  const measured = el('p','hint'); measured.id = 'estimateMeasuredTime'; box.appendChild(measured);
+  const observed = el('div','estimate-observed'); observed.id = 'estimateObserved'; box.appendChild(observed);
+
+  const planner = el('div','estimate-planner');
+  const controls = el('div','plan-controls'); controls.appendChild(el('span',null,`Find at least ${target.toLocaleString()} ${target===1?'match':'matches'} with:`));
+  for (const confidence of [.5,.95,.99]) {
+    const button = el('button','icon-btn',Math.round(confidence*100) + '% chance'); button.type = 'button';
+    button.setAttribute('aria-pressed',String(planConfidence === confidence)); button.disabled = searchRunning;
+    button.onclick = () => {planConfidence=confidence; renderEstimate(estimateValue);}; controls.appendChild(button);
+  }
+  const apply = el('button','icon-btn',`Use ${Math.round(planConfidence*100)}% scan size`); apply.type='button';
+  apply.id='applyScanPlan'; apply.disabled=true; apply.onclick=applyScanPlan; controls.appendChild(apply);
+  planner.appendChild(controls);
+  const planResult = el('p','hint','Calculating scan size…'); planResult.id='scanPlanResult'; planner.appendChild(planResult);
+  box.appendChild(planner);
+
+  const impact = el('details','estimate-details'); impact.id='requirementImpact'; impact.open=impactOpen;
+  impact.ontoggle = () => {impactOpen=impact.open;}; impact.appendChild(el('summary',null,'What makes this search difficult?'));
+  impact.appendChild(el('p','hint','Preview only. Fewer seeds does not necessarily mean the same gain in speed. Up to 12 additional filters are sampled.'));
+  const scroll = el('div','impact-table-scroll'), table = el('table','impact-table');
+  const heading = el('tr'); for (const label of ['Change','Estimated effect','Average seeds after change']) heading.appendChild(el('th',null,label));
+  const thead=el('thead'); thead.appendChild(heading); table.appendChild(thead);
+  const tbody=el('tbody');
+  for (const row of estimate.impacts ?? []) {
+    const tr=el('tr'); tr.appendChild(el('td',null,row.change));
+    let effect = 'Too uncertain to quantify';
+    if (row.factorLow > 0 && row.factorHigh > 0) {
+      if (row.factorLow >= 1) effect=estimateRange(row.factorLow,row.factorHigh) + '× fewer seeds';
+      else if (row.factorHigh <= 1) effect=estimateRange(1/row.factorHigh,1/row.factorLow) + '× more seeds';
+      else effect='Effect uncertain';
+    } else if (row.factorLow > 1) effect='At least ~' + estimateNumber(row.factorLow) + '× fewer seeds';
+    const cell=el('td',null,effect); cell.title=row.note ?? ''; tr.appendChild(cell);
+    tr.appendChild(el('td',null,estimateRange(row.meanSeedsLow,row.meanSeedsHigh))); tbody.appendChild(tr);
+  }
+  table.appendChild(tbody); scroll.appendChild(table); impact.appendChild(scroll); box.appendChild(impact);
+  const notes=el('details','estimate-details'); notes.open=notesOpen;
+  notes.ontoggle=() => {notesOpen=notes.open;}; notes.appendChild(el('summary',null,'Estimate assumptions and uncertainty'));
+  if (estimate.samples) notes.appendChild(el('p','hint', `${estimate.hits.toLocaleString()} matches ${estimate.method === 'model+sample' ? 'for the additional filters ' : ''}in a ${estimate.samples.toLocaleString()}-seed sample.`));
+  for (const note of estimate.notes) notes.appendChild(el('p','hint',note));
+  box.appendChild(notes);
+  if (estimate.seedSpace && estimate.meanSeedsLow > estimate.seedSpace)
+    box.appendChild(el('p','hint','The estimate exceeds the entire seed space. A matching seed may not exist.'));
+  renderObserved(); renderMeasuredTime(rate); requestPlan();
+}
+
+function renderMeasuredTime(rate) {
+  const line=$('#estimateMeasuredTime'); if (!line || !estimateValue) return;
+  line.hidden=!(rate>0);
+  if (rate>0) line.textContent='Average time for one match at measured speed: ' + estimateRange(
+    estimateValue.meanSeedsLow/rate, estimateValue.meanSeedsHigh==null ? null : estimateValue.meanSeedsHigh/rate, estimateDuration);
+}
+
+function renderObserved() {
+  const box=$('#estimateObserved'); if (!box) return;
+  const text=JSON.stringify(observedOdds); if (box.dataset.last===text) return; box.dataset.last=text; box.replaceChildren();
+  box.appendChild(el('b',null,'Observed vs predicted'));
+  if (!observedOdds || observedOdds.checked<=0) {box.appendChild(el('p','hint','Observed odds appear after completed search batches.')); return;}
+  const o=observedOdds;
+  box.appendChild(el('p',null,`${o.found.toLocaleString()} ${o.found===1?'match':'matches'} / ${estimateNumber(o.checked)} checked · ` +
+    (o.meanSeeds==null ? 'No observed match rate yet.' : 'Observed: ~1 in ' + estimateNumber(o.meanSeeds))));
+  box.appendChild(el('p','hint','95% uncertainty range: 1 in ' + estimateRange(o.meanSeedsLow,o.meanSeedsHigh).replace(/^~/,'') + '. ' + o.note));
+  if (o.difference) box.appendChild(el('p','estimate-warning',o.difference + ' Treat the prediction cautiously.'));
+}
+
+function invalidatePlan() {
+  planController?.abort(); planRevision++; planData=null; planKey=null; estimateRenderKey=null;
+  planApplied=false; planMessage='';
+}
+
+async function requestPlan() {
+  if (!estimateValue) return;
+  const body={probabilityLow:estimateValue.probabilityLow,probabilityHigh:estimateValue.probabilityHigh,
+    matches:Math.min(10000,Math.max(1,Number($('#results').value)||1)), confidence:planConfidence,
+    count:Number($('#count').value)||0,seedSpace:estimateValue.seedSpace};
+  const key=JSON.stringify(body); if (key===planKey) {renderPlan();return;}
+  planController?.abort(); const revision=++planRevision; planController=new AbortController(); planKey=key; planData=null;
+  try {
+    const response=await fetch('/api/searches/plan',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:key,signal:planController.signal}); const data=await response.json();
+    if (revision!==planRevision) return;
+    if (!response.ok) throw Error(data.error || 'Could not size this scan.');
+    planData=data; renderPlan();
+  } catch (error) {
+    if (revision!==planRevision || error.name==='AbortError') return;
+    const line=$('#scanPlanResult'); if (line) line.textContent=error.message;
+  }
+}
+
+function plannedCount() {
+  if (!planData?.seedsHigh || !Number.isFinite(planData.seedsHigh)) return null;
+  const count=BigInt(Math.ceil(planData.seedsHigh)), step=count>=1000000000n ? 1000n : 1n;
+  return ((count+step-1n)/step)*step;
+}
+
+function planFits() {
+  const count=plannedCount(); if (!count || !estimateValue?.seedSpaceExact) return false;
+  const start=startIsUserSet && /^\d+$/.test($('#start').value.trim()) ? BigInt($('#start').value.trim())
+    : currentSearchId && estimateSearchId===currentSearchId && savedNext ? BigInt(savedNext) : 0n;
+  return start + count <= BigInt(estimateValue.seedSpaceExact);
+}
+
+function renderPlan() {
+  const line=$('#scanPlanResult'), apply=$('#applyScanPlan'); if (!line || !apply || !planData) return;
+  apply.disabled=searchRunning || !planFits();
+  line.textContent=`Chance of ${planData.matches.toLocaleString()} ${planData.matches===1?'match':'matches'} in ${estimateNumber(Number($('#count').value))} seeds: ` +
+    estimateRange(planData.chanceLow,planData.chanceHigh,estimatePercent) + '. Recommended seeds: ' +
+    estimateRange(planData.seedsLow,planData.seedsHigh) + '.';
+  if (planData.seedsHigh==null) line.textContent+=' More evidence is needed for automatic sizing.';
+  else if (!planFits()) line.textContent+=' This would exceed the remaining seed space.';
+  else line.textContent+=' The button uses the slower end of the estimate.';
+  if (planMessage) line.textContent+=' ' + planMessage;
+}
+
+function applyScanPlan() {
+  if (searchRunning || !planFits()) return;
+  $('#count').value=plannedCount().toString(); planApplied=true;
+  planMessage='Scan size set. Search uses it for a new search; Resume uses it from the next unchecked seed.';
+  renderEstimate(estimateValue);
+}
+
+function scheduleEstimate() {
+  if (!catalog || searchRunning) return;
+  clearTimeout(estimateTimer);
+  estimateTimer = setTimeout(refreshEstimate, 500);
+}
+
+async function refreshEstimate() {
+  if (searchRunning) return;
+  const query = oddsQuery();
+  if (query === estimateQueryKey) { renderEstimate(estimateValue); return; }
+  estimateController?.abort();
+  const revision = ++estimateRevision;
+  estimateController = new AbortController(); estimateQueryKey = query;
+  estimateValue = null; estimateSearchId = null; estimateRate = null;
+  observedOdds=null; invalidatePlan();
+  $('#resume').disabled=searchRunning || !currentSearchId || query!==savedCriteriaQuery;
+  const params = new URLSearchParams(query);
+  if (!['relic','act1','ancient','boss','event','card','shop','chest','startingCard','specialized','runItem','chestStreak','chestTotal'].some(name => params.has(name))) {
+    $('#searchEstimate').replaceChildren(el('strong',null,'Match estimate'),
+      el('p','hint','Select requirements to estimate the odds and seeds needed.'));
+    return;
+  }
+  $('#searchEstimate').replaceChildren(el('strong',null,'Match estimate'), el('p','hint','Estimating…'));
+  try {
+    const response = await fetch('/api/searches/estimate', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({query}), signal:estimateController.signal});
+    const data = await response.json();
+    if (revision !== estimateRevision) return;
+    if (!response.ok) throw Error(data.error || 'Could not estimate this search.');
+    estimateValue = data; renderEstimate(data);
+  } catch (error) {
+    if (revision !== estimateRevision || error.name === 'AbortError') return;
+    $('#searchEstimate').replaceChildren(el('strong',null,'Match estimate'), el('p','hint',error.message));
+  }
+}
+
+// Custom pickers update state through rendered buttons, so native input events alone miss them.
+// Compare query keys before fetching; changes to scan size only redraw the cached estimate.
+new MutationObserver(scheduleEstimate).observe($('#form'), {childList:true,subtree:true});
+$('#form').addEventListener('input', scheduleEstimate);
+$('#form').addEventListener('change', scheduleEstimate);
+for (const id of ['count','results']) $('#' + id).addEventListener('input', () => {planApplied=false;planMessage='';scheduleEstimate();});
+$('#start').addEventListener('input',renderPlan);
+
+async function api(path, body) {
+  const response = await fetch(path, body === undefined ? {} : {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body:JSON.stringify(body),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw Error(result.error || 'Could not reach the local server.');
+  return result;
+}
+
+// ---- Personal seed bookmarks ---------------------------------------------------------------
+let favorites=[],favoriteDraft=null,favoriteSourceButton=null;
+
+function favoriteSettingsKey(value) {
+  if(Array.isArray(value))return '['+value.map(favoriteSettingsKey).join(',')+']';
+  if(value && typeof value==='object')return '{'+Object.keys(value).sort()
+    .map(key=>JSON.stringify(key)+':'+favoriteSettingsKey(value[key])).join(',')+'}';
+  return JSON.stringify(value);
+}
+
+function openFavoriteEditor(item,sourceButton=null) {
+  const existing=item.id ? item : favorites.find(x=>!x.removed && x.seed===item.seed
+    && x.gameVersion===catalog.gameVersion && favoriteSettingsKey(x.uiState)===favoriteSettingsKey(item.uiState));
+  favoriteDraft=structuredClone(existing || item);favoriteSourceButton=sourceButton;
+  $('#favoriteSeed').value=item.seed;$('#favoriteName').value=existing?.name ?? '';
+  $('#favoriteNotes').value=existing?.notes ?? '';$('#favoriteError').hidden=true;
+  $('#favoriteEditor').showModal();$('#favoriteName').focus();
+}
+
+async function refreshFavorites() {
+  try {favorites=await api('/api/favorites');$('#favoriteStatus').textContent='Saved on this computer.';renderFavorites();}
+  catch(error){$('#favoriteStatus').textContent=error.message;}
+}
+
+function renderFavorites() {
+  const filter=$('#favoriteFilter').value.trim().toLowerCase();
+  const active=favorites.filter(x=>!x.removed),removed=favorites.filter(x=>x.removed);
+  $('#favoriteCount').textContent=active.length.toLocaleString();
+  const list=$('#favoriteList');list.replaceChildren();
+  const matches=active.filter(x=>(x.name+' '+x.seed+' '+x.notes).toLowerCase().includes(filter));
+  if(!matches.length)list.appendChild(el('p','hint',filter?'No saved seeds match.':'Use “Save seed” on any search result or inspected seed.'));
+  function entry(item,removed=false) {
+    const row=el('div','favorite-entry'),title=el('div','favorite-title');
+    title.append(el('b',null,item.name),el('span','seed',item.seed));row.appendChild(title);
+    const s=item.uiState;
+    row.appendChild(el('p','hint',`${s.players ?? 1} player${s.players===1?'':'s'} · ${(s.characters ?? []).filter(Boolean).join(', ')} · A${s.ascension ?? 0}${s.gameMode === 'dread' ? ' Dread' : ''}`
+      +(s.startingMode ? ' · '+s.startingMode : '')+(s.specializedOn?' + Specialized':'')+' · game '+item.gameVersion));
+    if(item.notes)row.appendChild(el('p',null,item.notes));
+    const actions=el('div','favorite-actions');
+    function button(label,action) {const b=el('button','icon-btn',label);b.type='button';b.onclick=async()=>{
+      b.disabled=true;try{await action();}catch(error){$('#favoriteStatus').textContent=error.message;}finally{b.disabled=false;}
+    };actions.appendChild(b);return b;}
+    if(removed)button('Restore',async()=>{await api('/api/favorites/'+item.id+'/restore',{});await refreshFavorites();});
+    else {
+      const inspectButton=button('Inspect',async()=>{
+        if(searchRunning)throw Error('Stop the search before inspecting a saved seed.');
+        detachSearch();await adoptSettings(item.uiState);dropUnknownCharacters();renderCriteria();
+        $('#inspectSeed').value=item.seed;await inspect();
+      });inspectButton.disabled=searchRunning;
+      inspectButton.dataset.favoriteInspect='1';
+      button('Edit',()=>openFavoriteEditor(item));
+      button('Copy',async()=>{await navigator.clipboard.writeText(item.seed);$('#favoriteStatus').textContent='Seed copied.';});
+      button('Remove',async()=>{await api('/api/favorites/'+item.id+'/remove',{});await refreshFavorites();});
+    }
+    row.appendChild(actions);return row;
+  }
+  for(const item of matches)list.appendChild(entry(item));
+  $('#removedFavorites').hidden=!removed.length;
+  const removedList=$('#removedFavoriteList');removedList.replaceChildren();
+  for(const item of removed)removedList.appendChild(entry(item,true));
+}
+
+$('#favoriteFilter').oninput=renderFavorites;
+$('#favoriteClose').onclick=()=>$('#favoriteEditor').close();
+$('#favoriteForm').onsubmit=async event=>{
+  event.preventDefault();if(!favoriteDraft)return;
+  const button=$('#favoriteSave');button.disabled=true;
+  try {
+    await api('/api/favorites',{...favoriteDraft,name:$('#favoriteName').value,notes:$('#favoriteNotes').value});
+    if(favoriteSourceButton)favoriteSourceButton.textContent='Saved seed';
+    $('#favoriteEditor').close();await refreshFavorites();$('#favoritesPanel').open=true;
+  } catch(error){$('#favoriteError').textContent=error.message;$('#favoriteError').hidden=false;}
+  finally {button.disabled=false;}
+};
+
+function detachSearch() {
+  clearTimeout(estimateTimer); estimateController?.abort(); estimateRevision++;
+  estimateRate = null;
+  observedOdds=null; savedCriteriaQuery=null; savedNext=null; invalidatePlan();
+  clearTimeout(pollTimer); pollGeneration++;
+  currentSearchId = null; searchRunning = false; shownHits = 0; savedFound = 0;
+  resultState = null;
+  $('#resume').disabled = true; $('#stop').disabled = true; $('#loadMore').hidden = true;
+  $('#exportSeeds').hidden = true; $('#savedSearches').value = '';
+  for (const id of ['go','clear','inspectGo','fromRun','savedSearches','count','results','start']) $('#' + id).disabled = false;
+  for (const fieldset of $('#form').querySelectorAll('fieldset')) fieldset.disabled = false;
+  for (const button of document.querySelectorAll('[data-favorite-inspect]')) button.disabled=false;
+}
+
+async function refreshHistory(restore = false) {
+  try {
+    const data = await api('/api/searches');
+    const select = $('#savedSearches'); select.replaceChildren(new Option('Choose a saved search', ''));
+    for (const item of data.searches) select.add(new Option(item.name + (item.gameVersion === catalog.gameVersion ? '' : ' · game ' + item.gameVersion) + ' · ' + item.found + ' found · ' + item.status, item.id));
+    select.value = currentSearchId || '';
+    $('#saveHint').textContent = 'Saved automatically, including all matches. Stop finishes the current short batch. Files: ' + data.directory;
+    // At startup, pick up a search still running, else the newest one for the installed branch.
+    // Searches from another branch stay in the list but do not switch the page away from it.
+    const last = restore && (data.searches.find(s => ['running','stopping'].includes(s.status))
+      ?? data.searches.find(s => s.branch === catalog.branch));
+    if (last) await loadSearch(last.id);
+  } catch (error) { $('#saveHint').textContent = error.message; }
+}
+
+async function startSearch() {
+  if (searchRunning) return;
+  clearTimeout(estimateTimer); estimateController?.abort(); estimateRevision++;
+  try {
+    const q = buildQuery();
+    lastQuery = {kind:'search', text:q.toString()};
+    const result = await api('/api/searches', {query:q.toString(), uiState:state, name:$('#searchName').value});
+    await loadSearch(result.id);
+    await refreshHistory();
+  } catch (error) { $('#out').prepend(el('div','err',error.message)); setBusy(false, 'Search could not start.'); }
+}
+
+async function loadSearch(id) {
+  if (searchRunning && id !== currentSearchId) await pauseSearch();
+  const data = await api('/api/searches/' + id);
+  detachSearch(); currentSearchId = id;
+  await adoptSettings(data.uiState);
+  dropUnknownCharacters();
+  $('#results').value = data.resultsPerRun; $('#count').value = data.count;
+  $('#searchName').value = data.summary.name; $('#start').value = ''; startIsUserSet = false;
+  renderCriteria(); resultState = structuredClone(state); $('#out').replaceChildren();
+  estimateValue = data.estimate; estimateQueryKey = oddsQuery(); estimateSearchId = id;
+  savedCriteriaQuery=estimateQueryKey; savedNext=data.summary.next; observedOdds=data.observation;
+  renderEstimate(estimateValue);
+  $('#savedSearches').value = id;
+  $('#exportSeeds').hidden = false; $('#exportSeeds').href = '/api/searches/' + id + '/seeds.txt';
+  await pollSearch(pollGeneration);
+}
+
+function updateSearchStatus(d, observation) {
+  savedFound = d.found;
+  searchRunning = ['running','stopping'].includes(d.status);
+  lastScanned = Number(d.scanned); lastStart = d.start; lastEngine = d.engine;
+  const label = d.status === 'stopping' ? 'Stopping after this batch…' : d.status === 'running' ? 'Searching…'
+    : d.status === 'complete' ? 'Range finished — Resume scans the next range.'
+    : d.status === 'ready' ? 'Result target reached — Resume finds more.' : d.status === 'error' ? d.error : 'Paused and saved.';
+  setBusy(searchRunning, `${d.found.toLocaleString()} seeds found · ${BigInt(d.scanned).toLocaleString()} checked · ${formatRate(Number(d.scanned),d.seconds) || 'Starting…'} · ${d.engine} · ${label}`);
+  if (estimateSearchId === currentSearchId) {
+    observedOdds=observation; savedNext=d.next;
+    estimateRate = d.seconds > 0 ? Number(d.scanned) / d.seconds : null;
+    renderEstimate(estimateValue);
+  }
+  $('#go').disabled = searchRunning; $('#stop').disabled = !searchRunning || d.status === 'stopping';
+  $('#resume').disabled = searchRunning || estimateQueryKey!==savedCriteriaQuery; $('#clear').disabled = searchRunning;
+  for (const id of ['count','results','start']) $('#' + id).disabled=searchRunning;
+  $('#inspectGo').disabled = searchRunning; $('#fromRun').disabled = searchRunning;
+  $('#savedSearches').disabled = searchRunning;
+  for (const button of document.querySelectorAll('[data-favorite-inspect]')) button.disabled=searchRunning;
+  for (const fieldset of $('#form').querySelectorAll('fieldset')) fieldset.disabled = searchRunning;
+  $('#loadMore').hidden = shownHits >= savedFound;
+}
+
+async function showMoreResults(amount = 20) {
+  const id = currentSearchId, generation = pollGeneration;
+  if (!id) return;
+  $('#loadMore').disabled = true;
+  try {
+    const hits = await api(`/api/searches/${id}/results?offset=${shownHits}&limit=${amount}`);
+    if (generation !== pollGeneration) return;
+    const editingState = state;
+    try {
+      state = resultState || state;
+      for (const hit of hits) $('#out').appendChild(renderHit(hit, ++shownHits));
+    } finally { state = editingState; }
+    $('#loadMore').hidden = shownHits >= savedFound;
+  } finally { $('#loadMore').disabled = false; }
+}
+
+async function pollSearch(generation) {
+  if (!currentSearchId || generation !== pollGeneration) return;
+  try {
+    const data = await api('/api/searches/' + currentSearchId);
+    if (generation !== pollGeneration) return;
+    updateSearchStatus(data.summary,data.observation);
+    if (shownHits < Math.min(savedFound, 5)) await showMoreResults(5 - shownHits);
+    if (searchRunning) pollTimer = setTimeout(() => pollSearch(generation), 400);
+    else await refreshHistory();
+  } catch (error) {
+    setBusy(false, error.message + ' Saved progress will be available after reconnecting.');
+    $('#stop').disabled = false;
+    pollTimer = setTimeout(() => pollSearch(generation), 2000);
+  }
+}
+
+async function pauseSearch() {
+  if (!currentSearchId || !searchRunning) return;
+  await api('/api/searches/' + currentSearchId + '/pause', {});
+  $('#stop').disabled = true;
+  // The server commits the current batch before reporting paused. The regular poll updates it.
+}
+
+$('#stop').onclick = () => pauseSearch().catch(error => setBusy(false,error.message));
+$('#resume').onclick = async () => {
+  if (!currentSearchId) return;
+  try {
+    await api('/api/searches/' + currentSearchId + '/resume', {
+      count: $('#count').value, results: Number($('#results').value), replan: planApplied,
+    });
+    await loadSearch(currentSearchId);
+  }
+  catch (error) { setBusy(false,error.message); }
+};
+$('#savedSearches').onchange = async e => {
+  if (!e.target.value) return;
+  try { await loadSearch(e.target.value); } catch(error) { setBusy(false,error.message); }
+};
+$('#loadMore').onclick = () => showMoreResults().catch(error => setBusy(false,error.message));
 
 // ---- Loading the run you are currently playing ----------------------------------------------
 //
@@ -4206,19 +4779,19 @@ function renderNeow() {
 
     const what = fillRelicField(newRelicField(), chosen, 'Any relic');
     what.onclick = async e => {
-      if (e.target.dataset.clear) { crit.relic = ''; renderNeow(); return; }
+      if (e.target.dataset.clear) { crit.relic = ''; neowRequirementChanged(crit); return; }
       const picked = await openPicker('Neow offers…', [
         { title: 'Curse branch: take a curse to get it', items: catalog.neowCurses.filter(allowedHere) },
         { title: 'Positive pool', items: catalog.neowPositives.filter(allowedHere) },
         { title: 'Coin-flip pairs: one of each pair joins the pool', items: catalog.neowCoinFlip.filter(allowedHere) },
       ]);
-      if (picked) { crit.relic = picked.slug; crit.cards = []; crit.relics = []; crit.curse = ''; renderNeow(); renderCards(); }
+      if (picked) { crit.relic = picked.slug; crit.cards = []; crit.relics = []; crit.curse = ''; neowRequirementChanged(crit); }
     };
 
     const rm = el('button', 'icon-btn', '×');
     rm.type = 'button';
     rm.title = 'Remove';
-    rm.onclick = () => { state.neow.splice(idx, 1); renderNeow(); renderCards(); };
+    rm.onclick = () => { state.neow.splice(idx, 1); neowRequirementChanged(crit); };
 
     row.append(what, rm);
 
@@ -4237,7 +4810,7 @@ function renderNeow() {
       // also tells the card panel whose rewards a card-granting relic moves.
       if (state.players === 1) crit.require = 'p1';
 
-      const req = dropdown(choices, crit.require, v => { crit.require = v; renderNeow(); renderCards(); });
+      const req = dropdown(choices, crit.require, v => { const old = {...crit}; crit.require = v; neowRequirementChanged(old); neowRequirementChanged(crit); });
       req.classList.add('span');
       if (state.players === 1) { req.disabled = true; req.dataset.locked = '1'; req.title = 'A solo run has only P1.'; }
       row.appendChild(req);
@@ -4422,6 +4995,11 @@ function renderNeow() {
       row.appendChild(branch);
     }
 
+    if (crit.impliedBy) {
+      row.appendChild(el('p', 'hint span', `Filled from ${crit.impliedBy}. Edit that source to change this requirement.`));
+      for (const button of row.querySelectorAll('button')) { button.disabled = true; button.dataset.locked = '1'; }
+    }
+
     box.appendChild(row);
   });
 }
@@ -4446,6 +5024,7 @@ function renderAct1() {
     [{ label: 'Either', value: 'any' }, ...catalog.act1Maps.map(m => ({ label: m, value: m }))],
     state.act1,
     v => {
+      delete state.impliedAct1;
       state.act1 = v;
       renderAct1();
       // Act 1's two maps share neither bosses nor most events, so pinning one makes the
@@ -4483,11 +5062,44 @@ $('#addBoss').onclick = () => {
  * Ascension only ever touches one draw, but that draw is a whole extra boss, so the control
  * lives with the lobby rather than beside the bosses: it describes the run you are setting up.
  */
+function isDread() { return state.gameMode === 'dread'; }
+
+/**
+ * Standard or Dread. Picking Dread pins the ascension at 10: both the Dread screen and the
+ * Custom Run screen start a Dread run at Ascension 10 whatever the lobby says.
+ */
+function renderGameMode() {
+  if (!$('#gameMode')) return;
+  mount('#gameMode', [
+    { label: 'Standard', value: 'standard' },
+    { label: 'Dread', value: 'dread' },
+  ], isDread() ? 'dread' : 'standard', v => {
+    state.gameMode = v === 'dread' ? 'dread' : 'standard';
+    if (isDread()) {
+      state.ascension = MAX_ASCENSION;
+      delete state.impliedAscension;
+    }
+    renderCriteria();
+    renderModifiers();
+  });
+  const hint = $('#gameModeHint');
+  if (hint) {
+    hint.hidden = !isDread();
+    hint.textContent = 'Dread: always Ascension 10. To play a found seed in Dread, use Custom Run and '
+      + 'set its Game mode to Dread before entering the seed. Maps, rooms, chests, relics, '
+      + 'shops, Ancients, Neow and card rewards are generated exactly as in a Standard A10 run; '
+      + 'Dread only changes combat (each act\u2019s dominion, tougher bosses) and adds an '
+      + 'Ascender\u2019s Bane when you enter acts 2 and 3.';
+  }
+}
+
 function renderAscension() {
+  if (isDread()) { state.ascension = MAX_ASCENSION; delete state.impliedAscension; }
   mount('#ascension',
     Array.from({ length: MAX_ASCENSION + 1 }, (_, i) => ({ label: i === 0 ? 'None' : `A${i}`, value: i })),
     state.ascension,
     v => {
+      delete state.impliedAscension;
       state.ascension = v;
       renderAscension();
       // The number of boss slots on the final act just changed, so a row that was blocked
@@ -4497,6 +5109,15 @@ function renderAscension() {
       renderCards();
       syncAscensionHint();
     });
+  if (isDread()) {
+    const control = $('#ascension').firstElementChild;
+    control.disabled = true;
+    control.title = 'Dread is always Ascension 10. Switch the game mode to Standard to change this.';
+  } else if (state.impliedAscension !== undefined) {
+    const control = $('#ascension').firstElementChild;
+    control.disabled = true;
+    control.title = 'Two required final-act bosses need A10. Remove one boss requirement to change this.';
+  }
   syncAscensionHint();
 }
 
@@ -4522,16 +5143,22 @@ $('#start').oninput = () => { startIsUserSet = $('#start').value.trim() !== ''; 
 
 $('#form').onsubmit = e => {
   e.preventDefault();
-  if (stream) { stopSearch('Cancelled.'); return; }
+  if (searchRunning) { pauseSearch(); return; }
   startSearch();
 };
 
 async function inspect() {
   const seed = $('#inspectSeed').value.trim();
   if (!seed) return;
-  stopSearch('');
+  await pauseSearch();
+  detachSearch();
 
   const q = withBranch(new URLSearchParams({ seed, players: state.players }));
+  for (const want of state.runItems ?? [])
+    if (want.item) q.append('runItem', `${want.kind}:${want.slot < 0 ? 'any' : want.slot + 1}:${want.item}`);
+  if((state.runItems??[]).some(w=>w.item)) { q.set('runThroughAct',state.runThroughAct??3); q.set('runMaxStates',state.runMaxStates??50000); if(state.runUnknownRooms)q.set('runUnknownRooms','1'); if(state.runFirstRun)q.set('runFirstRun','1'); }
+  appendChestStreak(q);
+  appendChestTotal(q);
   if (charactersReady()) q.set('characters', state.characters.join(','));
   if (state.ascension > 0) q.set('ascension', state.ascension);
   // Inspecting a seed reads the same lobby a search would have run against, imports included.
@@ -4545,10 +5172,7 @@ async function inspect() {
   // Neow requirement settled.
   state.neowPicks.forEach((slug, i) => { if (slug) q.append('pick', `${i + 1}:${slug}`); });
   if (state.extraChests > 0) q.set('extraChests', state.extraChests);
-  if (state.specializedOn) q.append('modifier', 'specialized');
-  appendAllStar(q);
-  appendDraft(q);
-  appendOtherModifiers(q);
+  appendModifiers(q);
 
   const out = $('#out');
   out.replaceChildren();
@@ -4584,6 +5208,9 @@ async function loadCatalog(branch) {
   if (branch) q.set('branch', branch);
   catalog = await (await fetch('/api/catalog?' + q)).json();
   state.branch = catalog.branch;
+  const runResponse = await fetch('/api/run-search/catalog?' + withBranch(new URLSearchParams()));
+  if (!runResponse.ok) throw new Error('Could not load run-source catalog');
+  runCatalog = await runResponse.json();
 
   const note = (r, kind = 'relic') => {
     if (r.hasArt) artIndex.set(key(kind, r.slug), true);
@@ -4680,7 +5307,8 @@ function renderBranch() {
  */
 async function switchBranch(slug) {
   if (slug === state.branch) return;
-  stopSearch('');
+  await pauseSearch();
+  detachSearch();
   const asked = countCriteria(state);
   try {
     await loadCatalog(slug);
@@ -4689,7 +5317,7 @@ async function switchBranch(slug) {
     return;
   }
   dropUnknownCharacters();
-  loadProfile();
+  await loadProfile();
   renderCriteria();
   const lost = asked - countCriteria(state);
   const b = catalog.branches.find(x => x.slug === state.branch);
@@ -4697,6 +5325,28 @@ async function switchBranch(slug) {
     + (lost > 0
       ? ` ${lost} ${lost === 1 ? 'criterion' : 'criteria'} did not exist on this branch and ${lost === 1 ? 'was' : 'were'} dropped.`
       : ''));
+}
+
+/**
+ * Puts back the criteria a saved search, bookmark or preset was made with, switching the page to
+ * the branch they belong to first. Everything saved before branches existed was made on v0.111,
+ * which is main, and only reads correctly there.
+ */
+async function adoptSettings(saved) {
+  const next = { ...defaultState(), branch: 'main', ...structuredClone(saved ?? {}) };
+  if (!catalog.branches.some(b => b.slug === next.branch)) next.branch = catalog.branch;
+  // The original seed finder kept Draft picks under their own names.
+  if (next.draftOn && !next.startingMode) {
+    next.startingMode = 'draft';
+    next.startingCards = next.draft ?? [];
+  }
+  delete next.draftOn;
+  delete next.draft;
+  state = next;
+  if (state.branch !== catalog.branch) {
+    await loadCatalog(state.branch);
+    await loadProfile();
+  }
 }
 
 /**
@@ -4716,7 +5366,7 @@ function dropUnknownCharacters() {
 function loadProfile() {
   // A partial unlock is worth stating unprompted: it changes the answers, and a user who does
   // not know we read it has no reason to trust them.
-  fetch('/api/profile?' + withBranch(new URLSearchParams())).then(r => r.json()).then(p => {
+  return fetch('/api/profile?' + withBranch(new URLSearchParams())).then(r => r.json()).then(p => {
     myProfile = p;
     renderEpochSlots();
     // The forced solo map is only known once the profile has been read.
@@ -4735,9 +5385,12 @@ function loadProfile() {
 (async function boot() {
   // No branch asked for: the server answers with the one Steam has installed.
   await loadCatalog(null);
-  loadProfile();
+  await loadProfile();
   renderCriteria();
-})();
+  await refreshHistory(true);
+  await refreshFavorites();
+  $('#form').inert = false;
+})().catch(error => { $('#form').inert = false; setBusy(false, 'Could not load settings: ' + error.message); });
 
 /**
  * Syncs the player-count buttons to `state.players`.
@@ -4759,6 +5412,7 @@ function renderPlayers() {
  * later cannot end up rendered on load but missed on reset.
  */
 function renderCriteria() {
+  const implicationNotes = synchronizeImplications(state, catalog);
   renderPlayers();
   // Truncated rather than preserved: an import belongs to a lobby slot, and dropping from four
   // players to two does not leave P3's account attached to anybody.
@@ -4766,6 +5420,7 @@ function renderCriteria() {
   renderEpochButton();
   renderAct1();
   renderCharacters();
+  renderGameMode();
   renderAscension();
   renderBosses();
   renderEvents();
@@ -4776,22 +5431,128 @@ function renderCriteria() {
   // preselected, as a leftover from when the Neow relic was the only criterion there was; it
   // now reads as a filter the user did not ask for.
   renderNeow();
+  renderRunItems();
+  let notes = $('#implicationNotes');
+  if (!notes) {
+    notes = el('div', 'hint'); notes.id = 'implicationNotes'; notes.setAttribute('role', 'status');
+    $('#form').prepend(notes);
+  }
+  notes.replaceChildren(...implicationNotes.map(text => el('p', null, text)));
+  notes.hidden = !implicationNotes.length;
 }
+
+/** Chests in a row: the minimum, whether Juzu Bracelet is allowed, and the profile assumption. */
+function appendChestStreak(q) {
+  if (!(state.chestStreak >= 2)) return;
+  q.set('chestStreak', state.chestStreak);
+  if (state.chestJuzu) q.set('chestJuzu', '1');
+  if (state.runFirstRun) q.set('runFirstRun', '1');
+}
+
+/** Chests in total across the acts searched, and the profile assumption. */
+function appendChestTotal(q) {
+  if (!(state.chestTotal >= 2)) return;
+  q.set('chestTotal', state.chestTotal);
+  q.set('runThroughAct', state.runThroughAct ?? 3);
+  if (state.runFirstRun) q.set('runFirstRun', '1');
+}
+
+function renderChestTotal() {
+  $('#chestTotal').value = state.chestTotal >= 2 ? state.chestTotal : '';
+  $('#chestTotalHint').textContent = state.chestTotal >= 2 && state.chestStreak >= 2
+    ? 'Ask for chests in a row or chests in total, not both. Clear one of them.'
+    : 'Finds a route with this many treasure rooms in total across the acts searched, counting each act\'s fixed chest and every ? room that turns into one. Most seeds top out at 4 to 6: in a sample of 400,000, about 1 in 700 reached 8 and about 1 in 10,000 reached 9, while none reached 10. Uses the Search through setting below.';
+}
+
+function renderChestStreak() {
+  const most = state.chestJuzu ? 13 : 10;
+  if (state.chestStreak > most) state.chestStreak = most;
+  $('#chestStreak').max = most;
+  $('#chestStreak').value = state.chestStreak >= 2 ? state.chestStreak : '';
+  $('#chestJuzu').checked = !!state.chestJuzu;
+  $('#chestStreakHint').textContent = state.chestJuzu
+    ? 'Finds a route where you can get Juzu Bracelet first and then visit this many chests in a row. Up to 13.'
+    : 'Finds a route with this many chests in a row: the fixed chest row plus ? rooms that turn into chests. Up to 10 without Juzu Bracelet.';
+}
+
+function renderRunItems() {
+  renderChestStreak();
+  renderChestTotal();
+  const box = $('#runItems'); if (!box || !catalog) return;
+  state.runItems ??= []; box.replaceChildren();
+  $('#runThroughAct').value=state.runThroughAct??3;
+  $('#runMaxStates').value=state.runMaxStates??50000;
+  $('#runUnknownRooms').checked=!!state.runUnknownRooms;
+  $('#runFirstRun').checked=!!state.runFirstRun;
+  const coverage = $('#runCoverage'); coverage.replaceChildren();
+  for (const text of runCatalog.coverage) coverage.appendChild(el('p', null, text));
+  state.runItems.forEach((want, index) => {
+    const row = el('div', 'run-item-row');
+    row.appendChild(dropdown([{label:'Relic',value:'relic'},{label:'Card',value:'card'}], want.kind,
+      kind => { want.kind = kind; want.item = ''; renderCriteria(); }));
+    row.appendChild(dropdown([{label:'Any player',value:-1},...Array.from({length:state.players},(_,slot)=>({label:`P${slot+1}`,value:slot}))],
+      want.slot, slot => { want.slot = slot; renderCriteria(); }));
+    const slots = want.slot < 0 ? Array.from({length:state.players},(_,i)=>i) : [want.slot];
+    const pool = want.kind === 'relic'
+      ? runCatalog.relics.map(r => ({slug:r.item,name:r.name,note:r.sources.join(', ')}))
+      : [...new Map([...slots.flatMap(slot => cardPoolOwn(slot)),...runCatalog.cards].map(c=>[c.slug,c])).values()];
+    const field = fillRelicField(newRelicField(),pool.find(r=>r.slug===want.item) ?? null,
+      `Choose a ${want.kind}`, want.kind);
+    field.disabled = !charactersReady();
+    field.onclick = async e => {
+      if(e.target.dataset.clear) { want.item = ''; renderCriteria(); return; }
+      const chosen = await openPicker(`Find a ${want.kind} across supported sources`,[{title:'Choose an item',items:pool}],want.kind);
+      if(chosen) { want.item = chosen.slug; renderCriteria(); }
+    };
+    row.appendChild(field);
+    const remove = el('button','icon-btn','Remove'); remove.type='button';
+    remove.onclick = () => { state.runItems.splice(index,1); renderCriteria(); }; row.appendChild(remove);
+    box.appendChild(row);
+    if(want.item) {
+      const source = want.kind === 'relic' ? runCatalog.relics.find(r=>r.item===want.item) : null;
+      box.appendChild(el('p','hint',source ? `Searches: ${source.sources.join(', ')}. Required source and choices are inferred automatically.`
+        : 'Searches supported card sources and returns compatible picks along one route.'));
+    }
+  });
+  $('#addRunItem').disabled = state.runItems.length >= 12;
+}
+$('#addRunItem').onclick = () => { state.runItems ??= []; state.runItems.push({kind:'relic',slot:-1,item:''}); renderCriteria(); };
+$('#chestStreak').onchange = e => {
+  const most = state.chestJuzu ? 13 : 10, n = Math.trunc(+e.target.value);
+  state.chestStreak = n >= 2 ? Math.min(n, most) : 0;
+  renderCriteria();
+};
+$('#chestJuzu').onchange = e => { state.chestJuzu = e.target.checked; renderCriteria(); };
+$('#chestTotal').onchange = e => {
+  const n = Math.trunc(+e.target.value);
+  state.chestTotal = n >= 2 ? Math.min(n, 12) : 0;
+  renderCriteria();
+};
+$('#runThroughAct').onchange=e=>{state.runThroughAct=+e.target.value;};
+$('#runMaxStates').onchange=e=>{state.runMaxStates=+e.target.value;};
+$('#runUnknownRooms').onchange=e=>{state.runUnknownRooms=e.target.checked;};
+$('#runFirstRun').onchange=e=>{state.runFirstRun=e.target.checked;};
 
 /**
  * Back to a blank search. Also clears the scan settings and the results, because a Clear that
  * left a previous run's hits on screen next to empty criteria would read as the criteria having
  * produced them.
  */
-function resetAll() {
-  stopSearch('');
+async function resetAll() {
+  await pauseSearch();
+  detachSearch();
   state = { ...defaultState(), branch: state.branch };
+  estimateValue = null; estimateQueryKey = null; estimateSearchId = null;
+  $('#searchEstimate').replaceChildren(el('strong',null,'Match estimate'),
+    el('p','hint','Select requirements to estimate the odds and seeds needed.'));
 
   $('#results').value = '25';
   $('#count').value = '5000000';
   $('#start').value = '';
   startIsUserSet = false;
   $('#inspectSeed').value = '';
+  $('#searchName').value = '';
+  setBusy(false, '');
 
   renderCriteria();
 
@@ -4876,7 +5637,7 @@ async function openLoadSheet() {
 
   const rows = data.presets ?? [];
   if (rows.length === 0) {
-    list.replaceChildren(el('div', 'empty', 'Nothing saved yet. Set up a search, then use Save.'));
+    list.replaceChildren(el('div', 'empty', 'Nothing saved yet. Set up a search, then use Save criteria.'));
     if (!$('#loadSheet').open) $('#loadSheet').showModal();
     return;
   }
@@ -4940,7 +5701,7 @@ async function savePreset() {
 
   // Confirmed here rather than in the status bar behind the dialog, because the dialog stays
   // open: a confirmation you have to close the box to read is not a confirmation.
-  setHint('#presetSaveHint', `Saved as "${name}". Bring it back from the Load button.`);
+  setHint('#presetSaveHint', `Saved as "${name}". Bring it back with Load criteria.`);
   $('#presetName').value = '';
   $('#presetName').focus();
 }
@@ -4963,23 +5724,18 @@ async function loadPreset(name) {
     return;
   }
 
-  stopSearch('');
+  await pauseSearch();
+  detachSearch();
   // A preset from before branches existed names none, and keeps whichever one is selected.
-  state = { ...defaultState(), branch: state.branch, ...(preset.state ?? {}) };
-  if (!catalog.branches.some(b => b.slug === state.branch)) state.branch = catalog.branch;
+  try {
+    await adoptSettings({ branch: state.branch, ...(preset.state ?? {}) });
+  } catch {
+    setBusy(false, 'Could not reach the local server.');
+    return;
+  }
 
   // What the preset asked for, before the panels get a chance to drop anything.
   const asked = countCriteria(state);
-  if (state.branch !== catalog.branch) {
-    try {
-      await loadCatalog(state.branch);
-    } catch {
-      state.branch = catalog.branch;
-      setBusy(false, 'Could not reach the local server.');
-      return;
-    }
-    loadProfile();
-  }
   dropUnknownCharacters();
   renderCriteria();
   const kept = countCriteria(state);
@@ -5014,7 +5770,10 @@ function countCriteria(s) {
     + (s.cards ?? []).reduce((n, c) => n + named(c?.picks), 0)
     + named(s.specialized?.map(x => x?.card).filter(Boolean))
     + (s.allStar ?? []).reduce((n, a) => n + named(a), 0)
-    + (s.draft ?? []).reduce((n, d) => n + named(d), 0)
+    + (s.startingCards ?? []).reduce((n, d) => n + named(d), 0)
+    + named(s.runItems?.filter(r => r.item))
+    + (s.chestStreak >= 2 ? 1 : 0)
+    + (s.chestTotal >= 2 ? 1 : 0)
     + named(s.charCards);
 }
 

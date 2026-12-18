@@ -50,6 +50,7 @@ internal static class Program
                 return 0;
             }
 
+
             // --verify is its own mode: it reads a real run save rather than searching.
             int v = Array.IndexOf(args, "--verify");
             if (v >= 0)

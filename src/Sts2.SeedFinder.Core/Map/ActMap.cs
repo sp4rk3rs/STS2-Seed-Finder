@@ -39,15 +39,15 @@ public sealed class ActMap
     };
 
     /// <summary>Types that may not sit in the top three rows.</summary>
-    private static readonly MapPointType[] UpperRestrictions = { MapPointType.RestSite };
+    private static readonly int UpperRestrictions = Set(MapPointType.RestSite);
 
     /// <summary>Types that may not appear twice along an edge.</summary>
-    private static readonly MapPointType[] NeighbourRestrictions =
-        { MapPointType.Elite, MapPointType.RestSite, MapPointType.Treasure, MapPointType.Shop };
+    private static readonly int NeighbourRestrictions =
+        Set(MapPointType.Elite, MapPointType.RestSite, MapPointType.Treasure, MapPointType.Shop);
 
     /// <summary>Types that may not appear twice among points sharing a parent.</summary>
-    private static readonly MapPointType[] SiblingRestrictions =
-        { MapPointType.RestSite, MapPointType.Monster, MapPointType.Unknown, MapPointType.Elite, MapPointType.Shop };
+    private static readonly int SiblingRestrictions =
+        Set(MapPointType.RestSite, MapPointType.Monster, MapPointType.Unknown, MapPointType.Elite, MapPointType.Shop);
 
     public MapPoint StartingMapPoint { get; }
     public MapPoint BossMapPoint { get; }
@@ -204,7 +204,7 @@ public sealed class ActMap
         var neighbour = _grid[targetCol, current.Coord.Row];
         if (neighbour is null) return false;
 
-        foreach (var child in neighbour.Children)
+        foreach (var child in neighbour.ChildList)
             if (child.Coord.Col - neighbour.Coord.Col == -delta)
                 return true;
 
@@ -302,6 +302,9 @@ public sealed class ActMap
         return MapPointType.Unassigned;
     }
 
+    private static bool Has(int types, MapPointType type) => (types >> (int)type & 1) != 0;
+    private static int Set(params MapPointType[] types) => types.Aggregate(0, (set, type) => set | 1 << (int)type);
+
     /// <summary>
     /// The placement rules, all of which must hold. The neighbour check looks at parents and
     /// children together, then at children once more; that redundancy is the game's shape, and
@@ -312,19 +315,20 @@ public sealed class ActMap
         // Rests and elites stay out of the opening rows; rests also stay away from the boss, where
         // the forced last row already provides one.
         if (point.Coord.Row < LowestRow(type)) return false;
-        if (point.Coord.Row >= _mapLength - 3 && UpperRestrictions.Contains(type)) return false;
+        if (point.Coord.Row >= _mapLength - 3 && Has(UpperRestrictions, type)) return false;
 
-        if (NeighbourRestrictions.Contains(type))
+        if (Has(NeighbourRestrictions, type))
         {
-            foreach (var neighbour in point.Parents.Concat(point.Children))
-                if (neighbour.PointType == type) return false;
-            foreach (var child in point.Children)
+            foreach (var parent in point.ParentList)
+                if (parent.PointType == type) return false;
+            foreach (var child in point.ChildList)
                 if (child.PointType == type) return false;
         }
 
-        if (SiblingRestrictions.Contains(type))
-            foreach (var sibling in point.Siblings())
-                if (sibling.PointType == type) return false;
+        if (Has(SiblingRestrictions, type))
+            foreach (var parent in point.ParentList)
+                foreach (var sibling in parent.ChildList)
+                    if (sibling.PointType == type && !ReferenceEquals(sibling, point)) return false;
 
         return true;
     }

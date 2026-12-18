@@ -1,4 +1,5 @@
 using System.Text;
+using System.IO.Hashing;
 
 namespace Sts2.SeedFinder.Core;
 
@@ -31,6 +32,18 @@ public static class SeedCodec
             index /= (ulong)Alphabet.Length;
         }
         return new string(buf);
+    }
+
+    /// <summary>Hash an enumerated seed directly, without allocating a string for every miss.</summary>
+    public static ulong RunSeedFromIndex(ulong index, int length = DefaultLength)
+    {
+        Span<byte> bytes = stackalloc byte[length];
+        for (int i = length - 1; i >= 0; i--)
+        {
+            bytes[i] = (byte)Alphabet[(int)(index % (ulong)Alphabet.Length)];
+            index /= (ulong)Alphabet.Length;
+        }
+        return XxHash64.HashToUInt64(bytes);
     }
 
     /// <summary>Total distinct seed strings of the given length, or null if it overflows a ulong.</summary>

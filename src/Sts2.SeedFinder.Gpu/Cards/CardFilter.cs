@@ -36,6 +36,9 @@ public readonly struct CardCriteriaView
     /// <summary>Global card type id, from <see cref="GpuCardPools.TypeIdOf"/>.</summary>
     public readonly ArrayView<int> TypeId;
 
+    /// <summary>How many copies each criterion wants, 1 to 3.</summary>
+    public readonly ArrayView<int> Copies;
+
     /// <summary>Which uploaded pool each player slot draws from.</summary>
     public readonly ArrayView<int> PoolOfSlot;
 
@@ -87,8 +90,10 @@ public readonly struct CardCriteriaView
         ArrayView<int> slot, ArrayView<int> fight, ArrayView<int> typeId, ArrayView<int> poolOfSlot,
         ArrayView<int> priorDraws, ArrayView<int> payloadPicks,
         ArrayView<int> colorlessOfSlot, ArrayView<int> payloadShapeOfSlot,
-        ArrayView<int> massiveOfSlot, ArrayView<int> clawOfSlot, ArrayView<int> bonesOfSlot)
+        ArrayView<int> massiveOfSlot, ArrayView<int> clawOfSlot, ArrayView<int> bonesOfSlot,
+        ArrayView<int> copies = default)
     {
+        Copies = copies;
         BonesOfSlot = bonesOfSlot;
         Slot = slot;
         Fight = fight;
@@ -150,6 +155,10 @@ public struct CardFilterParams
     /// the matching here would cost a per-criterion fight mask in registers for no gain.
     /// </summary>
     public int AnyOrder;
+
+    /// <summary>One fight-card alternative per requested slot suffices; payloads still use ALL.</summary>
+    public int AnyMatch;
+    public int HasCopies;
 
     // ---- Custom run modifier payloads ------------------------------------------------------
     //
@@ -221,7 +230,7 @@ public static class CardFilter
     /// what the deepest user needs — Scroll Boxes shares one used-card set across two bundles of
     /// three — and a fight reward simply never fills more than two of them.
     /// </summary>
-    private struct TakenSet
+    internal struct TakenSet
     {
         public int T0, T1, T2, T3, T4, T5;
         public int Count;
@@ -261,7 +270,7 @@ public static class CardFilter
     /// How many cards of a rarity remain. The group total is precomputed, so this only has to
     /// subtract the at most two entries already taken, exactly as the CPU path now does.
     /// </summary>
-    private static int CountAvailable(
+    internal static int CountAvailable(
         CardPoolView pools, int pool, int poolBase, int rarity, in TakenSet taken)
     {
         if (rarity <= None || rarity >= GpuCardPools.RarityCount) return 0;
@@ -272,7 +281,7 @@ public static class CardFilter
     }
 
     /// <summary>The nth still-available entry of a rarity, in pool order, or -1 if it ran out.</summary>
-    private static int NthAvailable(
+    internal static int NthAvailable(
         CardPoolView pools, int pool, int poolBase, int rarity, int nth, in TakenSet taken)
     {
         int start = pools.GroupStart[pool * GpuCardPools.RarityCount + rarity];
@@ -287,7 +296,7 @@ public static class CardFilter
     }
 
     /// <summary>CardFactory.GetNextAllowedRarity — climb the ladder until the pool can satisfy one.</summary>
-    private static int NextAllowedRarity(
+    internal static int NextAllowedRarity(
         CardPoolView pools, int pool, int poolBase, int rarity, in TakenSet taken)
     {
         int seen = 1 << rarity;
@@ -408,7 +417,7 @@ public static class CardFilter
     /// because fight 2 is a continuation of fight 1's stream rather than a fresh one.
     /// </summary>
     public static bool Matches(
-        ulong runSeed, CardFilterParams p, CardPoolView pools, CardCriteriaView criteria)
+        ulong runSeed, CardFilterParams p, CardPoolView pools, CardCriteriaView criteria, bool copySupport = true)
     {
         int satisfied = 0;
 
@@ -607,7 +616,7 @@ public static class CardFilter
             // player some fight criterion can be answered by: one pinned to them, or one asking
             // about anybody. A criterion aimed at P1 used to walk every player in the lobby.
             if (p.DeepestFight > 0 && WalksFights(slot, p, criteria)
-                && !WalkFights(runSeed, slot, p, pools, criteria, pool, poolBase, ref satisfied))
+                && !WalkFights(runSeed, slot, p, pools, criteria, pool, poolBase, ref satisfied, copySupport))
                 return false;
 
             // Everything pinned to this player is settled once their stream has been walked, so a
@@ -746,7 +755,7 @@ public static class CardFilter
     /// </summary>
     private static bool WalkFights(
         ulong runSeed, int slot, CardFilterParams p, CardPoolView pools, CardCriteriaView criteria,
-        int pool, int poolBase, ref int satisfied)
+        int pool, int poolBase, ref int satisfied, bool copySupport)
     {
         var rng = GpuRandom.Named(unchecked(runSeed + (ulong)slot), p.RewardsNameHash);
 
@@ -775,6 +784,7 @@ public static class CardFilter
 
         float rarityOffset = BaseRarityOffset;
         float potionOdds = BasePotionRewardOdds;
+        ulong copyCounts = 0;
 
         for (int fight = 1; fight <= p.DeepestFight; fight++)
         {
@@ -804,13 +814,30 @@ public static class CardFilter
                 int type = pools.TypeId[poolBase + picked];
                 for (int c = 0; c < p.CriterionCount; c++)
                 {
-                    // A payload criterion is settled above and never by a fight, even under
-                    // any-order: its card is a Rare, and a later fight can offer one.
-                    if (criteria.Fight[c] == 0) continue;
+                    // A payload criterion, Neow's or a modifier's, is settled above and never by
+                    // a fight, even under any-order.
+                    if (criteria.Fight[c] <= 0) continue;
                     if (p.AnyOrder == 0 && criteria.Fight[c] != fight) continue;
                     int want = criteria.Slot[c];
                     if (want >= 0 && want != slot) continue;
-                    if (criteria.TypeId[c] == type) satisfied |= 1 << c;
+                    if (criteria.TypeId[c] == type)
+                    {
+                        if (copySupport && p.HasCopies != 0 && criteria.Copies[c] > 1)
+                        {
+                            int shift = c * 2, have = (int)((copyCounts >> shift) & 3UL);
+                            if (have < criteria.Copies[c])
+                            {
+                                have++;
+                                copyCounts = (copyCounts & ~(3UL << shift)) | ((ulong)have << shift);
+                            }
+                            if (have < criteria.Copies[c]) continue;
+                        }
+                        satisfied |= 1 << c;
+                        if (p.AnyMatch != 0)
+                            for (int alternative = 0; alternative < p.CriterionCount; alternative++)
+                                if (criteria.Fight[alternative] > 0 && criteria.Slot[alternative] == want)
+                                    satisfied |= 1 << alternative;
+                    }
                 }
 
                 taken.Add(picked);
@@ -819,7 +846,7 @@ public static class CardFilter
             // In pick order a criterion names its fight, so once that fight is walked it is
             // settled, and most seeds miss fight 1 — no need to walk fights 2 and 3 for them.
             // Any order waits for the whole walk: a card can still turn up in a later fight.
-            if (p.AnyOrder == 0 && !PinnedSatisfied(slot, fight, satisfied, p, criteria)) return false;
+            if (p.AnyOrder == 0 && p.AnyMatch == 0 && !PinnedSatisfied(slot, fight, satisfied, p, criteria)) return false;
         }
         return true;
     }

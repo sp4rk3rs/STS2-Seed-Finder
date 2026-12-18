@@ -130,6 +130,9 @@ public static class GpuVerify
         var indices = new ulong[samples];
         var rng = new Random(20260805);
         for (int i = 0; i < samples; i++) indices[i] = NextIndex(rng);
+        // Regressions for OpenCL signed-overflow folding, plus base-34 carry boundaries.
+        ulong[] edges = [0, 1, 33, 34, 1_000_000, 1329023578038374493, SeedCodec.SpaceSize()!.Value - 1];
+        Array.Copy(edges, indices, Math.Min(edges.Length, indices.Length));
         seeds.CopyFromCPU(indices);
 
         var kernel = engine.Accelerator.LoadAutoGroupedStreamKernel<

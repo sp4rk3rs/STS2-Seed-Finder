@@ -51,6 +51,7 @@ public sealed class MegaRandom
     private ulong _s0, _s1, _s2, _s3;
 
     public MegaRandom(ulong seed) => Reinitialise(seed);
+    internal MegaRandom Clone() => (MegaRandom)MemberwiseClone();
 
     /// <summary>Splitmix64 PRNG, used only to expand the seed into xoshiro state.</summary>
     public static ulong Splitmix64(ref ulong x)

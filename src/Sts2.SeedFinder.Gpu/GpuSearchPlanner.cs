@@ -35,6 +35,9 @@ public sealed class GpuSearchPlanner : IDisposable
     /// </summary>
     private readonly SemaphoreSlim _gate = new(1, 1);
 
+    private SearchCriteria? _tunedFor, _routeFor, _withoutRoute;
+    private long _tunedTile;
+
     public GpuStatus Status { get; }
 
     /// <summary>True when a device was found and the kernels are loaded.</summary>
@@ -51,7 +54,24 @@ public sealed class GpuSearchPlanner : IDisposable
     public static GpuSearchPlanner Create()
     {
         var engine = GpuEngine.TryCreate(out var status);
-        return new GpuSearchPlanner(engine, status);
+        if (engine is null) return new GpuSearchPlanner(null, status);
+        try
+        {
+            // A driver can compile a kernel successfully and still miscompute 64-bit arithmetic.
+            // CPU verification of survivors cannot recover seeds incorrectly rejected by a GPU.
+            var check = GpuVerify.OnDevice(engine);
+            if (!check.Passed)
+            {
+                engine.Dispose();
+                return new GpuSearchPlanner(null, GpuStatus.None("Device self-test failed; using CPU. " + check.Detail));
+            }
+            return new GpuSearchPlanner(engine, status);
+        }
+        catch (Exception ex)
+        {
+            engine.Dispose();
+            return new GpuSearchPlanner(null, GpuStatus.None("Device initialization failed; using CPU. " + ex.Message));
+        }
     }
 
     /// <summary>Act acceptance table for one search.</summary>
@@ -117,6 +137,7 @@ public sealed class GpuSearchPlanner : IDisposable
         public required MemoryBuffer1D<int, Stride1D.Dense> Slot { get; init; }
         public required MemoryBuffer1D<int, Stride1D.Dense> Fight { get; init; }
         public required MemoryBuffer1D<int, Stride1D.Dense> TypeId { get; init; }
+        public required MemoryBuffer1D<int, Stride1D.Dense> Copies { get; init; }
         public required MemoryBuffer1D<int, Stride1D.Dense> PoolOfSlot { get; init; }
         public required MemoryBuffer1D<int, Stride1D.Dense> PriorDraws { get; init; }
         public required MemoryBuffer1D<int, Stride1D.Dense> PayloadPicks { get; init; }
@@ -129,13 +150,14 @@ public sealed class GpuSearchPlanner : IDisposable
         public CardCriteriaView View => new(
             Slot.View, Fight.View, TypeId.View, PoolOfSlot.View, PriorDraws.View, PayloadPicks.View,
             ColorlessOfSlot.View, PayloadShapeOfSlot.View, MassiveOfSlot.View, ClawOfSlot.View,
-            BonesOfSlot.View);
+            BonesOfSlot.View, Copies.View);
 
         public void Dispose()
         {
             Slot.Dispose();
             Fight.Dispose();
             TypeId.Dispose();
+            Copies.Dispose();
             PoolOfSlot.Dispose();
             PriorDraws.Dispose();
             PayloadPicks.Dispose();
@@ -168,6 +190,17 @@ public sealed class GpuSearchPlanner : IDisposable
         SearchProgress? progress = null)
     {
         candidates = null;
+        // Run-source route exploration has no device kernel yet. Never let a legacy kernel
+        // interpret an unmodelled criterion as a complete search.
+        // No stage models a route, but each criterion is asked of the seed on its own, so the others
+        // can still narrow the search. What is left gets the whole chain, route included.
+        if (criteria.RunItems.Count > 0)
+        {
+            if (!ReferenceEquals(criteria, _routeFor)) (_routeFor, _withoutRoute) = (criteria, criteria with { RunItems = [] });
+            criteria = _withoutRoute!;
+        }
+        // Defect's all-Claw bundle changes Scroll Boxes' draw count on some seeds.
+        if(criteria.NeowPicks.Any(p=>p.RelicSlug=="scroll_boxes")) return false;
         if (_engine is null || _search is null) return false;
 
         // A device that failed once stays failed. The accelerator is built once per process
@@ -221,16 +254,32 @@ public sealed class GpuSearchPlanner : IDisposable
             || criteria.Specialized.Count > 0 || criteria.AllStar.Count > 0 || criteria.Draft.Count > 0)
             cardResources = TryBuildCards(criteria, out cards);
 
-        var runStage = GpuRunStage.TryCreate(_engine, criteria);
+        // The GPU chest stage has no post-Neow removal input yet; the CPU verifies it.
+        var runStage = GpuRunStage.TryCreate(_engine,
+            Sts2.SeedFinder.Core.Modifiers.RunModifiers.RemovesPandorasBox(criteria.Modifiers)
+                ? criteria with { ChestRelicsWanted = Array.Empty<ChestRelicCriterion>() } : criteria);
         var run = runStage?.RunParams ?? default;
+
+        var starting = GpuStartingStage.TryCreate(_engine, criteria);
 
         var relics = default(RelicPayloadParams);
         MemoryBuffer1D<int, Stride1D.Dense>? relicProbes = null;
         if (RelicPayloadFilterFactory.TryBuild(criteria, out relics, out var probes))
             relicProbes = _engine.Accelerator.Allocate1D(probes);
 
-        if (actParams.Active == 0 && neow.Active == 0 && cards.Active == 0 && run.Active == 0
-            && relics.Active == 0)
+        var streak = default(ChestStreakParams);
+        int streakRolls = ChestStreak.RollsNeeded(criteria.ChestStreak);
+        if (criteria.ChestStreak > 0 && streakRolls >= 2)
+            streak = new ChestStreakParams
+            {
+                StreamHash = ChestStreak.StreamHash, Rolls = streakRolls, MaxRolls = ChestStreak.MaxRolls,
+                Juzu = criteria.ChestStreakJuzu ? 1 : 0, Active = 1,
+            };
+
+        var quick = QuickStage.TryCreate(_engine, criteria, starting, streak);
+
+        if (quick is null && streak.Active == 0 && actParams.Active == 0 && neow.Active == 0 && cards.Active == 0 && run.Active == 0
+            && relics.Active == 0 && starting is null)
         {
             actResources?.Dispose();
             neowResources?.Dispose();
@@ -240,8 +289,16 @@ public sealed class GpuSearchPlanner : IDisposable
             return false;
         }
 
-        var p = new SeedFilterParams { Acts = actParams, Neow = neow, Cards = cards, Run = run, Relics = relics };
-        candidates = Stream(p, actResources, neowResources, cardResources, runStage, relicProbes,
+        var p = new SeedFilterParams
+        {
+            Acts = actParams, Neow = neow, Cards = cards, Run = run, Relics = relics,
+            Starting = starting?.Parameters ?? default,
+            ChestStreak = streak,
+        };
+        // A saved search asks batch after batch with the same criteria. Starting each one from the
+        // size the last one settled on saves it a tiny probe launch.
+        if (!ReferenceEquals(_tunedFor, criteria)) { _tunedFor = criteria; _tunedTile = 0; _search.DensityCap = long.MaxValue; }
+        candidates = Stream(criteria, p, actResources, neowResources, cardResources, runStage, starting, quick, relicProbes,
             startIndex, count, cancellationToken, progress);
         return true;
     }
@@ -317,6 +374,7 @@ public sealed class GpuSearchPlanner : IDisposable
         var slot = new int[n];
         var fight = new int[n];
         var typeId = new int[n];
+        var copies = Enumerable.Repeat(1,n).ToArray();
 
         // Taken from Core rather than recomputed. Under any-order this is deeper than the
         // criteria's own fights, and a kernel that walked the shallower distance would reject
@@ -332,6 +390,7 @@ public sealed class GpuSearchPlanner : IDisposable
 
             slot[i] = want.Slot;
             fight[i] = want.Fight;
+            copies[i] = want.Count;
         }
 
         // How many payload cards each slot has to have drawn for it, and which chain to draw
@@ -431,7 +490,9 @@ public sealed class GpuSearchPlanner : IDisposable
             DeepestFight = deepest,
             AllMask = n == 32 ? -1 : (1 << n) - 1,
             Active = 1,
-            AnyOrder = criteria.CardOrder == CardOrder.AnyPermutation ? 1 : 0,
+            AnyOrder = criteria.CardOrder != CardOrder.Exact ? 1 : 0,
+            AnyMatch = criteria.CardMatch == CardMatchMode.Any ? 1 : 0,
+            HasCopies = copies.Any(n => n > 1) ? 1 : 0,
 
             // -1 switches a walk off. The counts come from Core so the kernel cannot drift from
             // the number of cards the game actually hands out.
@@ -450,6 +511,7 @@ public sealed class GpuSearchPlanner : IDisposable
             Slot = acc.Allocate1D(slot),
             Fight = acc.Allocate1D(fight),
             TypeId = acc.Allocate1D(typeId),
+            Copies = acc.Allocate1D(copies),
             PoolOfSlot = acc.Allocate1D(pools.PoolOfSlot),
             PriorDraws = acc.Allocate1D(criteria.RewardPriorDraws()),
             PayloadPicks = acc.Allocate1D(payloadPicks),
@@ -466,11 +528,14 @@ public sealed class GpuSearchPlanner : IDisposable
     /// concurrent scans would interleave into each other's results.
     /// </summary>
     private IEnumerable<ulong> Stream(
+        SearchCriteria criteria,
         SeedFilterParams p,
         ActResources? actResources,
         NeowResources? neowResources,
         CardResources? cardResources,
         GpuRunStage? runStage,
+        GpuStartingStage? starting,
+        QuickStage? quick,
         MemoryBuffer1D<int, Stride1D.Dense>? relicProbes,
         ulong start,
         ulong count,
@@ -490,11 +555,14 @@ public sealed class GpuSearchPlanner : IDisposable
                 cardResources?.Pools.View ?? default,
                 cardResources?.View ?? default,
                 runStage?.View ?? default,
-                relicProbes is null ? default : new RelicPayloadView(relicProbes.View));
+                relicProbes is null ? default : new RelicPayloadView(relicProbes.View),
+                starting?.View ?? default);
 
             foreach (var index in _search!.Scan(
                          p, views, start, (long)count, cancellationToken,
-                         GpuSeedScan.DefaultTileSize, progress))
+                         GpuSeedScan.DefaultTileSize, progress,
+                         ReferenceEquals(_tunedFor, criteria) ? _tunedTile : 0,
+                         tile => { if (ReferenceEquals(_tunedFor, criteria)) _tunedTile = tile; }, quick))
                 yield return index;
         }
         finally
@@ -503,6 +571,8 @@ public sealed class GpuSearchPlanner : IDisposable
             neowResources?.Dispose();
             cardResources?.Dispose();
             runStage?.Dispose();
+            starting?.Dispose();
+            quick?.Dispose();
             relicProbes?.Dispose();
             _gate.Release();
         }

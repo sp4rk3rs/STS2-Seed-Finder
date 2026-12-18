@@ -86,73 +86,128 @@ internal static class MapPathPruning
     private static void PruneDuplicateSegments(ActMap map, Rng rng)
     {
         int iterations = 0;
-        var matching = FindMatchingSegments(map.StartingMapPoint);
+        var matching = FindMatchingSegments(map);
         while (PrunePaths(map, matching, rng))
         {
             if (++iterations > 50)
                 throw new InvalidOperationException($"Unable to prune matching segments in {iterations} iterations");
-            matching = FindMatchingSegments(map.StartingMapPoint);
+            matching = FindMatchingSegments(map);
         }
     }
 
     /// <summary>
     /// Group every segment by a key describing its endpoints and the room types along it, then
-    /// return the groups holding more than one. A SortedDictionary keyed ordinally keeps the
-    /// groups in a fixed order, which matters because the next step shuffles and draws.
+    /// return the groups holding more than one, ordered by key ordinally. That order matters
+    /// because the next step shuffles and draws.
+    ///
+    /// The game lists every route to the boss and cuts each into segments. Almost all of that is
+    /// segments with no duplicate. A group only holds two when two segments with the same types
+    /// part at its start and share nothing until its end, so those pairs are looked for first, and
+    /// only the groups they point at are listed, in the game's own route order.
     /// </summary>
-    private static List<List<MapPoint[]>> FindMatchingSegments(MapPoint start)
+    private static List<List<MapPoint[]>> FindMatchingSegments(ActMap map)
     {
-        var segments = new SortedDictionary<string, List<MapPoint[]>>(StringComparer.Ordinal);
-        foreach (var path in FindAllPaths(start))
-            AddSegmentsToDictionary(path, segments);
+        var meets = new byte[(map.RowCount + 1) * ActMap.Width];
+        FindMeetings(map, meets);
 
-        return segments.Values.Where(group => group.Count > 1).ToList();
+        var found = new List<(string Key, List<MapPoint[]> Group)>();
+        var visited = new HashSet<MapPoint>();
+        var waiting = new Stack<MapPoint>();
+        var wanted = new HashSet<(MapPoint End, UInt128 Types, int Length)>();
+        var path = new List<MapPoint>();
+        waiting.Push(map.StartingMapPoint);
+        while (waiting.TryPop(out var point))
+        {
+            if (point.PointType == MapPointType.Boss || !visited.Add(point)) continue;
+            for (int i = 0; i < point.ChildList.Count; i++) waiting.Push(point.ChildList[i]);
+            if (!IsValidSegmentStart(point)) continue;
+
+            wanted.Clear();
+            FollowPairs(point, point, (UInt128)(int)point.PointType + 1, 1, meets, wanted);
+            foreach (var (end, types, length) in wanted)
+            {
+                var group = new List<MapPoint[]>();
+                path.Clear();
+                path.Add(point);
+                Collect(path, end, types, length, group);
+                if (group.Count > 1) found.Add((GenerateSegmentKey(group[0]), group));
+            }
+        }
+        found.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
+        return found.ConvertAll(f => f.Group);
+    }
+
+    private static int CellOf(MapPoint point) => point.Coord.Row * ActMap.Width + point.Coord.Col;
+
+    /// <summary>
+    /// For each point, the columns of its row it can meet again further up, through rooms of the same
+    /// types and without sharing one on the way. Every edge climbs one row, so a pair stays level.
+    /// </summary>
+    private static void FindMeetings(ActMap map, byte[] meets)
+    {
+        for (int row = map.RowCount - 1; row >= 1; row--)
+        for (int a = 0; a < ActMap.Width; a++)
+        {
+            if (map.Grid[a, row] is not { } left) continue;
+            for (int b = a + 1; b < ActMap.Width; b++)
+            {
+                if (map.Grid[b, row] is not { } right || left.PointType != right.PointType || !Meet(left, right, meets)) continue;
+                meets[row * ActMap.Width + a] |= (byte)(1 << b);
+                meets[row * ActMap.Width + b] |= (byte)(1 << a);
+            }
+        }
+    }
+
+    private static bool Meet(MapPoint left, MapPoint right, byte[] meets)
+    {
+        for (int i = 0; i < left.ChildList.Count; i++)
+        for (int j = 0; j < right.ChildList.Count; j++)
+        {
+            var (a, b) = (left.ChildList[i], right.ChildList[j]);
+            if (ReferenceEquals(a, b) || (meets[CellOf(a)] >> b.Coord.Col & 1) != 0) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Lists where pairs of ways on from a point meet, and the types on the way.</summary>
+    private static void FollowPairs(MapPoint left, MapPoint right, UInt128 types, int length, byte[] meets,
+        HashSet<(MapPoint, UInt128, int)> wanted)
+    {
+        bool same = ReferenceEquals(left, right);
+        for (int i = 0; i < left.ChildList.Count; i++)
+        for (int j = same ? i + 1 : 0; j < right.ChildList.Count; j++)
+        {
+            var (a, b) = (left.ChildList[i], right.ChildList[j]);
+            if (ReferenceEquals(a, b)) wanted.Add((a, Append(types, a), length + 1));
+            else if (a.PointType == b.PointType && (meets[CellOf(a)] >> b.Coord.Col & 1) != 0)
+                FollowPairs(a, b, Append(types, a), length + 1, meets, wanted);
+        }
     }
 
     /// <summary>
-    /// Every route from here to the boss. Recursion terminates at the boss rather than at a leaf,
-    /// so a second boss hanging off it is never walked into.
+    /// Room types are packed five bits each, which fits the longest act; the endpoints fix the
+    /// length, so no two sequences share a packing.
     /// </summary>
-    private static List<List<MapPoint>> FindAllPaths(MapPoint current)
+    private static UInt128 Append(UInt128 types, MapPoint point) => (types << 5) | (UInt128)((int)point.PointType + 1);
+
+    /// <summary>
+    /// Every segment to <paramref name="end"/> with these types, in route order, leaving out any that
+    /// overlaps one already kept.
+    /// </summary>
+    private static void Collect(List<MapPoint> path, MapPoint end, UInt128 types, int length, List<MapPoint[]> group)
     {
-        var paths = new List<List<MapPoint>>();
-
-        if (current.PointType == MapPointType.Boss)
+        var last = path[^1];
+        if (last.PointType == MapPointType.Boss) return;
+        int next = (int)(uint)(types >> (5 * (length - path.Count - 1)) & 31) - 1;
+        bool final = path.Count == length - 1;
+        for (int i = 0; i < last.ChildList.Count; i++)
         {
-            paths.Add(new List<MapPoint> { current });
-            return paths;
-        }
-
-        foreach (var child in current.Children)
-            foreach (var tail in FindAllPaths(child))
-            {
-                var path = new List<MapPoint>(tail.Count + 1) { current };
-                path.AddRange(tail);
-                paths.Add(path);
-            }
-
-        return paths;
-    }
-
-    private static void AddSegmentsToDictionary(IReadOnlyList<MapPoint> path, IDictionary<string, List<MapPoint[]>> segments)
-    {
-        for (int i = 0; i < path.Count - 1; i++)
-        {
-            if (!IsValidSegmentStart(path[i])) continue;
-
-            for (int length = 2; length < path.Count - i; length++)
-            {
-                var end = path[i + length];
-                if (!IsValidSegmentEnd(end)) continue;
-
-                var segment = path.Skip(i).Take(length + 1).ToArray();
-                string key = GenerateSegmentKey(segment);
-
-                if (!segments.TryGetValue(key, out var group))
-                    segments[key] = new List<MapPoint[]> { segment };
-                else if (!group.Any(existing => Overlaps(existing, segment)))
-                    group.Add(segment);
-            }
+            var child = last.ChildList[i];
+            if ((int)child.PointType != next || final && !ReferenceEquals(child, end)) continue;
+            path.Add(child);
+            if (!final) Collect(path, end, types, length, group);
+            else if (!group.Exists(existing => Overlaps(existing, path))) group.Add(path.ToArray());
+            path.RemoveAt(path.Count - 1);
         }
     }
 

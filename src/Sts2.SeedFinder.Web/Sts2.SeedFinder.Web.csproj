@@ -46,4 +46,5 @@
     <None Include="../../VERSION.txt" Link="VERSION.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup><InternalsVisibleTo Include="Sts2.SeedFinder.Tests" /></ItemGroup>
 </Project>

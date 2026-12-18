@@ -65,7 +65,10 @@ public sealed class GpuEngine : IDisposable
         Context? context = null;
         try
         {
-            context = Context.Create(b => b.AllAccelerators().Optimize(OptimizationLevel.O2));
+            context = Context.Create(b => {
+                b.AllAccelerators().Optimize(OptimizationLevel.O2);
+                OpenClWrappingArithmetic.Register(b);
+            });
 
             // CUDA before OpenCL: on a machine with both, the discrete card is the one worth
             // having, and NVIDIA's OpenCL runtime is consistently slower than its own PTX path.

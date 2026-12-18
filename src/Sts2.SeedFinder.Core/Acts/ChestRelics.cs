@@ -197,7 +197,8 @@ public static class ChestRelics
         int playerCount,
         IReadOnlyDictionary<string, IReadOnlyList<PoolRelic>> sharedDeques,
         int actCount = 3,
-        int extraPicksBefore = 0)
+        int extraPicksBefore = 0,
+        bool removePandorasBox = false)
     {
         var rng = new Rng(runSeed, GameHash.SnakeCase("TreasureRoomRelics"));
 
@@ -206,6 +207,7 @@ public static class ChestRelics
         // rather than as a per-rarity count, because the Act 3 gate below removes entries too —
         // a count would then index into a shorter list and skip past a relic still on offer.
         var taken = new HashSet<string>(StringComparer.Ordinal);
+        if (removePandorasBox) taken.Add("PandorasBox");
 
         // A ? room that became a treasure room is a chest in every respect: it draws a rarity per
         // player AND takes those relics out of the shared bag. Burning only the rng draws would

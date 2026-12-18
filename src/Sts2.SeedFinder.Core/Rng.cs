@@ -15,6 +15,8 @@ public sealed class Rng
     public int Counter { get; private set; }
 
     public Rng(ulong seed) => _random = new MegaRandom(seed);
+    private Rng(MegaRandom random, int counter) { _random = random; Counter = counter; }
+    public Rng Clone() => new(_random.Clone(), Counter);
 
     /// <summary>
     /// The game's named-generator constructor: <c>new Rng(seed, name)</c> derives a
@@ -52,6 +54,11 @@ public sealed class Rng
     {
         Counter++;
         return (float)_random.NextDouble();
+    }
+    public float NextFloat(float minInclusive,float maxExclusive)
+    {
+        Counter++;
+        return (float)(_random.NextDouble()*(maxExclusive-minInclusive)+minInclusive);
     }
 
     /// <summary>Used by GrabBag's weighted draw.</summary>

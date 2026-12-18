@@ -116,6 +116,9 @@ public static class AncientOffers
                 g.Offer))
             .ToList();
     }
+    public static IReadOnlyList<(string Condition,AncientOffer Offer,AncientContext Context)> ExactBranches(
+        Ancient ancient,ulong seed,int slot,AncientContext context)=>ContextVariants(ancient,context)
+            .Select(v=>(v.Label,Predict(ancient,seed,slot,v.Ctx),v.Ctx)).ToArray();
 
     /// <summary>The deck/run conditions that actually change this Ancient's pools.</summary>
     private static IEnumerable<(string Label, AncientContext Ctx)> ContextVariants(

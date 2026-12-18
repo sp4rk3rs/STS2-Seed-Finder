@@ -154,7 +154,7 @@ public static class Doctor
                          RelicPools.Generate(game, gameVersion, b),
                          CardPools.Generate(game, gameVersion, b),
                          ActTables.Generate(game, gameVersion, b),
-                     })
+                     }.Concat(RouteData.Generate(game, b)))
             {
                 var path = Path.Combine(source, output.RelativePath);
                 if (!File.Exists(path) || !output.MatchesFileBody(File.ReadAllText(path)))

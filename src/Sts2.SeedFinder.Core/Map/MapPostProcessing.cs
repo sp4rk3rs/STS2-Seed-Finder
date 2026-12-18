@@ -87,8 +87,9 @@ internal static class MapPostProcessing
                     int bestCol = current;
                     int bestGap = ComputeGap(current, rowPoints, point);
 
-                    foreach (int candidate in AllowedPositions(point, width))
+                    for (int candidate = 0; candidate < width; candidate++)
                     {
+                        if (!IsAllowed(point, candidate)) continue;
                         if (candidate == current) continue;
                         if (grid[candidate, row] is not null && !ReferenceEquals(grid[candidate, row], point)) continue;
 
@@ -115,16 +116,13 @@ internal static class MapPostProcessing
     /// Columns this node could occupy: within one of every neighbour, intersected. Ascending, since
     /// ties keep the first candidate found and the game's set is built in ascending order.
     /// </summary>
-    private static IEnumerable<int> AllowedPositions(MapPoint point, int width)
+    private static bool IsAllowed(MapPoint point, int col)
     {
-        for (int col = 0; col < width; col++)
-        {
-            bool ok = true;
-            foreach (var neighbour in point.Parents.Concat(point.Children))
-                if (Math.Abs(neighbour.Coord.Col - col) > 1) { ok = false; break; }
-
-            if (ok) yield return col;
-        }
+        foreach (var parent in point.ParentList)
+            if (Math.Abs(parent.Coord.Col - col) > 1) return false;
+        foreach (var child in point.ChildList)
+            if (Math.Abs(child.Coord.Col - col) > 1) return false;
+        return true;
     }
 
     /// <summary>Distance from a candidate column to the nearest other node in the row.</summary>

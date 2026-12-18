@@ -69,7 +69,7 @@ app.Use(async (ctx, next) =>
     }
 
     long stamp = 0;
-    foreach (var name in (string[])["app.js", "app.css"])
+    foreach (var name in (string[])["app.js", "implications.js", "route-visual.js", "app.css"])
     {
         var path = Path.Combine(root!, name);
         if (File.Exists(path)) stamp = Math.Max(stamp, File.GetLastWriteTimeUtc(path).Ticks);
@@ -78,6 +78,8 @@ app.Use(async (ctx, next) =>
 
     var html = (await File.ReadAllTextAsync(index, ctx.RequestAborted))
         .Replace("\"app.js\"", $"\"app.js?v={v}\"")
+        .Replace("\"implications.js\"", $"\"implications.js?v={v}\"")
+        .Replace("\"route-visual.js\"", $"\"route-visual.js?v={v}\"")
         .Replace("\"app.css\"", $"\"app.css?v={v}\"");
 
     ctx.Response.Headers.CacheControl = "no-store";
@@ -122,7 +124,39 @@ string VersionOf(GameRules rules) =>
         ? installed
         : VerifiedBuild.Load(rules.Branch).Version;
 var GameVersion = VersionOf(Query.DefaultRules);
+void ValidateRunBuild(SearchCriteria criteria)
+{
+    // Only the installed branch can be checked against this machine's game.
+    if(criteria.RunItems.Count==0 && criteria.ChestStreak==0 && criteria.ChestTotal==0 || criteria.Rules.Branch!=release.Branch)return;
+    var current=GameInstall.ReadRelease(installDir);
+    RunSearchBuildGuard.Validate(criteria,current,verified);
+    if(current.Version is not null && release.Version is not null && current.Version!=release.Version)
+        throw new ArgumentException("The installed game changed while this app was open. Restart the app before starting a run-source search.");
+}
 var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+var searchHistory=new SearchHistory(
+    app.Configuration["SearchHistory:Directory"] ?? Path.Combine(AppContext.BaseDirectory, "search-history"),
+    app.Services.GetRequiredService<Sts2.SeedFinder.Gpu.GpuSearchPlanner>(), VersionOf)
+    {ValidateRunCompatibility=ValidateRunBuild};
+app.MapSearchHistory(searchHistory);
+app.MapGet("/api/run-search/catalog", (HttpContext http, IGameAssetProvider assets) =>
+{
+    GameRules rules;
+    try { rules = Query.Rules(http.Request.Query); }
+    catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
+    return Results.Json(new
+    {
+    Relics = RunSearch.RelicCatalog(rules),
+    Cards = RunCardMetadata.All(rules).Where(c=>c.Pool=="Colorless" && c.Rarity is "Common" or "Uncommon" or "Rare")
+        .Select(c=>new { slug=c.Slug, name=assets.TryGetCardText(c.Slug)?.Title ?? CardCatalog.Display(c.Name),
+            rarity=c.Rarity, hasArt=assets.AvailableCardSlugs.Contains(c.Slug), description=assets.TryGetCardText(c.Slug)?.Description }).ToArray(),
+    Coverage = RunSearch.Coverage,
+    });
+});
+var favoriteSeeds=new Lazy<FavoriteSeeds>(()=>new FavoriteSeeds(Path.Combine(searchHistory.DirectoryPath,"favorites"),
+    branch=>VersionOf(// Favorites saved before there were two branches were all made on this one.
+        branch is null ? GameRules.Main : GameRules.Parse(branch) ?? Query.DefaultRules)));
+app.MapFavoriteSeeds(()=>favoriteSeeds.Value);
 
 // ---- Catalog: everything the UI needs to build its pickers, in one request ----------------
 
@@ -411,7 +445,7 @@ app.MapGet("/api/profile", (HttpContext http, IConfiguration config) =>
             .Select(i => RunGenerator.ForcedCandidate(rules, i, profile.Unlocks, isMultiplayer: false) is var f && f >= 0
                 ? rules.Acts.ByIndex[i][f].Name
                 : null)
-            .ToArray()), json);
+            .ToArray(), UnavailableCards: Query.UnavailableCards(profile.Unlocks)), json);
 });
 
 // ---- Somebody else's unlock state ---------------------------------------------------------
@@ -463,7 +497,7 @@ app.MapPost("/api/epochs/import", async (HttpRequest req, CancellationToken ct) 
         Revealed: UnlockCode.RevealedCount(profile.Unlocks),
         Total: UnlockCode.Epochs.Count,
         FullyUnlocked: missing.Length == 0,
-        Missing: missing), json);
+        Missing: missing, UnavailableCards: Query.UnavailableCards(profile.Unlocks)), json);
 });
 
 // Reading back a code someone pasted, so the page can say what it means before a search runs
@@ -484,7 +518,7 @@ app.MapGet("/api/epochs/decode", (string? code) =>
         Revealed: UnlockCode.RevealedCount(state),
         Total: UnlockCode.Epochs.Count,
         FullyUnlocked: missing.Length == 0,
-        Missing: missing), json);
+        Missing: missing, UnavailableCards: Query.UnavailableCards(state)), json);
 });
 
 // ---- Facts for a bug report -----------------------------------------------------------------
@@ -652,7 +686,8 @@ app.MapGet("/api/explain", (HttpContext http, IConfiguration config, string seed
         // The inspect panel honours ?pick= the same way a search does, so a seed looked at
         // with "P1 takes Arcane Scroll" set reads its card rewards one draw along.
         var unlocks = Query.LobbyUnlocks(http.Request.Query, players, config["Saves:Directory"]);
-
+        var runCriteria=Query.BuildCriteria(http.Request.Query, config["Saves:Directory"]).Item1;
+        ValidateRunBuild(runCriteria);
         return Results.Json(Predictions.Describe(
             Query.Rules(http.Request.Query), canonical, players, Query.Characters(characters), null, Query.Ascension(http.Request.Query),
             unlocks.Run,
@@ -661,7 +696,8 @@ app.MapGet("/api/explain", (HttpContext http, IConfiguration config, string seed
             unlocks.PerPlayer,
             Query.Modifiers(http.Request.Query),
             Query.CharacterCardPools(http.Request.Query),
-            Query.BonesTakers(http.Request.Query, players)), json);
+            Query.BonesTakers(http.Request.Query, players),
+            runCriteria), json);
     }
     catch (ArgumentException ex)
     {
@@ -847,7 +883,7 @@ app.MapGet("/api/search", async (HttpContext http, IConfiguration config) =>
             await Send("hit", Predictions.Describe(
                 criteria.Rules, hit.Seed, players, chars, hit, criteria.Ascension, criteria.Unlocks,
                 criteria.ExtraChestPicks, criteria.RewardPriorDraws(), criteria.PlayerUnlocks,
-                criteria.Modifiers, criteria.CharacterCardPools, criteria.BonesPickSlots()));
+                criteria.Modifiers, criteria.CharacterCardPools, criteria.BonesPickSlots(), criteria));
         }
     }
     catch (OperationCanceledException) { /* client navigated away or hit cancel */ }

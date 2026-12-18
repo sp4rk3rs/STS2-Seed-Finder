@@ -61,7 +61,7 @@ public static class RunModifiers
 
     /// <summary>
     /// Draws this modifier's forced Neow option takes off the acting player's Rewards stream.
-    /// Zero for the eleven that add no Neow option at all, and null for the two whose cost is
+    /// Zero for the eleven that add no Neow option at all, and null for SealedDeck, whose cost is
     /// not knowable in advance.
     /// </summary>
     public static int? NeowRewardDraws(RunModifier modifier) => modifier switch
@@ -155,17 +155,23 @@ public static class RunModifiers
     /// <summary>
     /// Whether this modifier's payload is one the finder can predict and search on.
     ///
-    /// Insanity is the odd one out: its draws ARE counted, so it can be ticked on without
-    /// spoiling anything else, but nothing here names its thirty cards yet.
+    /// Insanity's thirty cards are searched through <c>StartingCards</c>, as Draft's also can be.
     /// </summary>
     public static bool IsPredictable(RunModifier modifier) => modifier switch
     {
         RunModifier.Specialized => true,
         RunModifier.AllStar => true,
         RunModifier.Draft => true,
+        RunModifier.Insanity => true,
         RunModifier.CharacterCards => true,
         _ => false,
     };
+
+    /// <summary>
+    /// Whether Pandora's Box is out of the chest relics: it needs a starting deck to transform,
+    /// so it goes wherever the deck was emptied.
+    /// </summary>
+    public static bool RemovesPandorasBox(IEnumerable<RunModifier> enabled) => AnyClearsDeck(enabled);
 
     /// <summary>
     /// How many Rewards draws are already spent by the time <paramref name="modifier"/> takes its

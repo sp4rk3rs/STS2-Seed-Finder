@@ -25,7 +25,7 @@ public sealed class GpuSeedScan : IDisposable
     /// The LARGEST a tile may grow to. Big enough that launch overhead disappears, small enough
     /// that a cancelled search stops promptly and a tile's hits fit in the buffer below.
     /// </summary>
-    public const long DefaultTileSize = 64L * 1024 * 1024;
+    public const long DefaultTileSize = 4L * 1024 * 1024 * 1024;
 
     /// <summary>
     /// How long one launch is allowed to take, in seconds.
@@ -42,7 +42,7 @@ public sealed class GpuSeedScan : IDisposable
     /// second leaves a wide margin under the default timeout on any device, and the tile adapts
     /// to whatever the hardware turns out to be rather than to what we guessed it was.
     /// </summary>
-    private const double LaunchBudgetSeconds = 0.5;
+    private const double LaunchBudgetSeconds = 0.25;
 
     /// <summary>
     /// What the first launch of a scan uses, before there is any measurement to go on.
@@ -56,18 +56,16 @@ public sealed class GpuSeedScan : IDisposable
     /// <summary>Floor for the adaptive tile, so a slow device still makes progress per launch.</summary>
     private const long MinTileSize = 1L << 16;
 
-    /// <summary>
-    /// Seeds each thread walks serially. Measured to matter: at one seed per thread the launch
-    /// is scheduling-bound rather than arithmetic-bound.
-    /// </summary>
+    /// <summary>The smallest span an overflowing tile is halved to.</summary>
     private const int PerThread = 64;
 
     /// <summary>4M hits per tile. Overflow is handled rather than tolerated, see <see cref="Scan"/>.</summary>
     public const int DefaultHitCapacity = 1 << 22;
 
     private readonly GpuEngine _engine;
-    private readonly Action<Index1D, ulong, int, long, SeedFilterParams, SeedFilterViews,
-        ArrayView<ulong>, ArrayView<int>> _kernel;
+    /// <summary>Compiled on first use: most sessions only ever run one or two kinds of search.</summary>
+    private readonly Dictionary<string, Action<Index1D, ulong, int, ulong, ulong, SeedFilterParams, SeedFilterViews,
+        ArrayView<ulong>, ArrayView<int>>> _kernels = [];
     private readonly MemoryBuffer1D<ulong, Stride1D.Dense> _hits;
     private readonly MemoryBuffer1D<int, Stride1D.Dense> _counter;
     private readonly int _hitCapacity;
@@ -94,7 +92,7 @@ public sealed class GpuSeedScan : IDisposable
 
     private CardCriteriaView EmptyCriteria => new(
         _noInts.View, _noInts.View, _noInts.View, _noInts.View, _noInts.View, _noInts.View,
-        _noInts.View, _noInts.View, _noInts.View, _noInts.View, _noInts.View);
+        _noInts.View, _noInts.View, _noInts.View, _noInts.View, _noInts.View, _noInts.View);
 
     private RunFilterView EmptyRun => new(
         _noInts.View, _noInts.View, _noInts.View, _noULongs.View,
@@ -111,9 +109,6 @@ public sealed class GpuSeedScan : IDisposable
     {
         _engine = engine;
         _hitCapacity = hitCapacity;
-        _kernel = engine.Accelerator.LoadAutoGroupedStreamKernel<
-            Index1D, ulong, int, long, SeedFilterParams, SeedFilterViews,
-            ArrayView<ulong>, ArrayView<int>>(SeedFilter.Kernel);
         _hits = engine.Accelerator.Allocate1D<ulong>(hitCapacity);
         _counter = engine.Accelerator.Allocate1D<int>(1);
         _noBytes = engine.Accelerator.Allocate1D<byte>(1);
@@ -152,7 +147,23 @@ public sealed class GpuSeedScan : IDisposable
         long count,
         CancellationToken cancellationToken = default,
         long tileSize = DefaultTileSize,
-        SearchProgress? progress = null)
+        SearchProgress? progress = null,
+        long firstTile = 0,
+        Action<long>? learned = null) =>
+        Scan(p, v, start, count, cancellationToken, tileSize, progress, firstTile, learned, null);
+
+    /// <param name="quick">A first pass to run ahead of the stages in <paramref name="p"/>.</param>
+    internal IEnumerable<ulong> Scan(
+        SeedFilterParams p,
+        SeedFilterViews v,
+        ulong start,
+        long count,
+        CancellationToken cancellationToken,
+        long tileSize,
+        SearchProgress? progress,
+        long firstTile,
+        Action<long>? learned,
+        QuickStage? quick)
     {
         // A caller with no use for a stage naturally passes `default`, which is an UNBOUND view
         // and not something a kernel launch will accept. Substituting the stand-ins here rather
@@ -164,16 +175,17 @@ public sealed class GpuSeedScan : IDisposable
             v.Pools.Rarity.IsValid ? v.Pools : EmptyPools,
             v.Cards.Slot.IsValid ? v.Cards : EmptyCriteria,
             v.Run.Info.IsValid ? v.Run : EmptyRun,
-            v.Relics.Probes.IsValid ? v.Relics : new RelicPayloadView(_noInts.View));
+            v.Relics.Probes.IsValid ? v.Relics : new RelicPayloadView(_noInts.View),
+            v.Starting.Data.IsValid ? v.Starting : new StartingFilterView(EmptyPools, _noInts.View, _noULongs.View));
 
         long maxTile = tileSize;
-        long tile = Math.Min(ProbeTileSize, maxTile);
+        long tile = Math.Min(firstTile > 0 ? firstTile : ProbeTileSize, maxTile);
         long done = 0;
 
         // The largest tile the hit buffer has not overrun. Starts unbounded and only ever
         // tightens, so the size-from-rate step below cannot keep re-proposing a span that
         // density has already rejected.
-        long densityCap = long.MaxValue;
+        long densityCap = learned is null ? long.MaxValue : DensityCap;
 
         while (done < count)
         {
@@ -184,20 +196,25 @@ public sealed class GpuSeedScan : IDisposable
 
             if (!DeviceLost)
             {
-                var result = Launch(tileStart, span, p, v, out int found, out double seconds);
+                var result = Launch(tileStart, span, p, v, quick, out int found, out double seconds);
 
                 if (result == Launched.Overflowed)
                 {
                     // Too dense for this tile size. Halve and redo the same span; never advance,
                     // or the hits past the buffer's end are lost for good.
-                    tile = Math.Max(PerThread, span / 2);
+                    // The counter runs on past the buffer's end, so it says how much smaller to go.
+                    tile = Math.Max(PerThread, Math.Min(span / 2, (long)(span * 0.8 * _overCapacity / found)));
                     densityCap = tile;
+                    if (learned is not null) DensityCap = tile;
                     continue;
                 }
 
                 if (result == Launched.Ok)
                 {
-                    tile = NextTile(span, seconds, maxTile, densityCap);
+                    // A short final span says little about the rate, so it does not shrink the tile.
+                    long sized = NextTile(span, seconds, maxTile, densityCap);
+                    tile = span < tile ? Math.Max(tile, sized) : sized;
+                    learned?.Invoke(tile);
 
                     // Reported before the hits are yielded, not after. The consumer may spend a
                     // long time on this batch, and it has already been scanned; holding the
@@ -230,11 +247,72 @@ public sealed class GpuSeedScan : IDisposable
         }
     }
 
+    /// <summary>
+    /// The largest span the current search's hits fit, carried from batch to batch so that each does
+    /// not find it out again by overflowing. The planner clears it for a new search.
+    /// </summary>
+    internal long DensityCap { get; set; } = long.MaxValue;
+
+    /// <summary>The size of whichever buffer the last launch overran.</summary>
+    private int _overCapacity;
+
     /// <summary>Whether a launch has failed and the device has been given up on for this object.</summary>
     public bool DeviceLost { get; private set; }
 
     /// <summary>Why, when it has. Null while the device is healthy.</summary>
     public string? DeviceLostReason { get; private set; }
+
+    /// <summary>
+    /// The smallest kernel that covers this search. One kernel holding every stage needs registers
+    /// for all of them, which costs throughput even for stages that are switched off.
+    /// </summary>
+    private (Action<Index1D, ulong, int, ulong, ulong, SeedFilterParams, SeedFilterViews,
+        ArrayView<ulong>, ArrayView<int>> Kernel, int Outer) KernelFor(SeedFilterParams p)
+    {
+        bool rest = p.Acts.Active != 0 || p.Neow.Active != 0 || p.Relics.Active != 0 || p.Cards.Active != 0 || p.Run.Active != 0;
+        bool copies = p.Starting.HasCopies != 0 || p.Cards.HasCopies != 0;
+        bool streak = p.ChestStreak.Active != 0, starting = p.Starting.Active != 0;
+        (string name, Action<Index1D, ulong, int, ulong, ulong, SeedFilterParams, SeedFilterViews,
+            ArrayView<ulong>, ArrayView<int>> body, int outer) =
+            !rest && streak && !starting ? ("streak", SeedFilter.StreakKernel, GpuSeedString.Radix)
+            : !rest && starting && !streak ? copies ? ("starting copies", SeedFilter.StartingCopyKernel, GpuSeedString.Radix)
+                : ("starting", (Action<Index1D, ulong, int, ulong, ulong, SeedFilterParams, SeedFilterViews,
+                    ArrayView<ulong>, ArrayView<int>>)SeedFilter.StartingKernel, GpuSeedString.Radix)
+            : copies ? ("copies", SeedFilter.CopyKernel, 1) : ("all", SeedFilter.Kernel, 1);
+        if (!_kernels.TryGetValue(name, out var kernel))
+            _kernels[name] = kernel = _engine.Accelerator.LoadAutoGroupedStreamKernel(body);
+        return (kernel, outer);
+    }
+
+    private Action<Index1D, ArrayView<ulong>, SeedFilterParams, SeedFilterViews, ArrayView<ulong>, ArrayView<int>>? _listKernel;
+    private readonly Dictionary<(QuickKind Kind, int Stride), Action<Index1D, ulong, int, ulong, ulong, QuickParams, ArrayView<int>,
+        ArrayView<ulong>, ArrayView<ulong>, ArrayView<int>>> _quickKernels = [];
+    private Action<Index1D, ArrayView<ulong>, QuickParams, ArrayView<int>, ArrayView<ulong>, ArrayView<int>>? _draftListKernel;
+    private MemoryBuffer1D<ulong, Stride1D.Dense>? _survivors, _narrowed;
+    private MemoryBuffer1D<ulong, Stride1D.Dense> Narrowed =>
+        _narrowed ??= _engine.Accelerator.Allocate1D<ulong>(_hitCapacity);
+    private MemoryBuffer1D<ulong, Stride1D.Dense> Survivors =>
+        _survivors ??= _engine.Accelerator.Allocate1D<ulong>(_hitCapacity * 4L);
+
+    private Action<Index1D, ulong, int, ulong, ulong, QuickParams, ArrayView<int>, ArrayView<ulong>, ArrayView<ulong>,
+        ArrayView<int>> QuickKernelFor(QuickStage quick)
+    {
+        int stride = quick.Kind == QuickKind.Streak ? quick.Params.Streak.Rolls - 2 : 0;
+        if (_quickKernels.TryGetValue((quick.Kind, stride), out var kernel)) return kernel;
+        Action<Index1D, ulong, int, ulong, ulong, QuickParams, ArrayView<int>, ArrayView<ulong>, ArrayView<ulong>,
+            ArrayView<int>> body = quick.Kind switch
+        {
+            QuickKind.Relics => QuickFilter.RelicKernel,
+            QuickKind.Specialized => QuickFilter.SpecializedKernel,
+            QuickKind.Streak => stride switch
+            {
+                3 => QuickFilter.Streak3Kernel, 4 => QuickFilter.Streak4Kernel, 5 => QuickFilter.Streak5Kernel,
+                6 => QuickFilter.Streak6Kernel, _ => QuickFilter.StreakKernel,
+            },
+            _ => QuickFilter.DraftKernel,
+        };
+        return _quickKernels[(quick.Kind, stride)] = _engine.Accelerator.LoadAutoGroupedStreamKernel(body);
+    }
 
     private enum Launched { Ok, Overflowed, Failed }
 
@@ -247,16 +325,69 @@ public sealed class GpuSeedScan : IDisposable
     /// it escape would take down a search that is perfectly able to complete without a device.
     /// </summary>
     private Launched Launch(
-        ulong tileStart, long span, SeedFilterParams p, SeedFilterViews v,
+        ulong tileStart, long span, SeedFilterParams p, SeedFilterViews v, QuickStage? quick,
         out int found, out double seconds)
     {
         found = 0;
-        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var watch = new System.Diagnostics.Stopwatch();
         try
         {
+            // Compiled before the clock starts. Counted as scanning, a compile would read as a very
+            // slow device and shrink the tile to almost nothing.
+            if (quick is not null)
+            {
+                QuickKernelFor(quick);
+                _listKernel ??= _engine.Accelerator.LoadAutoGroupedStreamKernel<Index1D, ArrayView<ulong>,
+                    SeedFilterParams, SeedFilterViews, ArrayView<ulong>, ArrayView<int>>(SeedFilter.ListKernel);
+                if (quick.Then is not null)
+                    _draftListKernel ??= _engine.Accelerator.LoadAutoGroupedStreamKernel<Index1D, ArrayView<ulong>,
+                        QuickParams, ArrayView<int>, ArrayView<ulong>, ArrayView<int>>(QuickFilter.DraftListKernel);
+            }
+            else KernelFor(p);
+            watch.Start();
             _counter.MemSetToZero();
-            int threads = (int)((span + PerThread - 1) / PerThread);
-            _kernel(threads, tileStart, PerThread, span, p, v, _hits.View, _counter.View);
+            if (quick is not null)
+            {
+                const int rows = GpuSeedString.Radix;
+                const ulong size = rows * GpuSeedString.Radix;
+                ulong from = tileStart - tileStart % size, to = tileStart + (ulong)span;
+                if (quick.SettlesRun) p.Run.Active = 0;
+                bool more = p.ChestStreak.Active != 0 || p.Acts.Active != 0 || p.Neow.Active != 0 || p.Relics.Active != 0
+                    || p.Starting.Active != 0 || p.Cards.Active != 0 || p.Run.Active != 0;
+                QuickKernelFor(quick)((int)((to - from + size - 1) / size), from, rows, tileStart, to, quick.Params,
+                    quick.Data, quick.Jump, more ? Survivors.View : _hits.View, _counter.View);
+                _engine.Accelerator.Synchronize();
+                found = _counter.GetAsArray1D()[0];
+                var list = Survivors.View;
+                int room = (int)Survivors.Length;
+                if (more && found > room) { _overCapacity = room; seconds = 0; return Launched.Overflowed; }
+                if (quick.Then is { } then && found > 0)
+                {
+                    _counter.MemSetToZero();
+                    _draftListKernel!(found, list, then.Params, then.Data, Narrowed.View, _counter.View);
+                    _engine.Accelerator.Synchronize();
+                    found = _counter.GetAsArray1D()[0];
+                    list = Narrowed.View;
+                }
+                if (more && found > 0)
+                {
+                    _counter.MemSetToZero();
+                    _listKernel!(found, list, p, v, _hits.View, _counter.View);
+                    _engine.Accelerator.Synchronize();
+                    found = _counter.GetAsArray1D()[0];
+                }
+                seconds = watch.Elapsed.TotalSeconds;
+                _overCapacity = _hitCapacity;
+                return found > _hitCapacity ? Launched.Overflowed : Launched.Ok;
+            }
+
+            // Cheap stages take long blocks, so packing and scheduling disappear; run generation
+            // takes short ones, so a small tile still fills the device.
+            var (kernel, outer) = KernelFor(p);
+            ulong block = (ulong)(outer * GpuSeedString.Radix);
+            ulong aligned = tileStart - tileStart % block;
+            ulong end = tileStart + (ulong)span;
+            kernel((int)((end - aligned + block - 1) / block), aligned, outer, tileStart, end, p, v, _hits.View, _counter.View);
             _engine.Accelerator.Synchronize();
             found = _counter.GetAsArray1D()[0];
         }
@@ -268,6 +399,7 @@ public sealed class GpuSeedScan : IDisposable
         }
 
         seconds = watch.Elapsed.TotalSeconds;
+        _overCapacity = _hitCapacity;
         return found > _hitCapacity ? Launched.Overflowed : Launched.Ok;
     }
 
@@ -292,6 +424,11 @@ public sealed class GpuSeedScan : IDisposable
             ? maxTile
             : (long)(rate * LaunchBudgetSeconds);
 
+        // Part of a short launch's time is waiting for the display or another program, which would
+        // otherwise read as slow work and keep tiles small for good. Four times a launch this short
+        // is still well inside the driver's limit.
+        if (seconds < 0.16) target = Math.Max(target, Math.Min(span, maxTile / 4) * 4);
+
         // The density ceiling outranks the floor. A buffer that has already overrun at some span
         // cannot take a larger one just because a minimum says so, and clamping to a range whose
         // minimum exceeds its maximum throws outright — which the forced-overflow check found.
@@ -302,6 +439,8 @@ public sealed class GpuSeedScan : IDisposable
     public void Dispose()
     {
         _hits.Dispose();
+        _survivors?.Dispose();
+        _narrowed?.Dispose();
         _counter.Dispose();
         _noBytes.Dispose();
         _noInts.Dispose();

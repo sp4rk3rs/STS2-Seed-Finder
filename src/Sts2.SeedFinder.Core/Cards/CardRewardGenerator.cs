@@ -65,27 +65,95 @@ public sealed record HallwayRewards(IReadOnlyList<FirstFightReward> Fights)
 /// </summary>
 public static class CardRewardGenerator
 {
+    /// <summary>Incremental reward generation without changing the existing fast hallway kernel.</summary>
+    internal static FirstFightReward NextCombat(GameRules rules, CombatRewardState state, Map.MapPointType room,
+        Character character, int actIndex, int ascension, UnlockState unlocks, bool multiplayer,
+        out string? relicRarity)
+    {
+        if (room is not (Map.MapPointType.Monster or Map.MapPointType.Elite or Map.MapPointType.Boss))
+            throw new ArgumentException("Combat rewards require a monster, elite or boss room.");
+        var rng = state.Random;
+        bool potion = rng.NextFloat() < state.PotionOdds + (room == Map.MapPointType.Elite ? 0.125f : 0f);
+        state.PotionOdds += potion ? -0.1f : 0.1f;
+        int minimum=room==Map.MapPointType.Boss?100:room==Map.MapPointType.Elite?35:10;
+        int maximum=room==Map.MapPointType.Boss?100:room==Map.MapPointType.Elite?45:20;
+        if(ascension>=3) {minimum=(int)(minimum*.75);maximum=(int)(maximum*.75);}
+        state.LastGold=rng.NextInt(minimum,maximum+1);
+        if (potion) { rng.NextFloat(); rng.NextFloat(); }
+        var pool = PoolFor(rules, character, unlocks, multiplayer);
+        var index = PoolIndex.For(pool);
+        Span<int> taken = stackalloc int[3];
+        var cards = new List<RewardCard>(3);
+        for (int i = 0; i < 3; i++)
+        {
+            float rare = room switch
+            {
+                Map.MapPointType.Boss => 1f,
+                Map.MapPointType.Elite => ascension >= Scarcity ? 0.05f : 0.1f,
+                _ => ascension >= Scarcity ? 0.0149f : 0.03f,
+            };
+            float uncommon = room == Map.MapPointType.Boss ? 0f : room == Map.MapPointType.Elite ? 0.4f : 0.37f;
+            float threshold = rare + (room == Map.MapPointType.Boss ? 0f : state.RarityOffset);
+            float roll = rng.NextFloat();
+            var rarity = roll < threshold ? CardRarity.Rare : roll < threshold + uncommon ? CardRarity.Uncommon : CardRarity.Common;
+            state.RarityOffset = NextRarityOffset(state.RarityOffset, rarity == CardRarity.Rare, ascension);
+            rarity = NextAllowedRarity(rarity, index, pool, taken[..i]);
+            int picked = NthAvailable(index, pool, taken[..i], rarity, rng.NextInt(CountAvailable(index, pool, taken[..i], rarity)));
+            float upgrade = rng.NextFloat();
+            float upgradeChance = rarity == CardRarity.Rare ? 0f : actIndex * (ascension >= Scarcity ? 0.125f : 0.25f);
+            cards.Add(new(pool[picked].TypeName, rarity, upgrade <= upgradeChance));
+            taken[i] = picked;
+        }
+        relicRarity = room == Map.MapPointType.Elite ? Acts.ChestRelics.RollRarity(rng.NextFloat()) : null;
+        return new(cards, potion);
+    }
     /// <summary>AscensionLevel.Scarcity is the 7th enum entry, and HasLevel is >=.</summary>
     public const int Scarcity = 7;
 
     // CardRarityOdds. Only the rare and uncommon base odds are ever queried by a roll;
     // regularCommonOdds exists in the game but no code path reads it.
     private const float RegularUncommonOdds = 0.37f;
-    private const float BaseRarityOffset = -0.05f;
+    internal const float BaseRarityOffset = -0.05f;
     private const float MaxRarityOffset = 0.4f;
 
     private static float RegularRareOdds(int ascension) => ascension >= Scarcity ? 0.0149f : 0.03f;
     private static float RarityGrowth(int ascension) => ascension >= Scarcity ? 0.005f : 0.01f;
 
     /// <summary>PotionRewardOdds starts here and a Monster room adds no bonus.</summary>
-    private const float BasePotionRewardOdds = 0.4f;
+    internal const float BasePotionRewardOdds = 0.4f;
 
     /// <summary>
     /// The player's Rewards stream. <c>Player.cs:330</c> seeds the whole PlayerRngSet with
     /// <c>hash(seed) + slotIndex</c>, and each generator in the set is then named-derived.
     /// </summary>
+    private static readonly ulong RewardsHash = GameHash.Deterministic("rewards");
     public static Rng RewardsRng(ulong runSeed, int playerSlotIndex) =>
-        new(unchecked(runSeed + (ulong)playerSlotIndex), GameHash.SnakeCase("Rewards"));
+        new(unchecked(runSeed + (ulong)playerSlotIndex + RewardsHash));
+
+    /// <summary>Search representation: pool type ids in fight order, with no display objects.</summary>
+    internal static void FillHallway(ulong runSeed, int slot, CardEntry[] pool, PoolIndex index,
+        int fights, int ascension, int priorDraws, Span<int> output)
+    {
+        var rng = RewardsRng(runSeed, slot);
+        Burn(rng, priorDraws);
+        float rarityOffset = BaseRarityOffset, potionOdds = BasePotionRewardOdds;
+        Span<int> taken = stackalloc int[3];
+        for (int fight = 0; fight < fights; fight++)
+        {
+            bool potion = rng.NextFloat() < potionOdds;
+            potionOdds += potion ? -0.1f : 0.1f;
+            Burn(rng, potion ? 3 : 1);
+            for (int i = 0; i < 3; i++)
+            {
+                var rarity = RollRarity(rng, ref rarityOffset, index, pool, taken[..i], ascension);
+                int count = CountAvailable(index, pool, taken[..i], rarity);
+                int picked = NthAvailable(index, pool, taken[..i], rarity, rng.NextInt(0, count));
+                rng.NextFloat();
+                taken[i] = picked;
+                output[fight * 3 + i] = index.TypeIds[picked];
+            }
+        }
+    }
 
     /// <summary>
     /// Draws a Neow option takes off the Rewards stream before the first fight ever rolls.
@@ -465,7 +533,7 @@ public static class CardRewardGenerator
     /// the pool can actually satisfy is found. A full pool never needs this, but a pool drained
     /// by the blacklist could.
     /// </summary>
-    private static CardRarity NextAllowedRarity(
+    internal static CardRarity NextAllowedRarity(
         CardRarity rarity, PoolIndex index, CardEntry[] pool, ReadOnlySpan<int> taken)
     {
         // The "already tried" set is a bitmask rather than a List, since this runs once per draw
@@ -715,5 +783,3 @@ public static class CardRewardGenerator
                                                          : CardMode.MultiplayerOnly)).ToArray();
     }
 }
-
-

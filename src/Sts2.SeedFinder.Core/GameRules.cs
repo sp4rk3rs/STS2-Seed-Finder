@@ -132,6 +132,19 @@ public sealed class GameRules
     /// </summary>
     public bool NewMapRules { get; }
 
+    /// <summary>
+    /// Whether a merchant rolls everything on the player's Shops stream, relics first, then
+    /// potions, then cards, with the sale chosen last (v0.113). Before that the rarity and upgrade
+    /// rolls came off Rewards, so every shop visit also moved the later card rewards.
+    /// </summary>
+    public bool MerchantOnShops => Branch == GameBranch.Beta;
+
+    /// <summary>
+    /// Whether New Leaf transforms on the player's own Transformations stream (v0.113) rather than
+    /// the run's shared Niche stream, where the party's claim order mattered.
+    /// </summary>
+    public bool NewLeafOnTransformations => Branch == GameBranch.Beta;
+
     public void Shuffle<T>(Rng rng, Span<T> items)
     {
         if (OneDrawShuffle) rng.UnstableShuffle(items);

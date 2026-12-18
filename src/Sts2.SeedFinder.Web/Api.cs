@@ -174,7 +174,8 @@ public sealed record GameBranchDto(string Slug, string Label, string Version, bo
 public sealed record ProfileDto(
     bool Found, string? Path, string[] SearchedIn, string OverrideVariable,
     int RevealedEpochs, int TotalEpochs, bool FullyUnlocked,
-    string[] DiscoveredActs, LobbyDto? Lobby, string? Code, string?[]? SoloForcedActs = null);
+    string[] DiscoveredActs, LobbyDto? Lobby, string? Code, string?[]? SoloForcedActs = null,
+    string[]? UnavailableCards = null);
 
 /// <summary>
 /// The OS and runtime, named the way somebody reading a bug report would name them.
@@ -263,7 +264,8 @@ public sealed record ReportDto(
 /// the pools that will be a different size from the ones a default prediction assumes.
 /// </param>
 public sealed record EpochImportDto(
-    string Code, int Revealed, int Total, bool FullyUnlocked, string[] Missing);
+    string Code, int Revealed, int Total, bool FullyUnlocked, string[] Missing,
+    string[]? UnavailableCards = null);
 
 /// <param name="Characters">Character names in lobby order, which is what decides each slot's RNG.</param>
 public sealed record LobbyDto(string? Seed, string[] Characters, int Ascension, bool IsMultiplayer);
@@ -366,7 +368,11 @@ public sealed record SeedResultDto(
     string Seed, NeowOfferDto[] Neow, ActDto[] Acts, AncientOfferDto[] AncientOffers,
     FirstFightDto[] FirstFight, ShopSequenceDto[] Shops, ChestDto[] Chests,
     NeowPayloadDto[] NeowPayloads, SpecializedDto[] Specialized, AllStarDto[] AllStar,
-    DraftDto[] Draft, NeowRelicPayloadDto[] NeowRelicPayloads);
+    DraftDto[] Draft, NeowRelicPayloadDto[] NeowRelicPayloads,
+    StartingDeckDto[]? StartingDecks = null,
+    RunSearchWitness? RunSearch = null, string? RunSearchStatus = null);
+
+public sealed record StartingDeckDto(int Slot, string Modifier, string[][] Offers);
 
 /// <summary>
 /// What one player starts five copies of, under the Specialized modifier. Empty unless the
@@ -425,6 +431,15 @@ public sealed record ModifierDto(
 
 public static class Query
 {
+    /// <summary>
+    /// Cards this unlock state has not revealed, across every branch: an imported state belongs to
+    /// the player, not to whichever branch the page happens to be set to.
+    /// </summary>
+    public static string[] UnavailableCards(UnlockState unlocks) => GameRules.All
+        .SelectMany(rules => rules.Characters.SelectMany(c => CardCatalog.Offerable(rules, c).ExceptBy(
+            CardCatalog.Offerable(rules, c, unlocks).Select(x => x.TypeName), x => x.TypeName)))
+        .Select(c => CardCatalog.Slug(c.TypeName)).Distinct().ToArray();
+
     /// <summary>
     /// The branch a request is for when it names none: the one Steam has installed, else beta.
     /// Set once at startup, from the same install the rest of the app reads.
@@ -664,11 +679,27 @@ public static class Query
 
         var criteria = new SearchCriteria
         {
+            RunItems = ParseRunItems(q, players),
+            RunSearchThroughAct = Int(q,"runThroughAct") ?? 3,
+            RunSearchMaxStates = Int(q,"runMaxStates") ?? 50000,
+            RunSearchUnknownRooms = q["runUnknownRooms"]=="1",
+            RunSearchFirstRun = q["runFirstRun"]=="1",
+            ChestStreak = Int(q,"chestStreak") ?? 0,
+            ChestStreakJuzu = Int(q,"chestStreak") > 0 && q["chestJuzu"]=="1",
+            ChestTotal = Int(q,"chestTotal") ?? 0,
             NeowRelicsWanted = neowWanted,
             Act1 = act1,
             // ?cardOrder=any lets the picks land in any fight order. Default stays exact, so an
             // existing link keeps meaning what it meant.
-            CardOrder = q["cardOrder"].ToString() == "any" ? CardOrder.AnyPermutation : CardOrder.Exact,
+            CardOrder = q["cardOrder"].ToString() switch
+            {
+                "any" => CardOrder.AnyPermutation,
+                "unordered" => CardOrder.Unordered,
+                _ => CardOrder.Exact,
+            },
+            CardMatch = q["cardMatch"] == "any" ? CardMatchMode.Any : CardMatchMode.All,
+            StartingCardMatch = q["startingMatch"] == "any" ? CardMatchMode.Any : CardMatchMode.All,
+            StartingCards = ParseStartingCards(q, chars, players),
             Context = ctx,
             Requirement = requirement,
             RequiredSlots = slots,
@@ -692,6 +723,27 @@ public static class Query
             PlayerUnlocks = lobbyUnlocks.PerPlayer,
         };
         return (criteria, players, chars);
+    }
+
+    private static IReadOnlyList<RunItemCriterion> ParseRunItems(IQueryCollection q, int players)
+    {
+        var result = new List<RunItemCriterion>();
+        foreach (var raw in (StringValues)q["runItem"])
+        {
+            if (string.IsNullOrWhiteSpace(raw)) continue;
+            var parts = raw.Split(':', StringSplitOptions.TrimEntries);
+            if (parts.Length != 3 || parts[0] is not ("card" or "relic") || string.IsNullOrWhiteSpace(parts[2]))
+                throw new ArgumentException("Run item must be card:player:slug or relic:player:slug; player is any or 1-4.");
+            int slot = -1;
+            if (parts[1] != "any")
+            {
+                if (!int.TryParse(parts[1].TrimStart('p', 'P'), out int player) || player < 1 || player > players)
+                    throw new ArgumentException("Run item player must be in this lobby.");
+                slot = player - 1;
+            }
+            result.Add(new(parts[0], parts[2].ToLowerInvariant(), slot));
+        }
+        return result.Distinct().ToArray();
     }
 
     /// <summary>
@@ -719,7 +771,7 @@ public static class Query
                 ?? throw new ArgumentException($"no chest relic called '{parts[1]}'");
 
             int tolerance = 0;
-            if (parts.Length == 3 && parts[2].Length > 0
+            if (parts.Length >= 3 && parts[2].Length > 0
                 && (!int.TryParse(parts[2], out tolerance) || tolerance < 0))
                 throw new ArgumentException($"chest tolerance must be 0 or higher, got '{parts[2]}'");
 
@@ -918,7 +970,7 @@ public static class Query
         {
             if (string.IsNullOrWhiteSpace(raw)) continue;
 
-            var parts = raw.Split(':', 3, StringSplitOptions.TrimEntries);
+            var parts = raw.Split(':', 4, StringSplitOptions.TrimEntries);
             if (parts.Length < 2 || parts[1].Length == 0)
                 throw new ArgumentException($"card wants <player>:<card>[:<fight>], got '{raw}'");
 
@@ -953,10 +1005,13 @@ public static class Query
                     $"card fight must be between 1 and {CardRewardGenerator.MaxPredictableFight}, "
                     + $"got '{parts[2]}'");
 
+            int copies = 1;
+            if (parts.Length == 4 && (!int.TryParse(parts[3], out copies) || copies < 1 || copies > 3))
+                throw new ArgumentException("Reward copies must be between 1 and 3.");
             cards.Add(new CardCriterion(slot, found
                 ?? throw new ArgumentException(
                     $"no card called '{parts[1]}' in " +
-                    (slot < 0 ? "any of the party's pools" : $"the {chars[slot]}'s pool")), fight));
+                    (slot < 0 ? "any of the party's pools" : $"the {chars[slot]}'s pool")), fight, copies));
         }
         return cards;
     }
@@ -1087,6 +1142,29 @@ public static class Query
         if (((StringValues)q["draft"]).Count > 0) enabled.Add(RunModifier.Draft);
 
         return enabled.Distinct().OrderBy(m => m).ToList();
+    }
+
+    private static IReadOnlyList<StartingCardCriterion> ParseStartingCards(
+        IQueryCollection q, IReadOnlyList<Character> chars, int players)
+    {
+        var result = new List<StartingCardCriterion>();
+        foreach (var raw in (StringValues)q["startingCard"])
+        {
+            var parts = (raw ?? "").Split(':', 4);
+            if (parts.Length < 3 || !int.TryParse(parts[0], out int player) || player < 1 || player > players
+                || chars.Count != players || RunModifiers.TryParse(parts[1]) is not { } modifier
+                || modifier is not (RunModifier.Draft or RunModifier.Insanity))
+                throw new ArgumentException("Starting cards use player:draft|insanity:card, with a character for every player.");
+            string card = CardCatalog.Find(Rules(q), chars[player - 1], parts[2], isMultiplayer: players > 1,
+                    addedCharacters: modifier == RunModifier.Draft
+                        ? CharacterCardsModifier.AddedFor(chars[player - 1], CharacterCardPools(q)) : null)
+                ?? throw new ArgumentException($"Unknown starting card '{parts[2]}'.");
+            int copies = 1, maximum = modifier == RunModifier.Draft ? 10 : 30;
+            if (parts.Length == 4 && (!int.TryParse(parts[3], out copies) || copies < 1 || copies > maximum))
+                throw new ArgumentException($"{modifier} copies must be between 1 and {maximum}.");
+            result.Add(new StartingCardCriterion(player - 1, modifier, card, copies));
+        }
+        return result;
     }
 
     /// <summary>
@@ -1237,8 +1315,10 @@ public static class Predictions
         int[]? priorDraws = null, IReadOnlyList<UnlockState>? playerUnlocks = null,
         IReadOnlyList<RunModifier>? modifiers = null,
         IReadOnlyList<Character>? characterCardPools = null,
-        IReadOnlyList<int>? bonesTakers = null)
+        IReadOnlyList<int>? bonesTakers = null,
+        SearchCriteria? runCriteria = null)
     {
+        if (runCriteria is { RunItems.Count: > 0 } or { ChestStreak: > 0 } or { ChestTotal: > 0 }) SeedSearcher.Validate(runCriteria);
         unlocks ??= new UnlockState();
 
         UnlockState Own(int slot) =>
@@ -1251,6 +1331,7 @@ public static class Predictions
                 ? CharacterCardsModifier.AddedFor(characters[slot], ticked)
                 : Array.Empty<Character>();
         ulong runSeed = SeedCodec.RunSeed(seed);
+        if(runCriteria is not null) priorDraws=NeowRunPayload.PriorDraws(runSeed,runCriteria);
 
         // Each player's own unlocks decide whether Kaleidoscope is in their positive pool, the
         // same rule the search applies, so Inspect and a search hit cannot show different offers.
@@ -1312,8 +1393,14 @@ public static class Predictions
                                        characters, selected, ascension, withShopRelics: true,
                                        playerUnlocks: playerUnlocks,
                                        withChestRelics: true,
-                                       extraChestPicksBefore: extraChestPicks);
+                                       extraChestPicksBefore: extraChestPicks,
+                                       removePandorasBox: RunModifiers.RemovesPandorasBox(modifiers ?? []));
 
+        var runWitness = runCriteria is { RunItems.Count: > 0 }
+            ? RunSearch.Find(runSeed, runCriteria, run)
+            : runCriteria is { ChestStreak: > 0 } ? ChestStreak.Find(runSeed, runCriteria)
+            : runCriteria is { ChestTotal: > 0 } ? ChestTotal.Find(runSeed, runCriteria) : null;
+        if (runWitness is { PriorDraws.Length: > 0 }) priorDraws = runWitness.PriorDraws;
         var acts = run.Acts.Select((a, i) => new ActDto(
             i + 1, a.Act.Name, a.Bosses.Select(b => ActCatalog.Display(b.Name)).ToArray(), a.Ancient,
             a.EventOrder.Take(EventsShown).Select(ActCatalog.Display).ToArray())).ToArray();
@@ -1413,7 +1500,10 @@ public static class Predictions
                 unreadable.Add(slot);
         }
 
-        var firstFight = Enumerable.Range(0, players).Where(slot => !unreadable.Contains(slot)).SelectMany(slot =>
+        // Sealed Deck's cost has no fixed size, so nothing after it can be read.
+        var firstFight = (RunModifiers.TotalNeowRewardDraws(modifiers ?? []) is null
+            ? Enumerable.Empty<int>()
+            : Enumerable.Range(0, players).Where(slot => !unreadable.Contains(slot))).SelectMany(slot =>
             CardRewardGenerator
                 .Hallway(rules, runSeed, slot, characters[slot],
                          CardRewardGenerator.MaxPredictableFight, ascension, Own(slot),
@@ -1511,7 +1601,23 @@ public static class Predictions
         return new SeedResultDto(
             seed, neow, acts, ancientOffers.ToArray(), firstFight, shops, chests,
             payloads.ToArray(), specialized.ToArray(), allStar.ToArray(), draft.ToArray(),
-            relicPayloads.ToArray());
+            relicPayloads.ToArray(),
+            (modifiers ?? []).Where(m => m is RunModifier.Draft or RunModifier.Insanity)
+                .Where(m => RunModifiers.PriorRewardDraws(m, modifiers ?? []) is not null)
+                .SelectMany(m => Enumerable.Range(0, players).Select(slot => new StartingDeckDto(slot,
+                    RunModifiers.Slug(m), StartingDeckGenerator.Generate(rules, runSeed, slot, characters[slot], m,
+                        ascension, Own(slot), isMultiplayer, RunModifiers.PriorRewardDraws(m, modifiers ?? [])!.Value,
+                        m == RunModifier.Draft ? AddedPoolsFor(slot) : null)
+                        .Select(offer => offer.Select(card => CardCatalog.Slug(card.TypeName)).ToArray()).ToArray())))
+                .ToArray(), runWitness, runCriteria is { RunItems.Count: > 0 }
+                    ? runWitness is null ? "No common match within the implemented source coverage. Other sources have not been ruled out."
+                        : "Match within implemented source coverage; follow the route and conditions below."
+                    : runCriteria is { ChestStreak: > 0 }
+                    ? runWitness is null ? $"No route found on this seed with {runCriteria.ChestStreak} chests in a row{(runCriteria.ChestStreakJuzu ? " and Juzu Bracelet" : "")}."
+                        : runWitness.Instructions[0]
+                    : runCriteria is not { ChestTotal: > 0 } ? null
+                    : runWitness is null ? $"No route found on this seed with {runCriteria.ChestTotal} chests in total."
+                        : runWitness.Instructions[0]);
     }
 }
 

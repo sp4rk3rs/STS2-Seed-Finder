@@ -152,7 +152,12 @@ the Neow criterion itself so relic and cards stay one question about one player)
 (per act, and negatable), **event** (per act, "within the first n"), **Ancient** (optionally
 offering a given relic), **card rewards for fights 1 to 3** (per player, in pick order or in any
 permutation), the **shop's third
-relic slot** (per player, per shop visit), and each act's **treasure chest** (per act), plus what
+relic slot** (per player, per shop visit), and each act's **treasure chest** (per act), the **number of chests in a row** on one route and
+the **number of chests in total** on one route (2026-12-17, `Core/ChestStreak.cs`,
+`Core/ChestTotal.cs`; both walk the map rather than simulating a run, and the two cannot be asked
+together. A streak has a GPU pre-filter, `ChestStreakFilter`, because seven narrow windows in a row
+rule out nearly every seed cheaply; a TOTAL has no such test and so no kernel, and the planner
+declines a total-only search, which the tests assert so no stage can wrongly narrow it), plus what
 the **Specialized**, **All Star** and **Draft** run modifiers hand each player (per player,
 Custom runs only).
 **Ascension 10** adds the final act's second boss, which two boss criteria can pin as a pair —

@@ -1,0 +1,4797 @@
+{
+  "Starters": {
+    "Defect": [
+      "strike_defect",
+      "strike_defect",
+      "strike_defect",
+      "strike_defect",
+      "defend_defect",
+      "defend_defect",
+      "defend_defect",
+      "defend_defect",
+      "zap",
+      "dualcast"
+    ],
+    "Ironclad": [
+      "strike_ironclad",
+      "strike_ironclad",
+      "strike_ironclad",
+      "strike_ironclad",
+      "strike_ironclad",
+      "defend_ironclad",
+      "defend_ironclad",
+      "defend_ironclad",
+      "defend_ironclad",
+      "bash"
+    ],
+    "Necrobinder": [
+      "strike_necrobinder",
+      "strike_necrobinder",
+      "strike_necrobinder",
+      "strike_necrobinder",
+      "defend_necrobinder",
+      "defend_necrobinder",
+      "defend_necrobinder",
+      "defend_necrobinder",
+      "bodyguard",
+      "unleash"
+    ],
+    "Regent": [
+      "strike_regent",
+      "strike_regent",
+      "strike_regent",
+      "strike_regent",
+      "defend_regent",
+      "defend_regent",
+      "defend_regent",
+      "defend_regent",
+      "falling_star",
+      "venerate"
+    ],
+    "Silent": [
+      "strike_silent",
+      "strike_silent",
+      "strike_silent",
+      "strike_silent",
+      "strike_silent",
+      "defend_silent",
+      "defend_silent",
+      "defend_silent",
+      "defend_silent",
+      "defend_silent",
+      "neutralize",
+      "survivor"
+    ]
+  },
+  "Cards": [
+    {
+      "Name": "Abrasive",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Sly"
+      ],
+      "UpgradedKeywords": [
+        "Sly"
+      ]
+    },
+    {
+      "Name": "Accelerant",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Accuracy",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Acrobatics",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "AdaptiveStrike",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Adrenaline",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Afterimage",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "Afterlife",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Aggression",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "Alchemize",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Alignment",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "AllForOne",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Anger",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Anointed",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust",
+        "Retain"
+      ]
+    },
+    {
+      "Name": "Anticipate",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Armaments",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Arsenal",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "AscendersBane",
+      "Type": "Curse",
+      "Rarity": "Curse",
+      "Tags": [],
+      "Keywords": [
+        "Eternal",
+        "Unplayable",
+        "Ethereal"
+      ],
+      "UpgradedKeywords": [
+        "Eternal",
+        "Unplayable",
+        "Ethereal"
+      ]
+    },
+    {
+      "Name": "AshenStrike",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Assassinate",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Innate",
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Innate",
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "AstralPulse",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Automation",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Backflip",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Backstab",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust",
+        "Innate"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust",
+        "Innate"
+      ]
+    },
+    {
+      "Name": "BallLightning",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BansheesCry",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Barrage",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Barricade",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Bash",
+      "Type": "Attack",
+      "Rarity": "Basic",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BattleTrance",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BeaconOfHope",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "BeamCell",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BeatDown",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BeatIntoShape",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Begone",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BelieveInYou",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BiasedCognition",
+      "Type": "Power",
+      "Rarity": "Ancient",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BigBang",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust",
+        "Innate"
+      ]
+    },
+    {
+      "Name": "BlackHole",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BladeDance",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "BladeOfInk",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BladeSymphony",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Blaze",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BlightStrike",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Bloodletting",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BloodWall",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Bludgeon",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Blur",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Bodyguard",
+      "Type": "Skill",
+      "Rarity": "Basic",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BodySlam",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Bolas",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Bombardment",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "BoneShards",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [
+        "OstyAttack"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BoostAway",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BootSequence",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Innate",
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Innate",
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "BorrowedTime",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BouncingFlask",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Brand",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Break",
+      "Type": "Attack",
+      "Rarity": "Ancient",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Breakthrough",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BubbleBubble",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Buffer",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BulkUp",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BulletTime",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Bully",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Bulwark",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "BundleOfJoy",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "BurningPact",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Burst",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Bury",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Cacophony",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Calamity",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Calcify",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CalculatedGamble",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust",
+        "Retain"
+      ]
+    },
+    {
+      "Name": "CallOfTheVoid",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "Capacitor",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CaptureSpirit",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Cascade",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Catastrophe",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CelestialMight",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Chaos",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Charge",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ChargeBattery",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ChildOfTheStars",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Chill",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Cinder",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Claw",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Cleanse",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CloakAndDagger",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CloakOfStars",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ColdSnap",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CollisionCourse",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Colossus",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Comet",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Compact",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CompileDriver",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Concoct",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Conflagration",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Conqueror",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Constellation",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ConsumingShadow",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Convergence",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Coolant",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Coolheaded",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Coordinate",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CorrosiveWave",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Corruption",
+      "Type": "Power",
+      "Rarity": "Ancient",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CosmicIndifference",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Countdown",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CrashLanding",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CreativeAi",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CrescentSpear",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CrimsonMantle",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Cruelty",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "CrushUnder",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DaggerSpray",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DaggerThrow",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DanseMacabre",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DarkEmbrace",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Darkness",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DarkShackles",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Dash",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DeadlyPoison",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Deathbringer",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DeathMarch",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DeathsDoor",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Debilitate",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DecisionsDecisions",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "DefendDefect",
+      "Type": "Skill",
+      "Rarity": "Basic",
+      "Tags": [
+        "Defend"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DefendIronclad",
+      "Type": "Skill",
+      "Rarity": "Basic",
+      "Tags": [
+        "Defend"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DefendNecrobinder",
+      "Type": "Skill",
+      "Rarity": "Basic",
+      "Tags": [
+        "Defend"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DefendRegent",
+      "Type": "Skill",
+      "Rarity": "Basic",
+      "Tags": [
+        "Defend"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DefendSilent",
+      "Type": "Skill",
+      "Rarity": "Basic",
+      "Tags": [
+        "Defend"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Defile",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Ethereal"
+      ],
+      "UpgradedKeywords": [
+        "Ethereal"
+      ]
+    },
+    {
+      "Name": "Deflect",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Defragment",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Defy",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Ethereal"
+      ],
+      "UpgradedKeywords": [
+        "Ethereal"
+      ]
+    },
+    {
+      "Name": "Delay",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Demesne",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Ethereal"
+      ],
+      "UpgradedKeywords": [
+        "Ethereal"
+      ]
+    },
+    {
+      "Name": "DemonForm",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DemonicShield",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Devastate",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DevourLife",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Dirge",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Discovery",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Dismantle",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DodgeAndRoll",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Dominate",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "DoubleEnergy",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "DrainPower",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DramaticEntrance",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust",
+        "Innate"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust",
+        "Innate"
+      ]
+    },
+    {
+      "Name": "Dredge",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust",
+        "Retain"
+      ]
+    },
+    {
+      "Name": "DrumOfBattle",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Dualcast",
+      "Type": "Skill",
+      "Rarity": "Basic",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "DyingStar",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Ethereal"
+      ],
+      "UpgradedKeywords": [
+        "Ethereal"
+      ]
+    },
+    {
+      "Name": "EchoForm",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Ethereal"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "EchoingSlash",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Eidolon",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "EndOfDays",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "EnergySurge",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "EnfeeblingTouch",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Ethereal"
+      ],
+      "UpgradedKeywords": [
+        "Ethereal"
+      ]
+    },
+    {
+      "Name": "Entropy",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "Envenom",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Equilibrium",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Eradicate",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Retain"
+      ],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "EscapePlan",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "EternalArmor",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "EvilEye",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ExpectAFight",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Expertise",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Expose",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Fade",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Retain"
+      ],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "FallingStar",
+      "Type": "Attack",
+      "Rarity": "Basic",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "FanOfKnives",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Fasten",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Fear",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Ethereal"
+      ],
+      "UpgradedKeywords": [
+        "Ethereal"
+      ]
+    },
+    {
+      "Name": "Feed",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "FeelNoPain",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Feral",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Fetch",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [
+        "OstyAttack"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "FiendFire",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "FightMe",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "FightThrough",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Finesse",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Finisher",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Fisticuffs",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "FlakCannon",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "FlameBarrier",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Flanking",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "FlashOfSteel",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Flatten",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "OstyAttack"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Flechettes",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "FlickFlack",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Sly"
+      ],
+      "UpgradedKeywords": [
+        "Sly"
+      ]
+    },
+    {
+      "Name": "FocusedStrike",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Footwork",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ForbiddenGrimoire",
+      "Type": "Power",
+      "Rarity": "Ancient",
+      "Tags": [],
+      "Keywords": [
+        "Eternal"
+      ],
+      "UpgradedKeywords": [
+        "Eternal"
+      ]
+    },
+    {
+      "Name": "ForegoneConclusion",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ForgottenRitual",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Friendship",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Ftl",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Furnace",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Fusion",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "GammaBlast",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "GangUp",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "GatherLight",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Genesis",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "GeneticAlgorithm",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Glacier",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Glasswork",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Glimmer",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "GlimpseBeyond",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Glitterstream",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Glow",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "GoForTheEyes",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "GoldAxe",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "GrandFinale",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Graveblast",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "GraveWarden",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Greed",
+      "Type": "Curse",
+      "Rarity": "Curse",
+      "Tags": [],
+      "Keywords": [
+        "Eternal",
+        "Unplayable"
+      ],
+      "UpgradedKeywords": [
+        "Eternal",
+        "Unplayable"
+      ]
+    },
+    {
+      "Name": "Guards",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "GuidingStar",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Guilty",
+      "Type": "Curse",
+      "Rarity": "Curse",
+      "Tags": [],
+      "Keywords": [
+        "Unplayable"
+      ],
+      "UpgradedKeywords": [
+        "Unplayable"
+      ]
+    },
+    {
+      "Name": "GunkUp",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Hailstorm",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "HammerTime",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "HandOfGreed",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "HandTrick",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Hang",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Haunt",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Havoc",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Haze",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Headbutt",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "HeavenlyDrill",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Hegemony",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "HeirloomHammer",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "HelixDrill",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Hellraiser",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Hemokinesis",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Hibernate",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "HiddenCache",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "HiddenDaggers",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "HiddenGem",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "HighFive",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [
+        "OstyAttack"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Hologram",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Hotfix",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "HowlFromBeyond",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "HuddleUp",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Hyperbeam",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "IAmInvincible",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "IceLance",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Ignition",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ImitationLearning",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Impatience",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Impervious",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "InfernalBlade",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Inferno",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "InfiniteBlades",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "Inflame",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Injury",
+      "Type": "Curse",
+      "Rarity": "Curse",
+      "Tags": [],
+      "Keywords": [
+        "Unplayable"
+      ],
+      "UpgradedKeywords": [
+        "Unplayable"
+      ]
+    },
+    {
+      "Name": "Intercept",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Invoke",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "IronWave",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Iteration",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "JackOfAllTrades",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Jackpot",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Juggernaut",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Juggling",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "KinglyKick",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "KinglyPunch",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "KnifeTrap",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Knockdown",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "KnockoutBlow",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "KnowThyPlace",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Largesse",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "LeadingStrike",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Leap",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "LegionOfBone",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "LegSweep",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Lethality",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Ethereal"
+      ],
+      "UpgradedKeywords": [
+        "Ethereal"
+      ]
+    },
+    {
+      "Name": "Lift",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "LightningRod",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Loop",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "LunarBlast",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "MachineLearning",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "MakeItSo",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Malaise",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Mangle",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ManifestAuthority",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "MasterOfStrategy",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "MasterPlanner",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Mayhem",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Melancholy",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "MementoMori",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "MeteorShower",
+      "Type": "Attack",
+      "Rarity": "Ancient",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "MeteorStrike",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Midnight",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Mimic",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "MindBlast",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Innate"
+      ],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "Mirage",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Misery",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "Modded",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "MoltenFist",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "MomentumStrike",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "MonarchsGaze",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Monologue",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "MultiCast",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Murder",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "NecroMastery",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "NegativePulse",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "NeowsFury",
+      "Type": "Attack",
+      "Rarity": "Ancient",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Neurosurge",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Neutralize",
+      "Type": "Attack",
+      "Rarity": "Basic",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "NeutronAegis",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Nightmare",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "NoEscape",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Nostalgia",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "NotYet",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "NoxiousFumes",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Null",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Oblivion",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Offering",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Omnislice",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "OneForAll",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "OneTwoPunch",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Orbit",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Outbreak",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Outrage",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Overclock",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PactsEnd",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Pagestorm",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PaleBlueDot",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Panache",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PanicButton",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Parry",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Parse",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Ethereal"
+      ],
+      "UpgradedKeywords": [
+        "Ethereal"
+      ]
+    },
+    {
+      "Name": "ParticleWall",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Patter",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PerfectedStrike",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PhantomBlades",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PhotonCut",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PiercingWail",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Pillage",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PillarOfCreation",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Pinpoint",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Plot",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PoisonedStab",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Poke",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "OstyAttack"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PommelStrike",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Pounce",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PreciseCut",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Predator",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Prepared",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PrepTime",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PrimalForce",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Production",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Prolong",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Prophesize",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Protector",
+      "Type": "Attack",
+      "Rarity": "Ancient",
+      "Tags": [
+        "OstyAttack"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Prowess",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PullAggro",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "PullFromBelow",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Purity",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Retain",
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Retain",
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Putrefy",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Pyre",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Quadcast",
+      "Type": "Skill",
+      "Rarity": "Ancient",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Quasar",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Radiate",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Rage",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Rainbow",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Rally",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Rampage",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Rattle",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [
+        "OstyAttack"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Reanimate",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Reap",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Retain"
+      ],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "ReaperForm",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "Reave",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Reboot",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "RefineBlade",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Reflect",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Reflex",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Sly"
+      ],
+      "UpgradedKeywords": [
+        "Sly"
+      ]
+    },
+    {
+      "Name": "Refract",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Rend",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Resonance",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Restlessness",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Retain"
+      ],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "Ricochet",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Sly"
+      ],
+      "UpgradedKeywords": [
+        "Sly"
+      ]
+    },
+    {
+      "Name": "RightHandHand",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [
+        "OstyAttack"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "RocketPunch",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "RollingBoulder",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "RoyalGamble",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust",
+        "Retain"
+      ]
+    },
+    {
+      "Name": "Royalties",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Rupture",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Sacrifice",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Retain"
+      ],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "Salvo",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Scavenge",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Scourge",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Scrape",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Scrawl",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust",
+        "Retain"
+      ]
+    },
+    {
+      "Name": "SculptingStrike",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Seance",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Ethereal"
+      ],
+      "UpgradedKeywords": [
+        "Ethereal"
+      ]
+    },
+    {
+      "Name": "SecondWind",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SecretTechnique",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SecretWeapon",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SeekerStrike",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SeekingEdge",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SentryMode",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SerpentForm",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SetupStrike",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SevenStars",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Severance",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Shadowmeld",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ShadowShield",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ShadowStep",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SharedFate",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Shatter",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "ShiningStrike",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Shockwave",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Shroud",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ShrugItOff",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SicEm",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [
+        "OstyAttack"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Sidestep",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SignalBoost",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Skewer",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Skim",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SleightOfFlesh",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Slice",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Smokestack",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Snakebite",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Retain"
+      ],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "Snap",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "OstyAttack"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Sneaky",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Sly"
+      ],
+      "UpgradedKeywords": [
+        "Sly"
+      ]
+    },
+    {
+      "Name": "SolarStrike",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Soulbound",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "SoulStorm",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Sow",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Retain"
+      ],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "SpectrumShift",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Speedster",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "Spinner",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SpiritOfAsh",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Spite",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Splash",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SpoilsOfBattle",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Spur",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Retain"
+      ],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "Squeeze",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [
+        "OstyAttack"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Stampede",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Stardust",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Stoke",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Stomp",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "StoneArmor",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Storm",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "StormOfSteel",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Strangle",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Stratagem",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "StrikeDefect",
+      "Type": "Attack",
+      "Rarity": "Basic",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "StrikeIronclad",
+      "Type": "Attack",
+      "Rarity": "Basic",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "StrikeNecrobinder",
+      "Type": "Attack",
+      "Rarity": "Basic",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "StrikeRegent",
+      "Type": "Attack",
+      "Rarity": "Basic",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "StrikeSilent",
+      "Type": "Attack",
+      "Rarity": "Basic",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Subroutine",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SuckerPunch",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SummonForth",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Sunder",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Supercritical",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Supermassive",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Suppress",
+      "Type": "Attack",
+      "Rarity": "Ancient",
+      "Tags": [],
+      "Keywords": [
+        "Innate"
+      ],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "Survivor",
+      "Type": "Skill",
+      "Rarity": "Basic",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SweepingBeam",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SwordBoomerang",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "SwordSage",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Synchronize",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Synthesis",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Tactician",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Sly"
+      ],
+      "UpgradedKeywords": [
+        "Sly"
+      ]
+    },
+    {
+      "Name": "TagTeam",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Tank",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Taunt",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "TearAsunder",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Tempest",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Terraforming",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "TeslaCoil",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "TheBall",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "TheBomb",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "TheGambit",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "TheHunt",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "TheScythe",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "TheSealedThrone",
+      "Type": "Power",
+      "Rarity": "Ancient",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "TheSmith",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ThinkingAhead",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Thrash",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "ThrummingHatchet",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Thunder",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Thunderclap",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "TimesUp",
+      "Type": "Attack",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Retain"
+      ]
+    },
+    {
+      "Name": "ToolsOfTheTrade",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Tracking",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Transfigure",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "TrashToTreasure",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Tremble",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "TrueGrit",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Turbo",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Tutor",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "TwinStrike",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Tyranny",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": [
+        "Innate"
+      ]
+    },
+    {
+      "Name": "UltimateDefend",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [
+        "Defend"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "UltimateStrike",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [
+        "Strike"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Undeath",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Underworld",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Unleash",
+      "Type": "Attack",
+      "Rarity": "Basic",
+      "Tags": [
+        "OstyAttack"
+      ],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Unmovable",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Unrelenting",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Untouchable",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Sly"
+      ],
+      "UpgradedKeywords": [
+        "Sly"
+      ]
+    },
+    {
+      "Name": "UpMySleeve",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Uppercut",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Uproar",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Veilpiercer",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Venerate",
+      "Type": "Skill",
+      "Rarity": "Basic",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Vicious",
+      "Type": "Power",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "VoidForm",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Ethereal"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Volley",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Voltaic",
+      "Type": "Skill",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "WellLaidPlans",
+      "Type": "Power",
+      "Rarity": "Rare",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Whirlwind",
+      "Type": "Attack",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "WhiteNoise",
+      "Type": "Skill",
+      "Rarity": "Uncommon",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust"
+      ]
+    },
+    {
+      "Name": "Wisp",
+      "Type": "Skill",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [
+        "Exhaust"
+      ],
+      "UpgradedKeywords": [
+        "Exhaust",
+        "Retain"
+      ]
+    },
+    {
+      "Name": "WraithForm",
+      "Type": "Power",
+      "Rarity": "Ancient",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "WroughtInWar",
+      "Type": "Attack",
+      "Rarity": "Common",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    },
+    {
+      "Name": "Zap",
+      "Type": "Skill",
+      "Rarity": "Basic",
+      "Tags": [],
+      "Keywords": [],
+      "UpgradedKeywords": []
+    }
+  ]
+}

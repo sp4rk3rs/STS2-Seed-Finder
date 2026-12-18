@@ -247,7 +247,7 @@ public static class RunFilter
     /// the entry it lands on is the truncation. Same answer, same single draw, no walk.
     /// </summary>
     private static int Grab(ref GpuRandom rng, ulong bag, int bagCount, int count) =>
-        SelectNth(bag, (int)(rng.NextDouble() * bagCount), count);
+        SelectNth(bag, rng.NextInt(bagCount), count);
 
     /// <summary>
     /// <c>RunGenerator.DrawEncounters</c> — refill when empty, prefer an entry sharing no tag

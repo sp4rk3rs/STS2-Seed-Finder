@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using Sts2.SeedFinder.Core;
 using Sts2.SeedFinder.Core.Install;
 
@@ -112,6 +113,7 @@ public static class Refresh
             outputs.Add(RelicPools.Generate(game, release.Version ?? "unknown", branch));
             outputs.Add(CardPools.Generate(game, release.Version ?? "unknown", branch));
             outputs.Add(ActTables.Generate(game, release.Version ?? "unknown", branch));
+            outputs.AddRange(RouteData.Generate(game, branch));
         }
         catch (StructuralChangeException ex)
         {
@@ -294,6 +296,23 @@ public sealed record Generated(
     private static Dictionary<string, int> ParseCounts(string text)
     {
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        if(text.TrimStart().StartsWith('['))
+        {
+            try { using var data=JsonDocument.Parse(text); counts["Rows"]=data.RootElement.GetArrayLength(); }
+            catch(JsonException) { }
+            return counts;
+        }
+        if(text.TrimStart().StartsWith('{'))
+        {
+            try
+            {
+                using var data=JsonDocument.Parse(text);
+                if(data.RootElement.TryGetProperty("Cards",out var cards) && cards.ValueKind==JsonValueKind.Array)
+                    counts["Rows"]=cards.GetArrayLength();
+            }
+            catch(JsonException) { }
+            return counts;
+        }
         foreach (var line in text.Split('\n'))
         {
             var t = line.Trim();

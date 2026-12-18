@@ -27,7 +27,7 @@
 </header>
 
 <div class="layout">
-  <form class="criteria" id="form" autocomplete="off">
+  <form class="criteria" id="form" autocomplete="off" inert>
 
     <!-- Which Steam branch to predict for. Above the Lobby because every panel depends on it: the
          two branches run different builds, and the beta has a character and pools main lacks. -->
@@ -45,6 +45,11 @@
         </div>
       </div>
       <div class="row" id="characters"></div>
+      <div class="row">
+        <label>Game mode</label>
+        <div id="gameMode"></div>
+      </div>
+      <p class="hint" id="gameModeHint" hidden></p>
       <div class="row">
         <label>Ascension</label>
         <div id="ascension"></div>
@@ -67,6 +72,40 @@
         <div id="act1"></div>
       </div>
       <p class="hint" id="act1Hint" hidden></p>
+    </fieldset>
+
+    <fieldset id="chestStreakPanel">
+      <legend>Chests in a row</legend>
+      <div class="row"><label for="chestStreak">Minimum in a row</label><input type="number" id="chestStreak" min="2" max="10" step="1" placeholder="Off" style="width:5em"></div>
+      <div class="row"><label><input type="checkbox" id="chestJuzu"> Use Juzu Bracelet</label></div>
+      <p class="hint" id="chestStreakHint"></p>
+    </fieldset>
+
+    <fieldset id="chestTotalPanel">
+      <legend>Chests in total</legend>
+      <div class="row"><label for="chestTotal">Minimum in total</label><input type="number" id="chestTotal" min="2" max="12" step="1" placeholder="Off" style="width:5em"></div>
+      <p class="hint" id="chestTotalHint"></p>
+    </fieldset>
+
+    <fieldset id="chestTotalPanel">
+      <legend>Chests in total</legend>
+      <div class="row"><label for="chestTotal">Minimum in total</label><input type="number" id="chestTotal" min="2" max="12" step="1" placeholder="Off" style="width:5em"></div>
+      <p class="hint" id="chestTotalHint"></p>
+    </fieldset>
+
+    <fieldset id="runSearchPanel">
+      <legend>Find cards or relics across sources <span class="hint">Preview</span></legend>
+      <p class="hint">Choose what you want without assigning its source. All selected items must fit one route and compatible choices. Ancient relics automatically require their Ancient.</p>
+      <div id="runItems"></div>
+      <div class="row"><label for="runThroughAct">Search through</label><select id="runThroughAct"><option value="3">Act 3</option><option value="2">Act 2</option><option value="1">Act 1 only</option></select></div>
+      <div class="row"><label for="runMaxStates">States per seed</label><select id="runMaxStates"><option value="10000">10,000 states</option><option value="50000" selected>50,000 states</option><option value="250000">250,000 states</option><option value="1000000">1,000,000 states</option></select></div>
+      <div class="row"><label><input type="checkbox" id="runUnknownRooms"> Include predicted ?-room fights, shops and treasure</label></div>
+      <div class="row"><label><input type="checkbox" id="runFirstRun"> Every player is on their first profile run (tutorial ?-room guarantees)</label></div>
+      <p class="hint">?-room support excludes event outcomes. Leave the first-run box clear for profiles that have already started a run; the selected assumption is included in route instructions.</p>
+      <p class="hint">A search that reaches the state limit stops with an explanation. It never silently treats unchecked routes as misses.</p>
+      <button type="button" class="icon-btn" id="addRunItem" style="width:100%">+ Add a card or relic</button>
+      <details><summary>Sources currently searched</summary><div id="runCoverage" class="hint"></div></details>
+      <p class="hint">Includes normal fights, elites, boss card rewards, full shops and chests through the selected act. Ancient deck predicates use concrete Neow/Draft choices and required card acquisitions. Audited elite relics can be optional; chests use exact player assignments. Purchases must fit a per-player gold budget including Neow, automatically selected Old Coin funding, combat income and earlier purchases. Follow all required take/skip rules. Events, broad relic effects and combat/HP feasibility remain unfinished. These searches currently use the CPU.</p>
     </fieldset>
 
     <!-- Rows rather than one relic with one shared rule, matching the Ancients panel below.
@@ -98,9 +137,10 @@
            "I want to be offered these", so it costs roughly a factor of k! in seeds scanned.
            Any order keeps one card per fight, it just stops caring which. -->
       <div class="row" id="cardOrderRow">
-        <label>Fight order</label>
+        <label>Match rewards</label>
         <div id="cardOrder"></div>
       </div>
+      <div class="row"><label>Selected cards</label><div id="cardMatch"></div></div>
       <p class="hint" id="cardHint"></p>
     </fieldset>
 
@@ -108,6 +148,7 @@
       <legend>Shop relic (third slot)<button type="button" class="info-btn" data-info="shops"
               title="How the shop relic slot works" aria-label="How the shop relic slot works">?</button></legend>
       <div id="shops"></div>
+      <p class="hint">Stock filter only. Use “Find cards or relics across sources” to require an affordable acquisition route.</p>
     </fieldset>
 
     <!-- Run-level, so no player column: the chest is a shared pick and the party decides who
@@ -133,6 +174,7 @@
       <legend>Events<button type="button" class="info-btn" data-info="events"
               title="How events work" aria-label="How events work">?</button></legend>
       <div id="events"></div>
+      <p class="hint">Event order only. Event costs and HP/deck/inventory eligibility are not yet simulated.</p>
       <button type="button" class="icon-btn" id="addEvent" style="width:100%">+ Add an event</button>
       <p class="hint" id="eventHint">Pick a character for every player to enable these.</p>
     </fieldset>
@@ -148,23 +190,23 @@
            what say which modifier a control and its "?" go with. -->
       <div class="mod">
         <div class="mod-head">
+          <span class="mod-name">Starting deck</span>
+          <button type="button" class="info-btn" data-info="startingDeck"
+                  title="How Draft and Insanity work" aria-label="How Draft and Insanity work">?</button>
+        </div>
+        <div id="startingMode"></div>
+        <div id="startingCards"></div>
+        <div class="row" id="startingMatchRow"><label>Selected cards</label><div id="startingMatch"></div></div>
+      </div>
+
+      <div class="mod">
+        <div class="mod-head">
           <span class="mod-name">Specialized</span>
           <button type="button" class="info-btn" data-info="specialized"
                   title="How Specialized works" aria-label="How Specialized works">?</button>
         </div>
         <div id="specializedOn"></div>
         <div id="specialized"></div>
-      </div>
-
-      <div class="mod">
-        <div class="mod-head">
-          <span class="mod-name">Draft</span>
-          <button type="button" class="info-btn" data-info="draft"
-                  title="How Draft works" aria-label="How Draft works">?</button>
-        </div>
-        <div id="draftOn"></div>
-        <div id="draft"></div>
-        <p class="hint" id="draftHint"></p>
       </div>
 
       <div class="mod">
@@ -214,15 +256,15 @@
     <div class="top-bar">
       <div class="scan-bar">
         <div class="row">
-          <label for="results">Stop after</label>
+          <label for="results">Pause after at least</label>
           <!-- Capped at 100 because every result renders a full run card with art. A few
                hundred is enough to make the page lag badly, and nobody reads that many. -->
-          <input type="number" id="results" value="25" min="1" max="100"
-                 title="How many seeds to show before stopping. Maximum 100.">
+          <input type="number" id="results" value="25" min="1" max="10000"
+                 title="The current short batch finishes before pausing; all matches are saved.">
         </div>
         <div class="row">
           <label for="count">Seeds to scan</label>
-          <input type="number" id="count" value="5000000" min="1000" step="1000">
+          <input type="number" id="count" value="5000000" min="1" step="1">
         </div>
         <div class="row">
           <label for="start">Start index</label>
@@ -231,12 +273,24 @@
         <!-- Outside the form, so `form="form"` is what still fires its submit handler and
              keeps the Enter key working from the criteria fields. -->
         <button type="submit" form="form" class="primary" id="go">Search</button>
+        <button type="button" class="danger icon-btn" id="stop" disabled>Stop &amp; save</button>
         <button type="button" class="icon-btn" id="savePreset"
-                title="Save these criteria under a name, to bring back later with Load">Save</button>
+                title="Save these criteria under a name, to bring back later with Load criteria">Save criteria</button>
         <button type="button" class="icon-btn" id="loadPreset"
-                title="Bring back a search saved with Save, or delete one">Load</button>
+                title="Bring back criteria saved with Save criteria, or delete them">Load criteria</button>
         <button type="button" class="icon-btn" id="clear"
                 title="Reset every criterion, the scan settings and the results">Clear</button>
+      </div>
+      <div id="searchEstimate" class="search-estimate" role="status" aria-live="polite">
+        <strong>Match estimate</strong>
+        <p class="hint">Select requirements to estimate the odds and seeds needed.</p>
+      </div>
+      <div class="history-bar">
+        <label for="searchName">Search name</label><input id="searchName" placeholder="Optional name" maxlength="100">
+        <label for="savedSearches">Saved searches</label><select id="savedSearches"><option value="">Choose a saved search</option></select>
+        <button type="button" class="icon-btn" id="resume" disabled>Resume</button>
+        <a id="exportSeeds" class="icon-btn" hidden>Export seeds</a>
+        <p class="hint" id="saveHint">Searches and all found seeds are saved automatically on this computer.</p>
       </div>
       <div class="inspect-bar">
         <label for="inspectSeed">Already have a seed?</label>
@@ -246,6 +300,13 @@
              ascension the breakdown needs to say anything past Neow. -->
         <button type="button" class="icon-btn" id="fromRun" title="Read the seed of the run you are playing">From my current run</button>
       </div>
+      <details id="favoritesPanel" class="favorites-panel">
+        <summary>Saved fun seeds (<span id="favoriteCount">0</span>)</summary>
+        <input id="favoriteFilter" aria-label="Find saved seeds" placeholder="Find by name, seed or notes…">
+        <p id="favoriteStatus" class="hint" role="status"></p>
+        <div id="favoriteList"></div>
+        <details id="removedFavorites" hidden><summary>Recently removed · restore</summary><div id="removedFavoriteList"></div></details>
+      </details>
     </div>
     <!-- Only ever shown when the installed game's logic differs from the build this checkout
          was verified against, or when mods are installed. Both make results wrong in a way
@@ -262,6 +323,7 @@
     <!-- The map view takes over the results area rather than opening in a sheet: three acts side
          by side need the full width, and there is nothing useful to see behind them. Results are
          hidden rather than discarded, so coming back costs no re-search. -->
+    <button type="button" id="loadMore" class="icon-btn" hidden>Show 20 more saved seeds</button>
     <div id="mapView" hidden>
       <div class="map-head">
         <span class="seed" id="mapSeed"></span>
@@ -577,11 +639,26 @@
   <div class="sheet-body" id="infoBody"></div>
 </dialog>
 
+<dialog class="sheet favorite-editor" id="favoriteEditor">
+  <div class="sheet-head"><h2>Save a fun seed</h2><button type="button" class="picker-close" id="favoriteClose" aria-label="Close saved seed editor">&times;</button></div>
+  <form id="favoriteForm" class="sheet-body">
+    <label for="favoriteSeed">Seed</label><input id="favoriteSeed" readonly>
+    <label for="favoriteName">Name</label><input id="favoriteName" maxlength="100" placeholder="e.g. Storm party">
+    <label for="favoriteNotes">Notes</label><textarea id="favoriteNotes" maxlength="2000" rows="4" placeholder="What makes this run fun?"></textarea>
+    <p class="hint">The game settings are saved with this seed so Inspect can restore them later.</p>
+    <p id="favoriteError" class="err" hidden role="status"></p>
+    <button type="submit" class="primary" id="favoriteSave">Save seed</button>
+  </form>
+</dialog>
+
 <!-- One shared tooltip, moved next to whatever is hovered. It has to live inside the dialog
      while that is open: showModal() promotes the dialog to the browser's top layer, which no
      z-index outside it can reach. -->
 <div class="tip" id="tip" hidden></div>
 
+<script src="implications.js"></script>
+<script src="route-visual.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
+

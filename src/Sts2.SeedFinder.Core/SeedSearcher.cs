@@ -37,7 +37,12 @@ public enum CardOrder
     /// produces which is free.
     /// </summary>
     AnyPermutation,
+
+    /// <summary>Selected cards may occur anywhere in the first three rewards, including together.</summary>
+    Unordered,
 }
+
+public enum CardMatchMode { All, Any }
 
 /// <summary>Where in Neow's offer a relic is allowed to appear.</summary>
 public enum OfferSlot
@@ -195,11 +200,11 @@ public sealed record EventCriterion(int Act, string Event, int WithinFirst = 3)
 /// assumption; fight 2 additionally assumes the party walks straight from the first Monster room
 /// into another, with no shop, elite, event or rest between them.
 /// </summary>
-public sealed record CardCriterion(int Slot, string Card, int Fight = 1)
+public sealed record CardCriterion(int Slot, string Card, int Fight = 1, int Count = 1)
 {
     public override string ToString() =>
         $"{(Slot < 0 ? "Any player" : $"P{Slot + 1}")} is offered {CardCatalog.Display(Card)} "
-        + (Fight <= 1 ? "after the first fight" : $"after fight {Fight}");
+        + (Count > 1 ? $"at least {Count} times across rewards" : Fight <= 1 ? "after the first fight" : $"after fight {Fight}");
 }
 
 /// <summary>
@@ -326,6 +331,23 @@ public sealed record ChestRelicCriterion(int Act, string Relic, int Tolerance = 
 
 public sealed record SearchCriteria
 {
+    public IReadOnlyList<RunItemCriterion> RunItems { get; init; } = Array.Empty<RunItemCriterion>();
+    public int RunSearchThroughAct { get; init; } = 3;
+    public int RunSearchMaxStates { get; init; } = 50000;
+    public bool RunSearchUnknownRooms { get; init; }
+    public bool RunSearchFirstRun { get; init; }
+
+    /// <summary>At least this many chests in a row on one route; 0 asks nothing. See <see cref="Core.ChestStreak"/>.</summary>
+    public int ChestStreak { get; init; }
+    /// <summary>Whether the streak is played with Juzu Bracelet, which the route must then be able to get.</summary>
+    public bool ChestStreakJuzu { get; init; }
+
+    /// <summary>
+    /// At least this many chests in total on one route, across the acts searched; 0 asks nothing.
+    /// See <see cref="Core.ChestTotal"/>, and <see cref="ChestStreak"/> for the consecutive question.
+    /// </summary>
+    public int ChestTotal { get; init; }
+
     /// <summary>
     /// A single Neow relic to require, kept because it is the shape every caller used before
     /// Neow took a list. It is folded into <see cref="NeowCriteria"/> alongside
@@ -410,6 +432,8 @@ public sealed record SearchCriteria
 
     /// <summary>Cards a player must start five copies of. Needs Specialized in <see cref="Modifiers"/>.</summary>
     public IReadOnlyList<SpecializedCriterion> Specialized { get; init; } = Array.Empty<SpecializedCriterion>();
+    public IReadOnlyList<StartingCardCriterion> StartingCards { get; init; } = Array.Empty<StartingCardCriterion>();
+    public CardMatchMode StartingCardMatch { get; init; } = CardMatchMode.All;
 
     /// <summary>Cards AllStar must hand a player. Needs AllStar in <see cref="Modifiers"/>.</summary>
     public IReadOnlyList<AllStarCriterion> AllStar { get; init; } = Array.Empty<AllStarCriterion>();
@@ -588,22 +612,22 @@ public sealed record SearchCriteria
 
     /// <summary>Whether anything here can only be answered by generating the run.</summary>
     public bool NeedsRun => Ancients.Count > 0 || Bosses.Count > 0 || Events.Count > 0
-                            || ShopRelicsWanted.Count > 0 || ChestRelicsWanted.Count > 0;
+                            || ShopRelicsWanted.Count > 0 || ChestRelicsWanted.Count > 0 || RunItems.Count > 0;
 
     /// <summary>Whether generation has to materialise the Shop deques rather than burn them.</summary>
-    public bool NeedsShopRelics => ShopRelicsWanted.Count > 0;
+    public bool NeedsShopRelics => ShopRelicsWanted.Count > 0 || RunItems.Count > 0;
 
     /// <summary>Whether generation has to materialise the shared bag's combat-rarity deques.</summary>
-    public bool NeedsChestRelics => ChestRelicsWanted.Count > 0;
+    public bool NeedsChestRelics => ChestRelicsWanted.Count > 0 || RunItems.Count > 0;
 
     /// <summary>
     /// Whether the party has to be known. Card rewards need it because the pool is the
     /// character's, even though they do not need the run generated. Chests do not read any
     /// character pool, but they still need the party SIZE, which the context carries.
     /// </summary>
-    public bool NeedsCharacters => NeedsRun || Cards.Count > 0 || ShopRelicsWanted.Count > 0
+    public bool NeedsCharacters => NeedsRun || ChestStreakJuzu || Cards.Count > 0 || ShopRelicsWanted.Count > 0
                                    || NeedsNeowPayloads || NeedsNeowRelicPayloads || NeowPicks.Count > 0
-                                   || Specialized.Count > 0 || Draft.Count > 0;
+                                   || Specialized.Count > 0 || Draft.Count > 0 || StartingCards.Count > 0;
 
     /// <summary>
     /// Whether any Neow criterion asks about the cards its relic hands out. Those come off the
@@ -670,6 +694,7 @@ public sealed record SearchCriteria
 
     /// <summary>Whether card picks are pinned to their pick order. See <see cref="CardOrder"/>.</summary>
     public CardOrder CardOrder { get; init; } = CardOrder.Exact;
+    public CardMatchMode CardMatch { get; init; } = CardMatchMode.All;
     public int SeedLength { get; init; } = SeedCodec.DefaultLength;
 
     public int PlayerCount => Context.PlayerCount;
@@ -780,81 +805,11 @@ public static class SeedSearcher
         var baseDraws = criteria.RewardPriorDraws();
         var bonesSlots = criteria.BonesPickSlots();
 
-        // Each player's first card reward, tested against that player's own Rewards stream.
-        // Roughly fourteen draws per slot, so this sits between the Neow filter and the run.
-        bool CardsMatch(ulong runSeed)
-        {
-            if (criteria.Cards.Count == 0) return true;
-
-            // Walk each player's stream once, as far as the deepest fight anyone asked about,
-            // and cache it — fight 2 is a continuation of fight 1's stream, not a fresh one, so
-            // computing them separately would both duplicate work and risk them disagreeing.
-            // A seed whose Bones cost the claim order would decide has no single answer for
-            // that player's fights, so it cannot match a card asked of them.
-            var priorDraws = criteria.RewardPriorDrawsFor(runSeed, baseDraws, bonesSlots);
-            if (priorDraws is null) return false;
-
-            int deepest = DeepestFight(criteria);
-            var offered = new HallwayRewards?[playerCount];
-            HallwayRewards For(int slot) => offered[slot] ??= CardRewardGenerator.Hallway(
-                criteria.Rules, runSeed, slot, criteria.Characters[slot], deepest, criteria.Ascension,
-                criteria.UnlocksFor(slot), priorDraws[slot], criteria.IsMultiplayer,
-                criteria.AddedCardPoolsFor(slot));
-
-            bool Offers(int slot, CardCriterion want) =>
-                For(slot).Fight(want.Fight)?.Cards.Any(c => c.TypeName == want.Card) == true;
-
-            bool OffersAt(int slot, CardCriterion want, int fight) =>
-                For(slot).Fight(fight)?.Cards.Any(c => c.TypeName == want.Card) == true;
-
-            // AnyPermutation asks whether a player's k picks can be laid across k fights one
-            // apiece — the fights AnyOrderFights names, which is the first k unless the picks
-            // skip one. That is a bipartite perfect matching, and k is at most
-            // MaxPredictableFight, so trying the assignments outright is both correct and
-            // cheaper than building a matching algorithm for three elements.
-            bool GroupMatches(int slot, List<CardCriterion> group)
-            {
-                int k = group.Count;
-                var fights = AnyOrderFights(group);
-                bool Place(int i, int usedFights)
-                {
-                    if (i == k) return true;
-                    for (int f = 0; f < k; f++)
-                    {
-                        if ((usedFights & (1 << f)) != 0) continue;
-                        if (!OffersAt(slot, group[i], fights[f])) continue;
-                        if (Place(i + 1, usedFights | (1 << f))) return true;
-                    }
-                    return false;
-                }
-                return Place(0, 0);
-            }
-
-            if (criteria.CardOrder == CardOrder.AnyPermutation)
-            {
-                foreach (var group in criteria.Cards.GroupBy(c => c.Slot))
-                {
-                    var picks = group.ToList();
-
-                    // A slot of -1 means "any player", so the whole group has to fit on ONE
-                    // player rather than being spread across the lobby.
-                    bool ok = group.Key >= 0
-                        ? GroupMatches(group.Key, picks)
-                        : Enumerable.Range(0, playerCount).Any(s => GroupMatches(s, picks));
-                    if (!ok) return false;
-                }
-                return true;
-            }
-
-            foreach (var want in criteria.Cards)
-            {
-                bool ok = want.Slot >= 0
-                    ? Offers(want.Slot, want)
-                    : Enumerable.Range(0, playerCount).Any(s => Offers(s, want));
-                if (!ok) return false;
-            }
-            return true;
-        }
+        // Each player's hallway card rewards, tested against that player's own Rewards stream, and
+        // the Draft or Insanity cards they start from. Pools and card ids are resolved once here.
+        var cardPlan = new CardMatchPlan(criteria, baseDraws, bonesSlots);
+        var startingPlan = new StartingCardPlan(criteria);
+        bool CardsMatch(ulong seed) => cardPlan.Matches(seed);
 
         // One draw per player, so this is the cheapest criterion in the tool and sits ahead of
         // everything except act selection. Resolved once per search: the prior-draw count
@@ -1028,7 +983,8 @@ public static class SeedSearcher
                 criteria.Ascension, criteria.NeedsShopRelics,
                 playerUnlocks: criteria.PlayerUnlocks,
                 withChestRelics: criteria.NeedsChestRelics,
-                extraChestPicksBefore: criteria.ExtraChestPicks);
+                extraChestPicksBefore: criteria.ExtraChestPicks,
+                removePandorasBox: RunModifiers.RemovesPandorasBox(criteria.Modifiers));
 
             // Shop relics come out of the bags, which are shuffled before act generation, so
             // they are already decided by the time we get here — and they are a plain lookup
@@ -1141,8 +1097,9 @@ public static class SeedSearcher
                 {
                     if (cts.IsCancellationRequested) return;
 
-                    var seed = SeedCodec.FromIndex(index, criteria.SeedLength);
-                    ulong runSeed = SeedCodec.RunSeed(seed);
+                    ulong runSeed = SeedCodec.RunSeedFromIndex(index, criteria.SeedLength);
+                    if (criteria.ChestStreak > 0 && !ChestStreak.CouldMatch(runSeed,
+                            ChestStreak.RollsNeeded(criteria.ChestStreak), criteria.ChestStreakJuzu)) return;
 
                     // Cheapest filter first: act selection is three draws on its own RNG.
                     ActDefinition[]? acts = null;
@@ -1159,12 +1116,16 @@ public static class SeedSearcher
                     if (!DraftMatches(runSeed)) return;
                     if (!NeowMatches(runSeed)) return;
                     if (!CardsMatch(runSeed)) return;
+                    if (!startingPlan.Matches(runSeed)) return;
 
                     var run = RunIfActsMatch(runSeed, acts);
                     if (criteria.NeedsRun && run is null) return;
+                    if (criteria.RunItems.Count > 0 && RunSearch.Find(runSeed, criteria, run, cts.Token) is null) return;
+                    if (criteria.ChestStreak > 0 && ChestStreak.Find(runSeed, criteria, cts.Token) is null) return;
+                    if (criteria.ChestTotal > 0 && ChestTotal.Find(runSeed, criteria, cts.Token) is null) return;
 
                     results.Add(new SeedHit(
-                        seed,
+                        SeedCodec.FromIndex(index, criteria.SeedLength),
                         // A Custom run reaches none of Neow's own options, so there is no offer
                         // to report. See SeedHit.
                         criteria.Modifiers.Count > 0
@@ -1262,7 +1223,8 @@ public static class SeedSearcher
             && !c.NeedsRun && c.Cards.Count == 0 && c.ShopRelicsWanted.Count == 0
             && c.Specialized.Count == 0
             && c.AllStar.Count == 0
-            && c.Draft.Count == 0)
+            && c.Draft.Count == 0
+            && c.StartingCards.Count == 0 && c.ChestStreak == 0 && c.ChestTotal == 0)
             throw new ArgumentException(
                 "Nothing to search for. Set at least one criterion: a Neow relic, the Act 1 map, "
                 + "an Ancient's offer, a boss, an event, a card reward, a shop relic, a "
@@ -1307,6 +1269,9 @@ public static class SeedSearcher
         ValidateCardCriteria(c);
         ValidateShopCriteria(c);
         ValidateChestCriteria(c);
+        RunSearch.Validate(c);
+        ChestStreak.Validate(c);
+        ChestTotal.Validate(c);
 
         foreach (var a in c.Ancients)
         {
@@ -1461,6 +1426,32 @@ public static class SeedSearcher
     /// </summary>
     private static void ValidateModifierCriteria(SearchCriteria c)
     {
+        if (c.Modifiers.Contains(RunModifier.Insanity)
+            && c.Modifiers.Any(m => m is RunModifier.Draft or RunModifier.SealedDeck))
+            throw new ArgumentException("Insanity cannot be combined with Draft or Sealed Deck in the game.");
+
+        foreach (var group in c.StartingCards.GroupBy(w => (w.Slot, w.Modifier)))
+        {
+            if (group.Key.Modifier is not (RunModifier.Draft or RunModifier.Insanity)
+                || !c.Modifiers.Contains(group.Key.Modifier))
+                throw new ArgumentException("Starting card criteria need Draft or Insanity enabled.");
+            if (group.Key.Slot < -1 || group.Key.Slot >= c.PlayerCount)
+                throw new ArgumentException("The starting-card player is outside this lobby.");
+            if (RunModifiers.PriorRewardDraws(group.Key.Modifier, c.Modifiers) is null)
+                throw new ArgumentException("These starting cards cannot be predicted after Sealed Deck.");
+            int maximum = group.Key.Modifier == RunModifier.Draft ? 10 : 30;
+            if (group.Any(w => w.Count < 1 || w.Count > maximum))
+                throw new ArgumentException($"Choose between 1 and {maximum} copies of each {group.Key.Modifier} card.");
+            if (c.StartingCardMatch == CardMatchMode.All && group.GroupBy(x => x.Card).Sum(g => g.Max(w => w.Count)) > maximum)
+                throw new ArgumentException($"{group.Key.Modifier} can give a player at most {maximum} selected cards. Use 'any selected card' for a larger list.");
+            foreach (var want in group)
+            {
+                var slots = want.Slot < 0 ? Enumerable.Range(0, c.PlayerCount) : new[] { want.Slot };
+                if (!slots.Any(s => StartingDeckGenerator.Pool(c.Rules, want.Modifier, c.Characters[s], c.UnlocksFor(s), c.IsMultiplayer, c.AddedCardPoolsFor(s))
+                    .Any(card => card.TypeName == want.Card)))
+                    throw new ArgumentException($"{want.Card} is not available to the selected player.");
+            }
+        }
         if (c.Modifiers.Count > 0 && c.NeowCriteria.Count > 0)
             throw new ArgumentException(
                 "A Custom run has no Neow offer to search for. Any modifier at all replaces "
@@ -2105,6 +2096,8 @@ public static class SeedSearcher
     {
         foreach (var want in c.Cards)
         {
+            if (want.Count < 1 || want.Count > (c.CardOrder == CardOrder.Unordered ? 3 : 1))
+                throw new ArgumentException("Reward copy counts must be 1–3 across rewards. In a specific fight, each card can appear only once.");
             if (want.Slot >= c.PlayerCount)
                 throw new ArgumentException(
                     $"there is no P{want.Slot + 1} in a {c.PlayerCount}-player lobby.");
@@ -2131,6 +2124,32 @@ public static class SeedSearcher
                 throw new ArgumentException(
                     $"fight must be between 1 and {CardRewardGenerator.MaxPredictableFight}; "
                     + $"got {want.Fight}.");
+
+        if (c.CardMatch == CardMatchMode.Any)
+        {
+            foreach (var group in c.Cards.GroupBy(w => w.Slot))
+                if (!group.Any(w => !IsRareCard(c, w.Card) || w.Count == 1 && (c.CardOrder != CardOrder.Exact
+                    || CardRewardGenerator.CanOfferRare(w.Fight, c.Ascension))))
+                    throw new ArgumentException("None of the selected alternatives can appear in the requested fights.");
+            return;
+        }
+
+        if (c.CardOrder == CardOrder.Unordered)
+        {
+            foreach (var group in c.Cards.GroupBy(w => w.Slot))
+            {
+                var picks = group.GroupBy(w => w.Card).SelectMany(g => Enumerable.Repeat(g.Key, g.Max(w => w.Count))).ToArray();
+                if (picks.Length > CardRewardGenerator.MaxPredictableFight * 3)
+                    throw new ArgumentException("The first three rewards offer at most nine cards in total. Choose fewer copies or use 'any selected card'.");
+                int rares = picks.Count(card => IsRareCard(c, card));
+                bool fits = Enumerable.Range(0, 1 << 9)
+                    .Where(mask => System.Numerics.BitOperations.PopCount((uint)mask) == rares)
+                    .Any(mask => CardRewardGenerator.RaresCanLand(Enumerable.Range(0, 9)
+                        .Where(i => (mask & (1 << i)) != 0).Select(i => i / 3 + 1).ToArray(), c.Ascension));
+                if (!fits) throw new ArgumentException("Those rare cards cannot all appear in the first three rewards at this ascension. Use 'any selected card' or select fewer rares.");
+            }
+            return;
+        }
 
         // A rare can be in the pool and still out of reach in a given fight, and asking for one
         // there would scan the whole range and report nothing found, which reads as a bad seed
@@ -2295,6 +2314,7 @@ public static class SeedSearcher
     public static int DeepestFight(SearchCriteria criteria)
     {
         if (criteria.Cards.Count == 0) return 1;
+        if (criteria.CardOrder == CardOrder.Unordered) return CardRewardGenerator.MaxPredictableFight;
 
         int deepest = criteria.Cards.Max(c => c.Fight);
         if (criteria.CardOrder != CardOrder.AnyPermutation) return deepest;

@@ -35,7 +35,23 @@ public static class UnlockCode
     /// </summary>
     public static IReadOnlyList<string> Epochs => AllEpochs;
 
-    private static readonly string[] AllEpochs = BuildEpochs(withCharacters: true);
+    private static readonly string[] AllEpochs = BuildEpochs();
+
+    /// <summary>
+    /// The list every v0.111-only build used, frozen. The v0.115 tables added epochs, and building
+    /// this from them would shift its bits, which refused every search saved before then.
+    /// </summary>
+    private static readonly string[] Epochs111 =
+    [
+        "DarvEpoch", "Defect1Epoch", "Defect2Epoch", "Defect3Epoch", "Defect5Epoch",
+        "Defect6Epoch", "Defect7Epoch", "Event1Epoch", "Event2Epoch", "Event3Epoch",
+        "Ironclad2Epoch", "Ironclad3Epoch", "Ironclad5Epoch", "Ironclad6Epoch", "Ironclad7Epoch",
+        "Necrobinder1Epoch", "Necrobinder2Epoch", "Necrobinder3Epoch", "Necrobinder5Epoch", "Necrobinder6Epoch",
+        "Necrobinder7Epoch", "NeowEpoch", "OrobasEpoch", "Regent1Epoch", "Regent2Epoch",
+        "Regent3Epoch", "Regent5Epoch", "Regent6Epoch", "Regent7Epoch", "Relic1Epoch",
+        "Relic2Epoch", "Relic3Epoch", "Relic4Epoch", "Relic5Epoch", "Silent1Epoch",
+        "Silent2Epoch", "Silent3Epoch", "Silent5Epoch", "Silent6Epoch", "Silent7Epoch",
+    ];
 
     /// <summary>
     /// The list codes were minted against before the character epochs were carried
@@ -44,9 +60,9 @@ public static class UnlockCode
     /// what those codes were read as. Refusing them would cost every partner a re-import for
     /// no change in what their code describes.
     /// </summary>
-    private static readonly string[] LegacyEpochs = BuildEpochs(withCharacters: false);
+    private static readonly string[] LegacyEpochs = Epochs111.Except(UnlockState.CharacterEpochs).ToArray();
 
-    private static string[] BuildEpochs(bool withCharacters)
+    private static string[] BuildEpochs()
     {
         var names = new SortedSet<string>(StringComparer.Ordinal)
         {
@@ -62,8 +78,7 @@ public static class UnlockCode
             foreach (var pool in rules.Cards.EpochGates.Values)
                 foreach (var epoch in pool.Keys) names.Add(epoch);
         }
-        if (withCharacters)
-            foreach (var epoch in UnlockState.CharacterEpochs) names.Add(epoch);
+        foreach (var epoch in UnlockState.CharacterEpochs) names.Add(epoch);
 
         if (names.Count > 64)
             throw new InvalidOperationException(
@@ -96,9 +111,10 @@ public static class UnlockCode
         if (!int.TryParse(code.AsSpan(0, dash), out int count))
             return null;
 
-        // The current layout, or the one from before characters were carried. Anything else was
+        // The current layout, or one of the two v0.111 ones. Anything else was
         // minted by a build that counted a different set, and decoding it would shift bits.
         var layout = count == AllEpochs.Length ? AllEpochs
+                   : count == Epochs111.Length ? Epochs111
                    : count == LegacyEpochs.Length ? LegacyEpochs
                    : null;
         if (layout is null) return null;

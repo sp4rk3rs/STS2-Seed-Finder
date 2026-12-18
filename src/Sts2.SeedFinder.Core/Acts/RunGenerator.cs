@@ -237,6 +237,30 @@ public sealed record GeneratedRun(
 /// </summary>
 public static class RunGenerator
 {
+    /// <summary>All upfront-shuffled deques for route simulation, in front-to-back order.</summary>
+    public static (Dictionary<string, List<PoolRelic>> Shared, Dictionary<string, List<PoolRelic>>[] Players)
+        RelicBags(ulong seed, SearchCriteria c)
+    {
+        var rules = c.Rules;
+        var rng = new Rng(seed, GameHash.SnakeCase("UpFront"));
+        Dictionary<string, List<PoolRelic>> Build(IReadOnlyList<PoolRelic> pool, bool filtered)
+        {
+            var result = new Dictionary<string, List<PoolRelic>>(StringComparer.Ordinal);
+            foreach (var entry in DequeSizes(pool, filtered))
+            {
+                var values = pool.Where(r => r.Rarity == entry.Rarity).ToList();
+                rules.Shuffle(rng, values);
+                result[entry.Rarity] = values;
+            }
+            return result;
+        }
+        var shared = Build(Unlocked(rules.Relics, rules.Relics.SharedRelics, "Shared", c.Unlocks), false);
+        var players = Enumerable.Range(0,c.PlayerCount).Select(slot =>
+            Build(Unlocked(rules.Relics, rules.Relics.SharedRelics,"Shared",c.UnlocksFor(slot))
+                .Concat(Unlocked(rules.Relics, rules.Relics.RelicsFor(c.Characters[slot]),RelicTables.PoolKey(c.Characters[slot]),c.UnlocksFor(slot)))
+                .ToArray(),true)).ToArray();
+        return (shared,players);
+    }
     /// <summary>
     /// ActModel.GetRandomList. In multiplayer the "force undiscovered acts first" branch is
     /// skipped, so act order is a pure RNG roll over unlocked candidates.
@@ -321,7 +345,8 @@ public static class RunGenerator
         bool withShopRelics = false,
         IReadOnlyList<UnlockState>? playerUnlocks = null,
         bool withChestRelics = false,
-        int extraChestPicksBefore = 0)
+        int extraChestPicksBefore = 0,
+        bool removePandorasBox = false)
     {
         acts ??= SelectActs(rules, runSeed, unlocks, isMultiplayer);
         var rng = new Rng(runSeed, GameHash.SnakeCase("UpFront"));
@@ -376,7 +401,7 @@ public static class RunGenerator
         var chests = sharedDeques is null
             ? null
             : ChestRelics.Generate(rules, runSeed, characters.Count, sharedDeques,
-                                   generated.Count, extraChestPicksBefore);
+                                   generated.Count, extraChestPicksBefore, removePandorasBox);
 
         return new GeneratedRun(generated, rng.Counter, shopRelics, chests);
     }
@@ -653,6 +678,25 @@ public static class RunGenerator
                     result[p] = new ShopDeque(draws, OfRarity(bag.Pool, rarity));
                 draws += rules.ShuffleDraws(bag.Layout[i].Count);
             }
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Where each of the SHARED bag's deques sits in the UpFront stream, and what goes into it.
+    /// Chests take the FRONT of these. The companion to <see cref="ShopDeques"/>.
+    /// </summary>
+    public static IReadOnlyDictionary<string, ShopDeque> SharedDeques(
+        GameRules rules, IReadOnlyList<Character> characters, UnlockState unlocks,
+        IReadOnlyList<UnlockState>? playerUnlocks)
+    {
+        var plan = PlanFor(rules, characters, unlocks, playerUnlocks, withShop: false, withChest: true);
+        var result = new Dictionary<string, ShopDeque>(StringComparer.Ordinal);
+        int draws = 0;
+        for (int i = 0; i < plan.Shared.Length; i++)
+        {
+            if (plan.SharedSources[i] is { } source) result[plan.Shared[i].Rarity] = new ShopDeque(draws, source);
+            draws += rules.ShuffleDraws(plan.Shared[i].Count);
         }
         return result;
     }

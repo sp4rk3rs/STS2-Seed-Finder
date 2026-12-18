@@ -1,0 +1,5028 @@
+[
+  {
+    "Pool": "Colorless",
+    "Name": "Alchemize",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Colorless4Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Anointed",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Colorless5Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Automation",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Colorless1Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "BeaconOfHope",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "BeatDown",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Colorless3Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "BelieveInYou",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Bolas",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Calamity",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Colorless5Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Catastrophe",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Colorless1Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Coordinate",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "DarkShackles",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Discovery",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "DramaticEntrance",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Entropy",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Colorless1Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Equilibrium",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "EternalArmor",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Colorless2Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Fasten",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Finesse",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Fisticuffs",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "FlashOfSteel",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "GangUp",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "GoldAxe",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "HandOfGreed",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "HiddenGem",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "HuddleUp",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Impatience",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Intercept",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "JackOfAllTrades",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Jackpot",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Colorless2Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Knockdown",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Lift",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "MasterOfStrategy",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Mayhem",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Mimic",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "MindBlast",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "MyShinies",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Nostalgia",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Colorless4Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Omnislice",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Panache",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "PanicButton",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "PrepTime",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Colorless2Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Production",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Prolong",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Prowess",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Colorless3Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Purity",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Rally",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Rend",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Colorless3Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Restlessness",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "RollingBoulder",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Salvo",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Scrawl",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Colorless4Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "SecretTechnique",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "SecretWeapon",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "SeekerStrike",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Shockwave",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Splash",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Colorless5Epoch"
+    ]
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Stratagem",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "TagTeam",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "TheBall",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "TheBomb",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "TheGambit",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "ThinkingAhead",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "ThrummingHatchet",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "UltimateDefend",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "UltimateStrike",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Colorless",
+    "Name": "Volley",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "AdaptiveStrike",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "AllForOne",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "BallLightning",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Barrage",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Defect5Epoch"
+    ]
+  },
+  {
+    "Pool": "Defect",
+    "Name": "BeamCell",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "BiasedCognition",
+    "Rarity": "Ancient",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "BoostAway",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "BootSequence",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Buffer",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "BulkUp",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Capacitor",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Chaos",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "ChargeBattery",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Chill",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Claw",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "ColdSnap",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Compact",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "CompileDriver",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "ConsumingShadow",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Defect2Epoch"
+    ]
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Coolant",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Coolheaded",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "CreativeAi",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Darkness",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "DefendDefect",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Defragment",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "DoubleEnergy",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Dualcast",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "EchoForm",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "EnergySurge",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Feral",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "FightThrough",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "FlakCannon",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Defect5Epoch"
+    ]
+  },
+  {
+    "Pool": "Defect",
+    "Name": "FocusedStrike",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Ftl",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Fusion",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "GeneticAlgorithm",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Glacier",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Glasswork",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "GoForTheEyes",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "GunkUp",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Hailstorm",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "HelixDrill",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Defect7Epoch"
+    ]
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Hibernate",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Hologram",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Hotfix",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Hyperbeam",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "IceLance",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Ignition",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "ImitationLearning",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Iteration",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Leap",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "LightningRod",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Loop",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Defect2Epoch"
+    ]
+  },
+  {
+    "Pool": "Defect",
+    "Name": "MachineLearning",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "MeteorStrike",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Modded",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "MomentumStrike",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "MultiCast",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Null",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Defect2Epoch"
+    ]
+  },
+  {
+    "Pool": "Defect",
+    "Name": "OneForAll",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Overclock",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Quadcast",
+    "Rarity": "Ancient",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Rainbow",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Reboot",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Refract",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "RocketPunch",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Scavenge",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Defect7Epoch"
+    ]
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Scrape",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "ShadowShield",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Shatter",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "SignalBoost",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Skim",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Smokestack",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Defect5Epoch"
+    ]
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Spinner",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Storm",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "StrikeDefect",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Subroutine",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Sunder",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Supercritical",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "SweepingBeam",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Synchronize",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Synthesis",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Tempest",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "TeslaCoil",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Thunder",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "TrashToTreasure",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Turbo",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Defect7Epoch"
+    ]
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Uproar",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Voltaic",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "WhiteNoise",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Defect",
+    "Name": "Zap",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "AllIsWell",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Anguish",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Archery",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "ArrowStab",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Fool2Epoch"
+    ]
+  },
+  {
+    "Pool": "Fool",
+    "Name": "BlossomShot",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Fool2Epoch"
+    ]
+  },
+  {
+    "Pool": "Fool",
+    "Name": "BlotOutTheSky",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Bounce",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "BowSmack",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Brace",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "BrightenUp",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "ChoBarbs",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "ChoChorus",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "ChoFirm",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "ChoKi",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "ChoLimbs",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Fool5Epoch"
+    ]
+  },
+  {
+    "Pool": "Fool",
+    "Name": "ChoReady",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Coda",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Compost",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "CoveringFire",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "DeepStretch",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "DefendFool",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "DislikeYou",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "DivineShot",
+    "Rarity": "Ancient",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Ecstasy",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Encore",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Ennui",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Fool7Epoch"
+    ]
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Enrapture",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Ensemble",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "EpicRetrieval",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "ExplosiveArrows",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Florescence",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Growth",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Fool7Epoch"
+    ]
+  },
+  {
+    "Pool": "Fool",
+    "Name": "HarmonicShield",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "HeavyShot",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "HiddenRoots",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "HobblingShot",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Honing",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Fool2Epoch"
+    ]
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Jest",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "KiChant",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "KiHop",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "KiRest",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "KiVerse",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Fool5Epoch"
+    ]
+  },
+  {
+    "Pool": "Fool",
+    "Name": "KiWhip",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "LockedIn",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "FoolishShot",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "LostLute",
+    "Rarity": "Ancient",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Lullaby",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "MelodicShot",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Motif",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "MourningBlow",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "MythicForm",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Nail",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Nock",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Optimism",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "PunchOfJoy",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "QuickShot",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Quietus",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Quiver",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "RainShot",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "TwinShot",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Recall",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "RepeatShot",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "RhythmStrike",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Rummage",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "SelfDeprecate",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "SerratedArrows",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "ShowOff",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Simpleton",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "SkyShot",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "SongPath",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "SorrowfulStrike",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Fool7Epoch"
+    ]
+  },
+  {
+    "Pool": "Fool",
+    "Name": "SteadyCadence",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "StrikeFool",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Timber",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "TrickShot",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Tune",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Uproot",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "ViolentChord",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Vitriol",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "WahBlast",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "WahCho",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "WahChoKi",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "WahHammer",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "WahKi",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "WahSymphony",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "WahSweep",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "WahTouch",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Fool5Epoch"
+    ]
+  },
+  {
+    "Pool": "Fool",
+    "Name": "WhistlingArrows",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Wrest",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Yah",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Fool",
+    "Name": "Yoga",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Aggression",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Anger",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Armaments",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "AshenStrike",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Barricade",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Bash",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "BattleTrance",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Blaze",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "BloodWall",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Ironclad7Epoch"
+    ]
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Bloodletting",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Bludgeon",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "BodySlam",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Brand",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Break",
+    "Rarity": "Ancient",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Breakthrough",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Bully",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "BurningPact",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Cascade",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Cinder",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Ironclad5Epoch"
+    ]
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Colossus",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Conflagration",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Corruption",
+    "Rarity": "Ancient",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "CrimsonMantle",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Cruelty",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Ironclad2Epoch"
+    ]
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "DarkEmbrace",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "DefendIronclad",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "DemonForm",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "DemonicShield",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Dismantle",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Dominate",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Ironclad2Epoch"
+    ]
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "DrumOfBattle",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Ironclad5Epoch"
+    ]
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "EvilEye",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "ExpectAFight",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Feed",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "FeelNoPain",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "FiendFire",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "FightMe",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "FlameBarrier",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "ForgottenRitual",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Havoc",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Headbutt",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Hellraiser",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Hemokinesis",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "HowlFromBeyond",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Impervious",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "InfernalBlade",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Inferno",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Ironclad7Epoch"
+    ]
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Inflame",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "IronWave",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Juggernaut",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Juggling",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Mangle",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Midnight",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "MoltenFist",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Ironclad2Epoch"
+    ]
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "NotYet",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Offering",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "OneTwoPunch",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Outrage",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "PactsEnd",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Ironclad5Epoch"
+    ]
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "PerfectedStrike",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Pillage",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "PommelStrike",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "PrimalForce",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Pyre",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Rage",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Rampage",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Rupture",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "SecondWind",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "SetupStrike",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "ShrugItOff",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Spite",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Stampede",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Stoke",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Stomp",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "StoneArmor",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "StrikeIronclad",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "SwordBoomerang",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Tank",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Taunt",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "TearAsunder",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Ironclad7Epoch"
+    ]
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Thrash",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Thunderclap",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Tremble",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "TrueGrit",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "TwinStrike",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Unmovable",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Unrelenting",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Uppercut",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Vicious",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Whirlwind",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Afterlife",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Necrobinder5Epoch"
+    ]
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "BansheesCry",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Necrobinder7Epoch"
+    ]
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "BlightStrike",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Bodyguard",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "BoneShards",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "BorrowedTime",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Bury",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Cacophony",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Calcify",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Necrobinder5Epoch"
+    ]
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "CallOfTheVoid",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "CaptureSpirit",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Cleanse",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Countdown",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Necrobinder2Epoch"
+    ]
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "DanseMacabre",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "DeathMarch",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Deathbringer",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "DeathsDoor",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Debilitate",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "DefendNecrobinder",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Defile",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Defy",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Delay",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Demesne",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "DevourLife",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Dirge",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "DrainPower",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Dredge",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Eidolon",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "EndOfDays",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "EnfeeblingTouch",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Eradicate",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Fear",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Fetch",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Flatten",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "ForbiddenGrimoire",
+    "Rarity": "Ancient",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Friendship",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "GlimpseBeyond",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "GraveWarden",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Graveblast",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Hang",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Haunt",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "HighFive",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Invoke",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "LegionOfBone",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Lethality",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Melancholy",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Misery",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "NecroMastery",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "NegativePulse",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Neurosurge",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "NoEscape",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Oblivion",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Necrobinder2Epoch"
+    ]
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Pagestorm",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Parse",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Poke",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Protector",
+    "Rarity": "Ancient",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "PullAggro",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "PullFromBelow",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Putrefy",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Rattle",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Reanimate",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Reap",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "ReaperForm",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Reave",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "RightHandHand",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Sacrifice",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Necrobinder5Epoch"
+    ]
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Scourge",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Necrobinder2Epoch"
+    ]
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "SculptingStrike",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Necrobinder7Epoch"
+    ]
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Seance",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "SentryMode",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Severance",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "SharedFate",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Shroud",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "SicEm",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "SleightOfFlesh",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Snap",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "SoulStorm",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Soulbound",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Sow",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "SpiritOfAsh",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Spur",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Squeeze",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "StrikeNecrobinder",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "TheScythe",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "TimesUp",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Transfigure",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Undeath",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Underworld",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Unleash",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Veilpiercer",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Necrobinder7Epoch"
+    ]
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "Wisp",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Alignment",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Arsenal",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Regent5Epoch"
+    ]
+  },
+  {
+    "Pool": "Regent",
+    "Name": "AstralPulse",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "BeatIntoShape",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Begone",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Regent5Epoch"
+    ]
+  },
+  {
+    "Pool": "Regent",
+    "Name": "BigBang",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "BlackHole",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Bombardment",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Bulwark",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "BundleOfJoy",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "CelestialMight",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Charge",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "ChildOfTheStars",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "CloakOfStars",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "CollisionCourse",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Comet",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Conqueror",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Constellation",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Convergence",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "CosmicIndifference",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "CrashLanding",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "CrescentSpear",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "CrushUnder",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "DecisionsDecisions",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "DefendRegent",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Devastate",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "DyingStar",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "FallingStar",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "ForegoneConclusion",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Furnace",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Regent2Epoch"
+    ]
+  },
+  {
+    "Pool": "Regent",
+    "Name": "GammaBlast",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "GatherLight",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Genesis",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Glimmer",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Glitterstream",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Glow",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Guards",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "GuidingStar",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "HammerTime",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "HeavenlyDrill",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Regent7Epoch"
+    ]
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Hegemony",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "HeirloomHammer",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "HiddenCache",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "IAmInvincible",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "KinglyKick",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "KinglyPunch",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "KnockoutBlow",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "KnowThyPlace",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Largesse",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "LunarBlast",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Regent7Epoch"
+    ]
+  },
+  {
+    "Pool": "Regent",
+    "Name": "MakeItSo",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "ManifestAuthority",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "MeteorShower",
+    "Rarity": "Ancient",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "MonarchsGaze",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Monologue",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "NeutronAegis",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Orbit",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "PaleBlueDot",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Parry",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "ParticleWall",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Patter",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Regent7Epoch"
+    ]
+  },
+  {
+    "Pool": "Regent",
+    "Name": "PhotonCut",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Plot",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "PillarOfCreation",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Prophesize",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Quasar",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Radiate",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "RefineBlade",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Reflect",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Resonance",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "RoyalGamble",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Royalties",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "SeekingEdge",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "SevenStars",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "ShiningStrike",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "SolarStrike",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "SpectrumShift",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "SpoilsOfBattle",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Regent2Epoch"
+    ]
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Stardust",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "StrikeRegent",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "SummonForth",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Supermassive",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": [
+      "Regent5Epoch"
+    ]
+  },
+  {
+    "Pool": "Regent",
+    "Name": "SwordSage",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Regent2Epoch"
+    ]
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Terraforming",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "TheSealedThrone",
+    "Rarity": "Ancient",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "TheSmith",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Tutor",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Tyranny",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "Venerate",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "VoidForm",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Regent",
+    "Name": "WroughtInWar",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Abrasive",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Accelerant",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Silent2Epoch"
+    ]
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Accuracy",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Acrobatics",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Adrenaline",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Afterimage",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Anticipate",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Assassinate",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Backflip",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Backstab",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "BladeOfInk",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Silent7Epoch"
+    ]
+  },
+  {
+    "Pool": "Silent",
+    "Name": "BladeDance",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "BladeSymphony",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Blur",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "BouncingFlask",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "BubbleBubble",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Silent2Epoch"
+    ]
+  },
+  {
+    "Pool": "Silent",
+    "Name": "BulletTime",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Burst",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "CalculatedGamble",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "CloakAndDagger",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "CorrosiveWave",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Concoct",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "DaggerSpray",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "DaggerThrow",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Dash",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "DeadlyPoison",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "DefendSilent",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Deflect",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "DodgeAndRoll",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "EchoingSlash",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Envenom",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "EscapePlan",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Expertise",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Expose",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Fade",
+    "Rarity": "Uncommon",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "FanOfKnives",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Finisher",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Flanking",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Flechettes",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "FlickFlack",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Sidestep",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Footwork",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "GrandFinale",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "HandTrick",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Silent5Epoch"
+    ]
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Haze",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "HiddenDaggers",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Silent7Epoch"
+    ]
+  },
+  {
+    "Pool": "Silent",
+    "Name": "InfiniteBlades",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "KnifeTrap",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "LeadingStrike",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "LegSweep",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Malaise",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "MasterPlanner",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Silent5Epoch"
+    ]
+  },
+  {
+    "Pool": "Silent",
+    "Name": "MementoMori",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Mirage",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Murder",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Neutralize",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Nightmare",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "NoxiousFumes",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Outbreak",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "PhantomBlades",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": [
+      "Silent7Epoch"
+    ]
+  },
+  {
+    "Pool": "Silent",
+    "Name": "PiercingWail",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Pinpoint",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "PoisonedStab",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Pounce",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "PreciseCut",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Predator",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Prepared",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Reflex",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Silent5Epoch"
+    ]
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Ricochet",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "SerpentForm",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "ShadowStep",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Shadowmeld",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Skewer",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Slice",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Snakebite",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": [
+      "Silent2Epoch"
+    ]
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Sneaky",
+    "Rarity": "Rare",
+    "Mode": "MultiplayerOnly",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Speedster",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "StormOfSteel",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Strangle",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "StrikeSilent",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "SuckerPunch",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Suppress",
+    "Rarity": "Ancient",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Survivor",
+    "Rarity": "Basic",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Tactician",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "TheHunt",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Attack",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "ToolsOfTheTrade",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Tracking",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "Untouchable",
+    "Rarity": "Common",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "UpMySleeve",
+    "Rarity": "Uncommon",
+    "Mode": "None",
+    "Type": "Skill",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "WellLaidPlans",
+    "Rarity": "Rare",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "WraithForm",
+    "Rarity": "Ancient",
+    "Mode": "None",
+    "Type": "Power",
+    "Epochs": []
+  }
+]

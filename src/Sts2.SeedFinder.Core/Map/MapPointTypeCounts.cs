@@ -21,6 +21,8 @@ namespace Sts2.SeedFinder.Core.Map;
 /// <param name="Shops">Always 3.</param>
 public readonly record struct MapPointTypeCounts(int Unknowns, int Rests, int Elites, int Shops)
 {
+    public const int ShopTarget = 3;
+
     /// <summary>MapPointTypeCounts.NumOfElites — Math.Round(5 * 1.6) is 8.</summary>
     public static int ElitesFor(int ascension) => ascension >= (int)AscensionLevel.SwarmingElites ? 8 : 5;
 
@@ -56,7 +58,7 @@ public readonly record struct MapPointTypeCounts(int Unknowns, int Rests, int El
                 throw new ArgumentOutOfRangeException(nameof(actName), actName, "No map point counts for that act.");
         }
 
-        return new MapPointTypeCounts(unknowns, rests, ElitesFor(ascension), Shops: 3);
+        return new MapPointTypeCounts(unknowns, rests, ElitesFor(ascension), ShopTarget);
     }
 }
 

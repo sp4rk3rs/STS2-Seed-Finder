@@ -1,0 +1,3424 @@
+[
+  {
+    "Name": "Akabeko",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "AlchemicalCoffer",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "AmethystAubergine",
+    "ShopAllowed": false,
+    "Hooks": [
+      "AfterModifyingRewards",
+      "get_CanonicalVars",
+      "get_IsAllowedInShops",
+      "get_Rarity",
+      "IsAllowed",
+      "TryModifyRewards"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "Anchor",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeCombatStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "ArcaneScroll",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "ArchaicTooth",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCloned",
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "ArtOfWar",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "AfterEnergyReset",
+      "AfterSideTurnEnd",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "Astrolabe",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "BagOfMarbles",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "BagOfPreparation",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyHandDraw"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "BeatingRemnant",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterDamageReceived",
+      "AfterModifyingHpLostAfterOsty",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyHpLostAfterOsty"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "BeautifulBracelet",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Bellows",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPlayerTurnStart",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "BeltBuckle",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterCombatVictory",
+      "AfterObtained",
+      "AfterPotionDiscarded",
+      "AfterPotionProcured",
+      "AfterPotionUsed",
+      "BeforeCombatStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "BigHat",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "BigMushroom",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity",
+      "ModifyHandDraw"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "BiiigHug",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "AfterShuffle",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "BingBong",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardChangedPiles",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "BlackBlood",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatVictory",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "BlackStar",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "TryModifyRewards"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "BlessedAntler",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeHandDraw",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyMaxEnergy"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "BloodSoakedRose",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity",
+      "ModifyMaxEnergy"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "BloodVial",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPlayerTurnStartLate",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "BoneFlute",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterAttack",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "BoneTea",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPlayerTurnStart",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_IsUsedUp",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Bookmark",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterFlush",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "BookOfFiveRings",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardChangedPiles",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter",
+      "IsAllowed"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "BookRepairKnife",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterDiedToDoom",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "BoomingConch",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyHandDraw"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "BoundPhylactery",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterEnergyResetLate",
+      "BeforeCombatStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_SpawnsPets"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "BowlerHat",
+    "ShopAllowed": false,
+    "Hooks": [
+      "AfterModifyingGoldGained",
+      "get_CanonicalVars",
+      "get_IsAllowedInShops",
+      "get_Rarity",
+      "IsAllowed",
+      "ModifyGoldGained"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "Bread",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyMaxEnergy"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "BrilliantScarf",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter",
+      "TryModifyEnergyCostInCombatLate",
+      "TryModifyStarCost"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Brimstone",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "BronzeScales",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "BurningBlood",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatVictory",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "BurningSticks",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardExhausted",
+      "AfterCombatEnd",
+      "AfterRoomEntered",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "Byrdpip",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "BeforeCombatStart",
+      "get_AddsPet",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity",
+      "get_SpawnsPets"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "CallingBell",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Candelabra",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "CaptainsWheel",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterBlockCleared",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "Cauldron",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "CentennialPuzzle",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterDamageReceived",
+      "get_CanonicalVars",
+      "get_FlashSfx",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "Chandelier",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "CharonsAshes",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardExhausted",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "ChemicalX",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeCardPlayed",
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyXValue"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "ChoicesParadox",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPlayerTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "ChosenCheese",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Circlet",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_IsStackable",
+      "get_Rarity"
+    ],
+    "MerchantCost": 1
+  },
+  {
+    "Name": "Claws",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "CloakClasp",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeSideTurnEnd",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "CrackedCore",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Crossbow",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "CursedPearl",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "DarkstonePeriapt",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardChangedPiles",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "DataDisk",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "DaughterOfTheWind",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "DelicateFrond",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeCombatStart",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "DemonTongue",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterDamageReceived",
+      "BeforeSideTurnStart",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "DeprecatedRelic",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_IsStackable",
+      "get_Rarity"
+    ],
+    "MerchantCost": 1
+  },
+  {
+    "Name": "DiamondDiadem",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "DingyRug",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "ModifyCardRewardCreationOptions"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "DistinguishedCape",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "DivineDestiny",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "DivineRight",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "DollysMirror",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "DowsingRod",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "DragonFruit",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterGoldGained",
+      "get_CanonicalVars",
+      "get_Rarity",
+      "IsAllowed"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "DreamCatcher",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "ModifyExtraRestSiteHealText",
+      "TryModifyRestSiteHealRewards"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Driftwood",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "TryModifyRewardsLate"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "DustyTome",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Ectoplasm",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterModifyingGoldGained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyGoldGained",
+      "ModifyMaxEnergy"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "ElectricShrymp",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "EmberTea",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_IsUsedUp",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "EmotionChip",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterDamageReceived",
+      "AfterPlayerTurnStart",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "EmptyCage",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "EternalFeather",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "FakeAnchor",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeCombatStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_MerchantCost",
+      "get_Rarity"
+    ],
+    "MerchantCost": 50
+  },
+  {
+    "Name": "FakeBloodVial",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPlayerTurnStartLate",
+      "get_CanonicalVars",
+      "get_MerchantCost",
+      "get_Rarity"
+    ],
+    "MerchantCost": 50
+  },
+  {
+    "Name": "FakeHappyFlower",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_MerchantCost",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 50
+  },
+  {
+    "Name": "FakeLeesWaffle",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_MerchantCost",
+      "get_Rarity"
+    ],
+    "MerchantCost": 50
+  },
+  {
+    "Name": "FakeMango",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_MerchantCost",
+      "get_Rarity"
+    ],
+    "MerchantCost": 50
+  },
+  {
+    "Name": "FakeMerchantsRug",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "FakeOrichalcum",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeSideTurnEnd",
+      "BeforeSideTurnEndVeryEarly",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_MerchantCost",
+      "get_Rarity"
+    ],
+    "MerchantCost": 50
+  },
+  {
+    "Name": "FakeSneckoEye",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "BeforeCombatStart",
+      "get_ExtraHoverTips",
+      "get_MerchantCost",
+      "get_Rarity"
+    ],
+    "MerchantCost": 50
+  },
+  {
+    "Name": "FakeStrikeDummy",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_MerchantCost",
+      "get_Rarity",
+      "ModifyDamageAdditive"
+    ],
+    "MerchantCost": 50
+  },
+  {
+    "Name": "FakeVenerableTeaSet",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterEnergyReset",
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_MerchantCost",
+      "get_Rarity"
+    ],
+    "MerchantCost": 50
+  },
+  {
+    "Name": "FencingManual",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "FestivePopper",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPlayerTurnStart",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "Fiddle",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPreventingDraw",
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyHandDraw",
+      "ShouldDraw"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "FishingRod",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "ForgottenSoul",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardExhausted",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "FragrantMushroom",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "FresnelLens",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyMerchantCardCreationResults",
+      "TryModifyCardBeingAddedToDeck",
+      "TryModifyCardRewardOptionsLate"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "FrozenEgg",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "IsAllowed",
+      "ModifyMerchantCardCreationResults",
+      "TryModifyCardBeingAddedToDeck",
+      "TryModifyCardRewardOptionsLate"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "FuneraryMask",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeHandDraw",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "FurCoat",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCreatureAddedToCombat",
+      "AfterObtained",
+      "BeforeCombatStart",
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyGeneratedMapLate"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "GalacticDust",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterStarsSpent",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "GamblingChip",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPlayerTurnStart",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "GamePiece",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "get_CanonicalVars",
+      "get_FlashSfx",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "GhostSeed",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardEnteredCombat",
+      "AfterRoomEntered",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "Girya",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_ShowCounter",
+      "IsAllowed",
+      "TryModifyRestSiteOptions"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "GlassEye",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Glitter",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "TryModifyCardRewardOptionsLate"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "GnarledHammer",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "GoldenCompass",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_HasUponPickupEffect",
+      "get_Rarity",
+      "ModifyGeneratedMap",
+      "ModifyUnknownMapPointRoomTypes"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "GoldenPearl",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "GoldPlatedCables",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterModifyingOrbPassiveTriggerCount",
+      "get_Rarity",
+      "ModifyOrbPassiveTriggerCounts"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "Gorget",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "GremlinHorn",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterDeath",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "HandDrill",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterBlockBroken",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "HappyFlower",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "HeftyTablet",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "HelicalDart",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "HistoryCourse",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterAutoPrePlayPhaseEntered",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "HornCleat",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterBlockCleared",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "IceCream",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "ShouldPlayerResetEnergy"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "InfusedCore",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyOrbValue"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "IntimidatingHelmet",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeCardPlayed",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "IronClub",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_FlashSfx",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "IvoryTile",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "JeweledMask",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeHandDraw",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "JewelryBox",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "JossPaper",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardExhausted",
+      "AfterCombatEnd",
+      "AfterSideTurnEnd",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_FlashSfx",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "JuzuBracelet",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "IsAllowed",
+      "ModifyUnknownMapPointRoomTypes"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "Kaleidoscope",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity",
+      "IsAllowedAtNeow"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Kifuda",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "Kunai",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "Kusarigama",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "AfterSideTurnEnd",
+      "BeforeCombatStart",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "Lantern",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "LargeCapsule",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "LastingCandy",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeCombatRewardOffered",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter",
+      "IsAllowed",
+      "TryModifyCardRewardOptions"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "LavaLamp",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterDamageReceived",
+      "AfterRoomEntered",
+      "get_Rarity",
+      "TryModifyCardRewardOptionsLate"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "LavaRock",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_Rarity",
+      "get_ShowCounter",
+      "TryModifyRewards"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "LeadPaperweight",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "LeafyPoultice",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "LeesWaffle",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "LetterOpener",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "AfterSideTurnStart",
+      "BeforeCombatStart",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "LizardTail",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPreventingDeath",
+      "get_CanonicalVars",
+      "get_IsUsedUp",
+      "get_Rarity",
+      "ShouldDieLate"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "LoomingFruit",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_IconBaseName",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "LordsParasol",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "LostCoffer",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "LostWisp",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "LuckyFysh",
+    "ShopAllowed": false,
+    "Hooks": [
+      "AfterCardChangedPiles",
+      "get_CanonicalVars",
+      "get_IsAllowedInShops",
+      "get_Rarity",
+      "IsAllowed"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "LunarPastry",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnEnd",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "Mango",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "MassiveScroll",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_Rarity",
+      "IsAllowed"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "MawBank",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterItemPurchased",
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_IsUsedUp",
+      "get_Rarity",
+      "get_ShouldFlashOnPlayer"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "MealTicket",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_Rarity",
+      "IsAllowed"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "MeatCleaver",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "TryModifyRestSiteOptions"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "MeatOnTheBone",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatVictoryEarly",
+      "AfterCurrentHpChanged",
+      "BeforeCombatStart",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "MembershipCard",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyMerchantPrice"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "MercuryHourglass",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPlayerTurnStart",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "Metronome",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterOrbChanneled",
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "MiniatureCannon",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyDamageAdditive"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "MiniatureTent",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "ShouldDisableRemainingRestSiteOptions"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "MiniRegent",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterStarsSpent",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "MoltenEgg",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "IsAllowed",
+      "ModifyMerchantCardCreationResults",
+      "TryModifyCardBeingAddedToDeck",
+      "TryModifyCardRewardOptionsLate"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "MrStruggles",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPlayerTurnStart",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "MummifiedHand",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "MusicBox",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "BeforeCardPlayed",
+      "BeforeSideTurnStart",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "MysticLighter",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyDamageAdditive"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "NeowsBones",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "NeowsSacrifice",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "NeowsTalisman",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "NeowsTorment",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "NewLeaf",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "NinjaScroll",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeHandDraw",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "Nunchaku",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "NutritiousOyster",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "NutritiousSoup",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "OddlySmoothStone",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "OldCoin",
+    "ShopAllowed": false,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_IsAllowedInShops",
+      "get_Rarity",
+      "IsAllowed"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "OrangeDough",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "Orichalcum",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeSideTurnEnd",
+      "BeforeSideTurnEndVeryEarly",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "OrnamentalFan",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "Orrery",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "PaelsBlood",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyHandDraw"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PaelsClaw",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PaelsEye",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterObtained",
+      "AfterSideTurnStart",
+      "AfterTakingExtraTurn",
+      "BeforeCardPlayed",
+      "BeforeSideTurnEndEarly",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ShouldTakeExtraTurn"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PaelsFlesh",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterSideTurnStart",
+      "BeforeCombatStart",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_ShowCounter",
+      "ModifyMaxEnergy"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PaelsGrowth",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "TryModifyRestSiteOptions"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PaelsHorn",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PaelsLegion",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "AfterModifyingBlockAmount",
+      "AfterObtained",
+      "AfterSideTurnStart",
+      "BeforeCombatStart",
+      "get_AddsPet",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_ShowCounter",
+      "ModifyBlockMultiplicative"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PaelsTears",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterSideTurnStart",
+      "BeforeSideTurnEnd",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PaelsTooth",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCloned",
+      "AfterCombatEnd",
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_HasUponPickupEffect",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PaelsWing",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter",
+      "TryModifyCardRewardAlternatives"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PandorasBox",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Pantograph",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "BeforeCombatStart",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "PaperKrane",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "PaperPhrog",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "ParryingShield",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnEnd",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "Pear",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "Pendulum",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "BeforeHandDraw",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_FlashSfx",
+      "get_Rarity",
+      "get_ShowCounter",
+      "ModifyHandDraw"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "PenNib",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "BeforeCardPlayed",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter",
+      "ModifyDamageMultiplicative"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "Permafrost",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "PetrifiedToad",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeCombatStartLate",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "PhialHolster",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PhilosophersStone",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCreatureAddedToCombat",
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyMaxEnergy"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PhylacteryUnbound",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "BeforeCombatStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_SpawnsPets"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Planisphere",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_Rarity",
+      "IsAllowed"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "Pocketwatch",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "AfterModifyingHandDraw",
+      "AfterSideTurnStart",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter",
+      "ModifyHandDraw"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "PollinousCore",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterModifyingHandDraw",
+      "BeforeHandDraw",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter",
+      "ModifyHandDraw"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Pomander",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PotionBelt",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "PowerCell",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "PrayerWheel",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "TryModifyRewards"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "PrecariousShears",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PreciseScissors",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PreservedFog",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PrismaticGem",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyCardRewardCreationOptions",
+      "ModifyMaxEnergy"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PumpkinCandle",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_ShowCounter",
+      "ModifyMaxEnergy",
+      "TryModifyRestSiteOptions"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "PunchDagger",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "RadiantPearl",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeHandDraw",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "RainbowRing",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "RazorTooth",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "RedMask",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "RedSkull",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterCurrentHpChanged",
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "Regalite",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardGeneratedForCombat",
+      "AfterCombatEnd",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "RegalPillow",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRestSiteHeal",
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyExtraRestSiteHealText",
+      "ModifyRestSiteHealAmount"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "ReptileTrinket",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPotionUsed",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "RingingTriangle",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ShouldFlush"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "RingOfTheDrake",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyHandDraw"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "RingOfTheSnake",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyHandDraw"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "RippleBasin",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "BeforeSideTurnEnd",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "RoyalPoison",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPlayerTurnStart",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "RoyalStamp",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "RuinedHelmet",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterModifyingPowerAmountReceived",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "TryModifyPowerAmountReceived"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "RunicCapacitor",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "RunicPyramid",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "ShouldFlush"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Sai",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "SandCastle",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "ScreamingFlagon",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeSideTurnEnd",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "ScrollBoxes",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_Rarity",
+      "IsAllowedAtNeow"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "SeaGlass",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity",
+      "get_Title"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "SealOfGold",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "SelfFormingClay",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterDamageReceived",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "SereTalon",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Shovel",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "IsAllowed",
+      "TryModifyRestSiteOptions"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "Shuriken",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "SignetRing",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "SilkenTress",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterModifyingCardRewardOptions",
+      "AfterObtained",
+      "get_ExtraHoverTips",
+      "get_IsUsedUp",
+      "get_Rarity",
+      "TryModifyCardRewardOptionsLate"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "SilverCrucible",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterModifyingCardRewardOptions",
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_IsUsedUp",
+      "get_Rarity",
+      "get_ShowCounter",
+      "IsAllowed",
+      "ShouldGenerateTreasure",
+      "TryModifyCardRewardOptionsLate"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "SlingOfCourage",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "SmallCapsule",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "SneckoEye",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "BeforeCombatStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyHandDraw"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "SneckoSkull",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterModifyingPowerAmountGiven",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyPowerAmountGivenAdditive"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "Sozu",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyMaxEnergy",
+      "ShouldProcurePotion"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "SparklingRouge",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterBlockCleared",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "SpikedGauntlets",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyMaxEnergy",
+      "TryModifyEnergyCostInCombat"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "StoneCalendar",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterRoomEntered",
+      "AfterSideTurnStart",
+      "BeforeSideTurnEnd",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "StoneCracker",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "StoneHumidifier",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRestSiteHeal",
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyExtraRestSiteHealText"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Storybook",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Strawberry",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "StrikeDummy",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyDamageAdditive"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "SturdyClamp",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPreventingBlockClear",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ShouldClearBlock"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "SwordOfJade",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "SwordOfStone",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatVictory",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "SymbioticVirus",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "TanxsWhistle",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "TeaOfDiscourtesy",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeCombatStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_IsUsedUp",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "TheAbacus",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterShuffle",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "TheBoot",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterModifyingHpLostAfterOsty",
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyHpLostAfterOstyLate"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "TheCourier",
+    "ShopAllowed": false,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_IsAllowedInShops",
+      "get_Rarity",
+      "ModifyMerchantPrice",
+      "ShouldRefillMerchantEntry"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "ThrowingAxe",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterModifyingCardPlayCount",
+      "AfterRoomEntered",
+      "get_Rarity",
+      "ModifyCardPlayCount"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Tingsha",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardDiscarded",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "TinyMailbox",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "ModifyExtraRestSiteHealText",
+      "TryModifyRestSiteHealRewards"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "ToastyMittens",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPlayerTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "Toolbox",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeHandDraw",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "TouchOfOrobas",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCloned",
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "ToughBandages",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardDiscarded",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "ToxicEgg",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "IsAllowed",
+      "ModifyMerchantCardCreationResults",
+      "TryModifyCardBeingAddedToDeck",
+      "TryModifyCardRewardOptionsLate"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "ToyBox",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_HasUponPickupEffect",
+      "get_IsUsedUp",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "TriBoomerang",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "TungstenRod",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterModifyingHpLostAfterOsty",
+      "get_CanonicalVars",
+      "get_Rarity",
+      "ModifyHpLostAfterOsty"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "TuningFork",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_ShowCounter"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "TwistedFunnel",
+    "ShopAllowed": true,
+    "Hooks": [
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "UnceasingTop",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterHandEmptied",
+      "get_FlashSfx",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "UndyingSigil",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyDamageMultiplicative"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "UnsettlingLamp",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "BeforeCombatStart",
+      "BeforePowerAmountChanged",
+      "get_Rarity",
+      "ModifyPowerAmountGivenMultiplicative"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "Vajra",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "Vambrace",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "AfterModifyingBlockAmount",
+      "BeforeCombatStart",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyBlockMultiplicative"
+    ],
+    "MerchantCost": 225
+  },
+  {
+    "Name": "VelvetChoker",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCardPlayed",
+      "AfterCombatEnd",
+      "AfterRoomEntered",
+      "BeforeSideTurnStart",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "get_ShowCounter",
+      "ModifyMaxEnergy",
+      "ShouldPlay"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "VenerableTeaSet",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterEnergyReset",
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "VeryHotCocoa",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterSideTurnStart",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "VexingPuzzlebox",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterPlayerTurnStart",
+      "get_Rarity"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "VitruvianMinion",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyBlockMultiplicative",
+      "ModifyDamageMultiplicative"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "WarHammer",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatVictory",
+      "get_CanonicalVars",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "WarPaint",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "Whetstone",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_Rarity"
+    ],
+    "MerchantCost": 175
+  },
+  {
+    "Name": "WhisperingEarring",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterAutoPrePlayPhaseEnteredLate",
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "ModifyMaxEnergy"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "WhiteBeastStatue",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "IsAllowed",
+      "ShouldForcePotionReward"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "WhiteStar",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity",
+      "IsAllowed",
+      "TryModifyRewards"
+    ],
+    "MerchantCost": 275
+  },
+  {
+    "Name": "WingCharm",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_CanonicalVars",
+      "get_ExtraHoverTips",
+      "get_Rarity",
+      "TryModifyCardRewardOptionsLate"
+    ],
+    "MerchantCost": 200
+  },
+  {
+    "Name": "WingedBoots",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterRoomEntered",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_IsUsedUp",
+      "get_Rarity",
+      "get_ShowCounter",
+      "IsAllowed",
+      "ShouldAllowFreeTravel"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "WongoCustomerAppreciationBadge",
+    "ShopAllowed": true,
+    "Hooks": [
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "WongosMysteryTicket",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCombatEnd",
+      "AfterModifyingRewards",
+      "get_CanonicalVars",
+      "get_DisplayAmount",
+      "get_IsUsedUp",
+      "get_Rarity",
+      "get_ShowCounter",
+      "TryModifyRewards"
+    ],
+    "MerchantCost": 999999999
+  },
+  {
+    "Name": "YummyCookie",
+    "ShopAllowed": true,
+    "Hooks": [
+      "AfterCloned",
+      "AfterObtained",
+      "get_CanonicalVars",
+      "get_HasUponPickupEffect",
+      "get_IconBaseName",
+      "get_Rarity"
+    ],
+    "MerchantCost": 999999999
+  }
+]

@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using ILGPU;
 
 namespace Sts2.SeedFinder.Gpu;
 
@@ -62,7 +63,7 @@ public struct GpuRandom
 
     /// <summary>Splitmix64, used only to expand a seed into xoshiro state.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ulong Splitmix64(ref ulong x)
+    internal static ulong Splitmix64(ref ulong x)
     {
         ulong n = (x += 11400714819323198485uL);
         n = (n ^ (n >> 30)) * 13787848793156543929uL;
@@ -78,6 +79,77 @@ public struct GpuRandom
         _s2 = Splitmix64(ref seed);
         _s3 = Splitmix64(ref seed);
     }
+
+    /// <summary>
+    /// The state after a fixed number of draws, as XOR contributions of each byte of the starting
+    /// state: 8192 entries for each of the four words. A step is linear over XOR, so this is exact.
+    /// </summary>
+    public static ulong[] JumpTable(int draws)
+    {
+        var basis = new ulong[256 * 4];
+        for (int bit = 0; bit < 256; bit++)
+        {
+            ulong one = 1UL << (bit & 63);
+            var g = new GpuRandom
+            {
+                _s0 = bit / 64 == 0 ? one : 0, _s1 = bit / 64 == 1 ? one : 0,
+                _s2 = bit / 64 == 2 ? one : 0, _s3 = bit / 64 == 3 ? one : 0,
+            };
+            for (int i = 0; i < draws; i++) g.Step();
+            basis[bit * 4] = g._s0; basis[bit * 4 + 1] = g._s1; basis[bit * 4 + 2] = g._s2; basis[bit * 4 + 3] = g._s3;
+        }
+        var table = new ulong[4 * 8192];
+        for (int word = 0; word < 4; word++)
+        for (int chunk = 0; chunk < 32; chunk++)
+        for (int value = 1; value < 256; value++)
+        {
+            int low = System.Numerics.BitOperations.TrailingZeroCount(value), at = word * 8192 + chunk * 256;
+            table[at + value] = table[at + (value & (value - 1))] ^ basis[(chunk * 8 + low) * 4 + word];
+        }
+        return table;
+    }
+
+    /// <summary>
+    /// A seeded stream moved on by table <paramref name="table"/>'s draws. Without
+    /// <paramref name="whole"/> only the next output is right, for a quarter of the reading.
+    /// </summary>
+    public static GpuRandom Jumped(ulong seed, int table, bool whole, ArrayView<ulong> jump)
+    {
+        var from = new GpuRandom(seed);
+        ulong t0 = 0, t1 = 0, t2 = 0, t3 = 0;
+        int at = table * 32768;
+        for (int i = 0; i < 8; i++)
+        {
+            int c0 = at + i * 256 + (int)((from._s0 >> (i * 8)) & 255);
+            int c1 = at + 2048 + i * 256 + (int)((from._s1 >> (i * 8)) & 255);
+            int c2 = at + 4096 + i * 256 + (int)((from._s2 >> (i * 8)) & 255);
+            int c3 = at + 6144 + i * 256 + (int)((from._s3 >> (i * 8)) & 255);
+            t1 ^= jump[8192 + c0] ^ jump[8192 + c1] ^ jump[8192 + c2] ^ jump[8192 + c3];
+            if (!whole) continue;
+            t0 ^= jump[c0] ^ jump[c1] ^ jump[c2] ^ jump[c3];
+            t2 ^= jump[16384 + c0] ^ jump[16384 + c1] ^ jump[16384 + c2] ^ jump[16384 + c3];
+            t3 ^= jump[24576 + c0] ^ jump[24576 + c1] ^ jump[24576 + c2] ^ jump[24576 + c3];
+        }
+        from._s0 = t0; from._s1 = t1; from._s2 = t2; from._s3 = t3;
+        return from;
+    }
+
+    /// <summary>
+    /// What <see cref="RoughHigh"/> would be after a table's draws, reading only the 32 bits that
+    /// it needs. The table is <see cref="RoughTable"/>'s, at the start of <paramref name="data"/>.
+    /// </summary>
+    public static uint RoughJumped(ulong seed, ArrayView<int> data)
+    {
+        var from = new GpuRandom(seed);
+        int x = 0;
+        for (int i = 0; i < 8; i++)
+            x ^= data[i * 256 + (int)((from._s0 >> (i * 8)) & 255)] ^ data[2048 + i * 256 + (int)((from._s1 >> (i * 8)) & 255)]
+                ^ data[4096 + i * 256 + (int)((from._s2 >> (i * 8)) & 255)] ^ data[6144 + i * 256 + (int)((from._s3 >> (i * 8)) & 255)];
+        return (uint)x * 45u;
+    }
+
+    public static int[] RoughTable(ulong[] jump, int word) =>
+        Enumerable.Range(word, 8192).Select(i => unchecked((int)(uint)(jump[i] >> 25))).ToArray();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static ulong Rotl(ulong x, int r) => (x << r) | (x >> (64 - r));
@@ -101,6 +173,32 @@ public struct GpuRandom
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ulong NextULong() => NextULongInner();
 
+    /// <summary>The top half of the next output, without taking the draw.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public uint PeekHigh() => (uint)((Rotl(_s1 * 5, 7) * 9) >> 32);
+
+    /// <summary>
+    /// The top half of the next output to within <see cref="RoughError"/>, which it never exceeds.
+    ///
+    /// An output is rotl(5s, 7) * 9. Its top half depends on bits 25 to 56 of 5s, plus what carries
+    /// in from below, so those bits of s times 45 miss it by at most the carries: 0 to 4 from the
+    /// first product, times nine, plus 0 to 8 from the second.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public uint RoughHigh() => (uint)(_s1 >> 25) * 45u;
+
+    /// <summary>The true top half is RoughHigh() plus something from 0 to this, wrapping.</summary>
+    public const uint RoughError = 44;
+
+    /// <summary>Takes a draw without working out its value.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Step()
+    {
+        ulong t = _s1 << 17;
+        _s2 ^= _s0; _s3 ^= _s1; _s1 ^= _s2; _s0 ^= _s3; _s2 ^= t;
+        _s3 = Rotl(_s3, 45);
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double NextDouble() => (NextULongInner() >> 11) * IncrDouble;
 
@@ -111,7 +209,35 @@ public struct GpuRandom
     /// miss them. See <c>Core.MegaRandom.NextInner</c>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private int NextInner(int maxValue) => (int)(NextDouble() * maxValue);
+    private int NextInner(int maxValue) => Bounded(NextULongInner(), maxValue);
+
+    /// <summary>
+    /// <c>(int)((x &gt;&gt; 11) * 2^-53 * max)</c>, exactly, but almost always without doubles, which
+    /// consumer graphics cards run at a sixteenth of the speed of integers or worse.
+    ///
+    /// The top 32 bits fix the answer unless what they leave out could carry it past the next whole
+    /// number. That is checked, and those few draws (about max in four billion) take the original
+    /// route, so the value is the game's on every input.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int Bounded(ulong x, int maxValue)
+    {
+        ulong scaled = (ulong)(uint)(x >> 32) * (uint)maxValue;
+        if ((uint)scaled >= 0xFFFFFFFFu - (uint)maxValue) return (int)((x >> 11) * IncrDouble * maxValue);
+        return (int)(scaled >> 32);
+    }
+
+    /// <summary>
+    /// <c>NextFloat() &lt; threshold</c> for an output already drawn, exactly. <paramref name="scaled"/>
+    /// is the threshold times 2^32. Only a draw within rounding distance of it needs the real float.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool Below(ulong x, float threshold, uint scaled)
+    {
+        uint high = (uint)(x >> 32);
+        if (high - (scaled - 512u) <= 1024u) return (float)((x >> 11) * IncrDouble) < threshold;
+        return high < scaled;
+    }
 
     /// <summary><c>Rng.NextInt(max)</c>.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

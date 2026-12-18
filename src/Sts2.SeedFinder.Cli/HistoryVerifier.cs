@@ -254,7 +254,9 @@ public static class HistoryVerifier
     private static string? WhySkip(Visited run)
     {
         if (RulesFor(run.Build) is null) return $"build {run.Build} (data is for {string.Join("/", CompatibleBuilds)})";
-        if (!string.Equals(run.Mode, "standard", StringComparison.OrdinalIgnoreCase)) return $"game mode {run.Mode}";
+        // Dread generates exactly like Standard (its effects are all in combat), and is always A10.
+        if (!string.Equals(run.Mode, "standard", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(run.Mode, "dread", StringComparison.OrdinalIgnoreCase)) return $"game mode {run.Mode}";
         if (run.HasModifiers) return "run modifiers active";
         // Named before the empty case, because it is the one with a cause worth knowing: a
         // modded character resizes the content pools for the WHOLE run, so declining is right

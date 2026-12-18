@@ -61,6 +61,10 @@ public sealed class MapPoint(int col, int row)
     public IReadOnlyList<MapPoint> Children => _children;
     public IReadOnlyList<MapPoint> Parents => _parents;
 
+    /// <summary>The same two lists without an interface in the way, for the loops that run most.</summary>
+    internal List<MapPoint> ChildList => _children;
+    internal List<MapPoint> ParentList => _parents;
+
     public void AddChildPoint(MapPoint child)
     {
         if (_children.Contains(child)) return;

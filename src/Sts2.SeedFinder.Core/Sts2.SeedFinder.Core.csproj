@@ -12,4 +12,11 @@
     <PackageReference Include="System.IO.Hashing" Version="9.0.0" />
   </ItemGroup>
 
+  <ItemGroup><InternalsVisibleTo Include="Sts2.SeedFinder.Tests" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Cards/RunCardData.Main.json" LogicalName="RunCardData.Main.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Cards/RunCardData.Beta.json" LogicalName="RunCardData.Beta.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Acts/RunRelicData.Main.json" LogicalName="RunRelicData.Main.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Acts/RunRelicData.Beta.json" LogicalName="RunRelicData.Beta.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Cards/RunDeckData.Main.json" LogicalName="RunDeckData.Main.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Cards/RunDeckData.Beta.json" LogicalName="RunDeckData.Beta.json" /></ItemGroup>
 </Project>
