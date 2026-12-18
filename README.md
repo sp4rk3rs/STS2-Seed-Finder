@@ -31,6 +31,10 @@ This project would not exist without two others. Please check them out!
 Also: `MegaRandom` is xoshiro256\*\* (Blackman & Vigna, public domain) by way of Redzen (MIT,
 © Colin D. Green).
 
+This project was made with the help of [Claude](https://claude.ai), Anthropic's AI assistant,
+specifically **Claude Opus 5.5**, which helped write the code, run the benchmarks and write the
+documentation.
+
 The additions and changes listed below are mine ([sp4rk3rs](https://github.com/sp4rk3rs)), and
 [docs/CHANGES.md](docs/CHANGES.md) explains how each one works.
 
