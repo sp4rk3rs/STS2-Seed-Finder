@@ -1,32 +1,122 @@
-> **This is a fork.** The original Slay the Spire 2 Multiplayer & Singleplayer Seed Finder is by
-> **Alejandro Gonzalez-Anleo Alonso** ([AlejandroGA-GHUB](https://github.com/AlejandroGA-GHUB)), at
-> [AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder](https://github.com/AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder).
-> All of the original app, its prediction engine and the documentation below are their work, under
-> the MIT license in [LICENSE](LICENSE). This fork starts from upstream **v2.1.1** and adds the
-> features listed in [What this fork adds](#what-this-fork-adds). Full notes are in
-> [docs/FORK_CHANGES.md](docs/FORK_CHANGES.md). Problems with the fork's own features belong on this
-> fork, not on the original project.
+# StS2 Seed Finder
 
-# Slay the Spire 2 Multiplayer & Singleplayer Seed Finder
+Find Slay the Spire 2 seeds, solo or co-op (1 to 4 players), by what each player is offered:
+Neow relics, card rewards, shops, chests, Ancients, bosses, custom-run starting decks, chests in a
+row, and whole routes through the first three acts. Searches run on your GPU and check billions of
+seeds a second.
 
-Find **co-op** seeds by what each player gets. An example being: "A seed where P1 and P2 are both offered Silken
-Tress, and Vakuu shows up in Act 3 with Fiddle for both players" is a search you can actually run. Additionally, you 
-can also use this tool to find singleplayer seeds now.
+## Credits
 
-Multiplayer supported, for 1 to 4 players. It started as a co-op finder because in co-op **every player
-rolls their own offers off their own RNG stream**, and nothing else searches that space. Singleplayer is
-supported too now, because this is the only seed finder that handles Custom run modifiers, which gives a
-solo player a genuine reason to utilize the tool outside of the multiplayer support.
+This project would not exist without two others. Please check them out.
 
+> **[StS2 Multiplayer Seed Finder](https://github.com/AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder)
+> by Alejandro Gonzalez-Anleo Alonso ([AlejandroGA-GHUB](https://github.com/AlejandroGA-GHUB)).**
+> This project is built on Alejandro's app, starting from its v2.1.1 release. The engine that
+> reproduces the game's RNG, co-op support, the original GPU search, the web app and desktop
+> window, save-file reading, art loading, the verification tools, `repair.bat`, and most of the
+> documentation below are Alejandro's work. It is shared under the same MIT license, and
+> Alejandro's copyright notice stays in [LICENSE](LICENSE). The full git history of the original is
+> kept in this repository.
 
-> Huge shoutout to the creator of searchthespire, as their single player seed finder served as a strong reference for a clean UI style + supported functionality.
-> Check out their website here for a great single player seeds alternative -> ([SearchTheSpire](https://searchthespire.app/)) 
+> **[SearchTheSpire](https://searchthespire.app/)**, the single-player seed finder whose clean
+> interface and feature set were a strong reference for the original app's design and for this
+> one. It is a great choice for single-player seeds.
 
+Also: `MegaRandom` is xoshiro256\*\* (Blackman & Vigna, public domain) by way of Redzen (MIT,
+© Colin D. Green). Not affiliated with or endorsed by Mega Crit. Slay the Spire 2 and its assets
+are theirs.
+
+My additions and changes are by Parker ([sp4rk3rs](https://github.com/sp4rk3rs)). They are listed
+below, and [docs/CHANGES.md](docs/CHANGES.md) explains how each one works.
+
+## Benchmarks: this project vs the original v2.1.1
+
+Measured on 2026-12-17 on one laptop: Ryzen 9 6900HS, Radeon RX 6700S 4 GB (OpenCL, gfx1032),
+.NET SDK 10.0.100, game branch beta (v0.115.0).
+
+**How it was measured.** The original is the unmodified v2.1.1 release source, built with
+`dotnet build src\Sts2.SeedFinder.Cli -c Release`. This project was built the same way. Both ran the
+same `sts2seed` command with `--branch beta --start 1000000 --results 1000000 --players 2` plus the
+search's own flags, three runs each, alternating between the two. Each figure is the median
+whole-process time (startup, GPU setup, scan and printing). Hits were compared as sorted seed
+lists. Another GPU search was running for part of the session, so some runs were under load.
+
+**The original's GPU search found no matches on this card.** For six common searches it reported
+"0 seed(s)" and exited normally, while its own CPU mode and this project (CPU and GPU) all found
+the same, non-zero set of seeds. So on this machine the original can only run these searches
+correctly on the CPU, and that is the fair comparison:
+
+| Search | Original (CPU) | This project (GPU) | Faster by |
+|---|---:|---:|---:|
+| Eight Draft cards + Specialized | 1.00M seeds/s | 21.1M seeds/s | 21x |
+| Four Draft cards + chest relic + boss | 219K seeds/s | 7.9M seeds/s | 36x |
+| Ancient relic + two bosses + chest relic | 46.5K seeds/s | 8.6M seeds/s | 186x |
+| Neow relics for two players + two bosses | 926K seeds/s | 14.4M seeds/s | 16x |
+| Shop relics for two players + two bosses | 98.5K seeds/s | 15.0M seeds/s | 152x |
+| Card rewards for two players + bosses + chest relic | 1.45M seeds/s | 18.9M seeds/s | 13x |
+
+These understate the GPU. Each run of this project scanned 200 million seeds, and 3 to 13 seconds
+of every run was fixed startup. Measured on the scan alone (below), the same kinds of search run
+at billions of seeds a second.
+
+**CPU against CPU** (`STS2_GPU=off`, 5 million seeds), both found identical seeds and this project
+was 1.02x to 1.41x faster. On the one search the original's GPU did handle (two Draft cards + chest
+relic), this project was 1.35x faster, held down by printing 71,596 matches.
+
+**Scan speed on saved searches.** The test project's benchmark
+(`dotnet run -c Release --project tests/Sts2.SeedFinder.Tests -- --bench searches only=<id> count=<n>`)
+times the scan without process startup. On the same laptop with the GPU idle, comparing this
+project's build from before its December speed work with the current one (same seeds, identical
+matches):
+
+| Search | Before | Now | Faster by |
+|---|---:|---:|---:|
+| Ancient + shop + chest relic | 16.1M seeds/s | 7.02B seeds/s | 437x |
+| Specialized: ten Claws | 43.8M seeds/s | 4.85B seeds/s | 111x |
+| Draft cards + chest relic | 40.0M seeds/s | 3.24B seeds/s | 81x |
+| Nine Draft cards + Specialized | 207M seeds/s | 5.40B seeds/s | 26x |
+| Seven chests in a row | 541M seeds/s | 3.01B seeds/s | 5.6x |
+| Route search (GPU narrowed) | 129K seeds/s | 62.1M seeds/s | 481x |
+| Shop only | 5.41M seeds/s | 7.64M seeds/s | 1.4x |
+
+The original v2.1.1 could not be put through this benchmark: it has no saved searches, and its GPU
+search returned no matches on this card. Speeds depend heavily on the GPU and the search. Full
+details are in [docs/CHANGES.md](docs/CHANGES.md#speed).
+
+## What I added and changed
+
+Short version here. [docs/CHANGES.md](docs/CHANGES.md) explains how each one works.
+
+- **Chests in a row and chests in total.** Find a route with at least N treasure rooms in a row in
+  one act (with or without Juzu Bracelet), or at least N in total across the run.
+- **Saved searches with pause and resume.** Every search is saved to disk. Stop & save keeps every
+  match so far, and Resume carries on from the next unchecked seed, so no seed is checked twice.
+  Export downloads all matches.
+- **Saved fun seeds.** Bookmark a result with a name and notes, and come back to it later.
+- **More flexible card searches.** Card rewards matched in any of the first three fights with ALL
+  or ANY, and a minimum number of copies per card.
+- **Draft and Insanity starting cards.** Search these custom modifiers by the cards each player
+  starts with.
+- **Odds and planning.** Before you search: the odds per seed, seeds to the first match, how many
+  seeds give a 50/95/99% chance, a difficulty bar, and which requirement makes it hardest.
+- **Route search preview (experimental).** One route through Acts 1 to 3 that collects the cards
+  and relics you ask for, within a gold budget, shown on the real map. Events are not modelled
+  yet, so treat a route as a lead to check.
+- **Dread mode.** A Standard/Dread switch that pins Ascension 10, since a Dread run generates
+  exactly like an A10 Standard run.
+- **Clearer results view.**
+- **A working, much faster GPU search** (see the benchmarks above), with a self-test that falls back
+  to the CPU on a card that gets arithmetic wrong.
+- **A regression and benchmark test suite** in `tests/Sts2.SeedFinder.Tests`.
+- **Saved searches from v0.111 still load** after the v0.115 unlock tables changed.
+
+---
+
+> **The rest of this README is the original project's documentation**, kept with light edits
+> because it still describes how the app works. Where it says "I", that is Alejandro.
 
 > Updated at **Slay the Spire 2 v0.111.1 (main) and v0.115.0 (beta)**. Predictions are
-> version-specific, see [After a game patch](#after-a-game-patch). If a branch update can't be
-> fixed via repair.bat due to needing a direct code change, I or anyone submitting a
-> PR/Maintaining will try to have it updated ASAP.
+> version-specific, see [After a game patch](#after-a-game-patch).
 
 > **Both Steam branches, one download.** Pick **Main** or **Beta** at the top of the left panel
 > and every search, inspect and map is predicted for that branch's game. See
@@ -35,64 +125,16 @@ solo player a genuine reason to utilize the tool outside of the multiplayer supp
 > **Something wrong?** Use **Report a problem** in the app's header. It gathers the things a
 > report needs and nobody remembers to include (tool and game version, drift, mods, the
 > accelerator, your unlock state, and the exact query that produced the result), then either
-> opens a prefilled GitHub issue or copies the lot to your clipboard. Nothing is sent by the app
-> itself, and your save path is left out on purpose since issues are public.
->
-> Or reach out via aga.personal.dev@gmail.com with any queries regarding the app.
-
-
-## What this fork adds
-
-Everything else in this README describes the original app and still applies.
-
-- **Chests in a row and chests in total.** Search for a minimum number of treasure chests in a row
-  on one route through an act, with or without Juzu Bracelet, or for a total number of chests on
-  one route. Streak searches have a GPU pre-filter.
-- **Saved searches with pause and resume.** Stop & save keeps every match found so far. Resume
-  carries on from the next unchecked seed, so no seed is checked twice. Export downloads all saved
-  matches. History lives in a `search-history` folder (override with
-  `--SearchHistory:Directory <path>`).
-- **Saved fun seeds.** Bookmark a result with a name and notes, then search, edit, inspect, copy or
-  restore it later.
-- **More flexible card searches.** Card rewards can be matched in any fight with ALL or ANY, and
-  each card can ask for a minimum number of copies.
-- **Draft and Insanity starting cards.** Search the Draft and Insanity custom modifiers by the
-  starting cards they hand each player, with a GPU pre-filter.
-- **Odds and planning.** A match estimate shows the odds, average seeds to the first match and the
-  chance within your scan size. A difficulty bar, "what makes this hard" comparisons and 50/95/99%
-  scan sizing build on it.
-- **Route search preview.** An experimental search for card and relic routes through Acts 1 to 3,
-  with a gold budget, deck checks and opt-in non-event unknown rooms. Events are not modelled yet,
-  so treat a route as a lead to check, not a guarantee.
-- **Dread mode.** A Standard/Dread switch. Dread pins Ascension 10, since a Dread run generates
-  exactly like an A10 Standard run.
-- **Clearer results view.**
-- **Working, much faster GPU scanning.** On one AMD laptop GPU (RX 6700S), the original v2.1.1's
-  GPU search returned no matches for six common searches, so those ran correctly only on its CPU.
-  This fork runs them on the GPU 13x to 186x faster than the original's CPU, with identical
-  results. Against this fork's own earlier build, saved searches went from 16M to 330M seeds/s to
-  1.8B to 7.0B seeds/s. Figures, and how they were measured, are in
-  [docs/FORK_CHANGES.md](docs/FORK_CHANGES.md#speed).
-- **A regression and benchmark suite** in `tests/Sts2.SeedFinder.Tests`
-  (`dotnet run -c Release --project tests/Sts2.SeedFinder.Tests -- --chest-streak`, and the other
-  flags listed in [docs/FORK_CHANGES.md](docs/FORK_CHANGES.md)). Most suites need the game
-  installed, and the GPU suite needs a supported GPU.
-
-## Credits
-
-- Original app, engine and documentation: Alejandro Gonzalez-Anleo Alonso,
-  [AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder](https://github.com/AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder) (MIT).
-- `MegaRandom`: xoshiro256\*\* by Blackman & Vigna, via Redzen (MIT, © Colin D. Green).
-- Fork additions: Parker ([sp4rk3rs](https://github.com/sp4rk3rs)).
-
----
+> opens a prefilled GitHub issue on this project or copies the lot to your clipboard. Nothing is
+> sent by the app itself, and your save path is left out on purpose since issues are public.
+> Please report problems with this project here, not on the original.
 
 ## Quick start
 
 Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 Then grab the newest build from
-[Releases](https://github.com/AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder/releases/latest),
+[Releases](../../releases/latest),
 or clone this repository if you would rather build it yourself.
 
 ### Platforms at a glance
@@ -594,4 +636,5 @@ Not affiliated with or endorsed by Mega Crit. Slay the Spire 2 and its assets ar
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The original app is © 2026 Alejandro Gonzalez-Anleo Alonso;
+the changes listed in [docs/CHANGES.md](docs/CHANGES.md) are © 2026 Parker.

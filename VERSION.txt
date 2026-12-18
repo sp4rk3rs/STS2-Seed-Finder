@@ -1,13 +1,26 @@
-v2.1.1
+v3.0.0
 
-Release Date: 12/11/2026
+Release Date: x/xx/xxxx
 
 v0.111.1 main and v0.115.0 beta steam releases
 
-# FIXES
+First release of StS2 Seed Finder, built on Alejandro Gonzalez-Anleo Alonso's StS2 Multiplayer
+Seed Finder v2.1.1. Numbered after it so the two version histories never overlap.
 
-1. Predictions now match the v0.115.0 beta. Nothing that decides a seed changed in this patch, so
-seeds found for v0.114.0 still play the same way.
+# NEW
 
-2. repair.bat no longer crashes on v0.115.0 when it regenerates the data tables. The patch changed
-how the game builds an unlock state, which the table reader relied on.
+1. Chests in a row and chests in total searches, with Juzu Bracelet support.
+2. Saved searches: stop, save and resume without checking a seed twice; export matches.
+3. Saved fun seeds with names and notes.
+4. Card rewards with ALL / ANY and minimum copy counts.
+5. Draft and Insanity starting-card searches.
+6. Match odds, difficulty bar, "what makes this hard" and scan sizing.
+7. Route search preview through Acts 1 to 3 (experimental).
+8. Standard / Dread switch.
+9. Clearer results view.
+
+# FIXES AND SPEED
+
+1. GPU search gives correct matches on an AMD card where the original's returned none in testing.
+2. GPU searches are 13x to 186x faster than the original's CPU search on the same searches, and
+   reach billions of seeds a second on chest, card and relic searches. See README.md.

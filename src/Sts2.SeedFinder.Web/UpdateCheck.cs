@@ -15,7 +15,7 @@ public static class UpdateCheck
     /// Overridable so a fork checks its own releases instead of reporting this one's as an
     /// update forever. Config key <c>Updates:Repository</c>, as "owner/repo".
     /// </summary>
-    public const string DefaultRepository = "AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder";
+    public const string DefaultRepository = "sp4rk3rs/StS2-Seed-Finder";
 
     /// <summary>
     /// Unauthenticated GitHub allows 60 requests an hour per address, and a button is easy to
