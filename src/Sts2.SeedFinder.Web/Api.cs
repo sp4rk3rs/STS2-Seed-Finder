@@ -687,6 +687,9 @@ public static class Query
             ChestStreak = Int(q,"chestStreak") ?? 0,
             ChestStreakJuzu = Int(q,"chestStreak") > 0 && q["chestJuzu"]=="1",
             ChestTotal = Int(q,"chestTotal") ?? 0,
+            EliteCount = Int(q,"eliteCount") ?? 0,
+            GoldTotal = Int(q,"goldTotal") ?? 0,
+            GoldSlot = Math.Max(0, (Int(q,"goldPlayer") ?? 1) - 1),
             NeowRelicsWanted = neowWanted,
             Act1 = act1,
             // ?cardOrder=any lets the picks land in any fight order. Default stays exact, so an
@@ -732,8 +735,11 @@ public static class Query
         {
             if (string.IsNullOrWhiteSpace(raw)) continue;
             var parts = raw.Split(':', StringSplitOptions.TrimEntries);
-            if (parts.Length != 3 || parts[0] is not ("card" or "relic") || string.IsNullOrWhiteSpace(parts[2]))
-                throw new ArgumentException("Run item must be card:player:slug or relic:player:slug; player is any or 1-4.");
+            if (parts.Length is not (3 or 4) || parts[0] is not ("card" or "relic" or "potion") || string.IsNullOrWhiteSpace(parts[2]))
+                throw new ArgumentException("Run item must be card:player:slug, relic:player:slug or potion:player:slug, with an optional :floor; player is any or 1-4 and a potion may be any.");
+            int floor = 0;
+            if (parts.Length == 4 && (!int.TryParse(parts[3], out floor) || floor < 1))
+                throw new ArgumentException("A run item's floor must be a whole number from 1.");
             int slot = -1;
             if (parts[1] != "any")
             {
@@ -741,9 +747,10 @@ public static class Query
                     throw new ArgumentException("Run item player must be in this lobby.");
                 slot = player - 1;
             }
-            result.Add(new(parts[0], parts[2].ToLowerInvariant(), slot));
+            result.Add(new(parts[0], parts[2].ToLowerInvariant(), slot, floor));
         }
-        return result.Distinct().ToArray();
+        // The same potion row twice asks for two drops. The same card or relic twice asks nothing more.
+        return result.Where(r => r.Kind != "potion").Distinct().Concat(result.Where(r => r.Kind == "potion")).ToArray();
     }
 
     /// <summary>
@@ -1318,7 +1325,7 @@ public static class Predictions
         IReadOnlyList<int>? bonesTakers = null,
         SearchCriteria? runCriteria = null)
     {
-        if (runCriteria is { RunItems.Count: > 0 } or { ChestStreak: > 0 } or { ChestTotal: > 0 }) SeedSearcher.Validate(runCriteria);
+        if (runCriteria is { RunItems.Count: > 0 } or { ChestStreak: > 0 } or { ChestTotal: > 0 } or { EliteCount: > 0 } or { GoldTotal: > 0 }) SeedSearcher.Validate(runCriteria);
         unlocks ??= new UnlockState();
 
         UnlockState Own(int slot) =>
@@ -1399,7 +1406,8 @@ public static class Predictions
         var runWitness = runCriteria is { RunItems.Count: > 0 }
             ? RunSearch.Find(runSeed, runCriteria, run)
             : runCriteria is { ChestStreak: > 0 } ? ChestStreak.Find(runSeed, runCriteria)
-            : runCriteria is { ChestTotal: > 0 } ? ChestTotal.Find(runSeed, runCriteria) : null;
+            : runCriteria is { ChestTotal: > 0 } ? ChestTotal.Find(runSeed, runCriteria)
+            : runCriteria is { EliteCount: > 0 } or { GoldTotal: > 0 } ? RouteGoals.Find(runSeed, runCriteria, run) : null;
         if (runWitness is { PriorDraws.Length: > 0 }) priorDraws = runWitness.PriorDraws;
         var acts = run.Acts.Select((a, i) => new ActDto(
             i + 1, a.Act.Name, a.Bosses.Select(b => ActCatalog.Display(b.Name)).ToArray(), a.Ancient,
@@ -1614,6 +1622,11 @@ public static class Predictions
                         : "Match within implemented source coverage; follow the route and conditions below."
                     : runCriteria is { ChestStreak: > 0 }
                     ? runWitness is null ? $"No route found on this seed with {runCriteria.ChestStreak} chests in a row{(runCriteria.ChestStreakJuzu ? " and Juzu Bracelet" : "")}."
+                        : runWitness.Instructions[0]
+                    : runCriteria is { EliteCount: > 0 } or { GoldTotal: > 0 }
+                    ? runWitness is null ? "No single route found on this seed with "
+                            + string.Join(" and ", new[] { runCriteria.EliteCount > 0 ? $"{runCriteria.EliteCount} elites" : null,
+                                runCriteria.GoldTotal > 0 ? $"{runCriteria.GoldTotal:N0} gold for P{runCriteria.GoldSlot + 1}" : null }.OfType<string>()) + "."
                         : runWitness.Instructions[0]
                     : runCriteria is not { ChestTotal: > 0 } ? null
                     : runWitness is null ? $"No route found on this seed with {runCriteria.ChestTotal} chests in total."

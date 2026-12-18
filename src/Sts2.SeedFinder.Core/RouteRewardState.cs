@@ -22,6 +22,8 @@ public sealed class RouteRewardState
     private RouteBag _shared;
     private RouteBag[] _bags;
     private int _combats;
+    /// <summary>Elites fought so far on this route.</summary>
+    internal int Elites { get; private set; }
     public List<RunOccurrence> Occurrences { get; private set; } = [];
     public List<RunGoldIncome> GoldIncome { get; private set; } = [];
     public List<RunRelicRule> RelicRules { get; private set; } = [];
@@ -158,7 +160,7 @@ public sealed class RouteRewardState
         }
     }
 
-    private bool Wanted(string kind,string slug,int slot) => _criteria.RunItems.Any(w=>w.Kind==kind && w.Item==slug && (w.Slot<0 || w.Slot==slot));
+    private bool Wanted(string kind,string slug,int slot) => _criteria.RunItems.Any(w=>w.Is(kind,slug,slot));
     private void Add(string kind,string slug,int slot,string source,MapPoint point,int act,string instruction,string? condition=null,int? goldCost=null,bool upgraded=false)
     {
         if(Wanted(kind,slug,slot)) Occurrences.Add(new(kind,slug,slot,source,act,point.Coord.Row,
@@ -282,6 +284,7 @@ public sealed class RouteRewardState
         if(point.PointType is MapPointType.Monster or MapPointType.Elite or MapPointType.Boss)
         {
             _combats+=1<<(actIndex*8);
+            if(point.PointType==MapPointType.Elite) Elites++;
             // The final act's boss gives no normal reward set.
             if(point.PointType==MapPointType.Boss && actIndex==2) return point.PointType;
             for(int slot=0;slot<_criteria.PlayerCount;slot++)
@@ -293,6 +296,9 @@ public sealed class RouteRewardState
                 foreach(var card in reward.Cards)
                     Add("card",card.Slug,slot,source,point,act,
                         $"{location}: P{slot+1} takes {CardCatalog.Display(card.TypeName)} from the {source.ToLowerInvariant()} reward.",upgraded:card.Upgraded);
+                if(Rewards[slot].LastPotion is { } potion)
+                    Add("potion",potion.Slug,slot,source,point,act,
+                        $"{location}: P{slot+1} takes {potion.Title} from the {source.ToLowerInvariant()} reward.");
                 if(rarity is not null && Pull(_bags[slot],rarity,false) is { } relic)
                 {
                     RemoveShared(relic);
@@ -336,6 +342,10 @@ public sealed class RouteRewardState
         else if(point.PointType==MapPointType.Treasure)
         {
             _chestOffers=[]; _chestLocation=(act,point.Coord.Row,point.Coord.Col+1);
+            // Every player also gets gold of their own from a chest, one draw off their Rewards stream.
+            // It moves every later fight's rewards, so it has to be taken whoever claims the relics.
+            for(int slot=0;slot<_criteria.PlayerCount;slot++)
+                GoldIncome.Add(new(act,point.Coord.Row,point.Coord.Col+1,slot,RouteGoals.ChestGold(Rewards[slot].Random,_criteria.Ascension)));
             for(int offer=0;offer<_criteria.PlayerCount;offer++)
             {
                 var relic=Pull(_shared,ChestRelics.RollRarity(_treasure.NextFloat()),false);

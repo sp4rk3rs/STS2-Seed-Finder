@@ -63,8 +63,29 @@ public static class RouteData
                 GameModels.Many(mutable,"Keywords").Select(x=>x.ToString()!).ToArray());
         }).ToArray();
         var deck=new RunDeckMetadata(starters,facts);
+        // A fight's potion is the character's own pool followed by the shared one, in this order.
+        var potions=new List<RunPotionMetadata>();
+        string[] potionPools=[..GameRules.For(branch).Characters.Select(c=>c+"PotionPool"),"SharedPotionPool"];
+        foreach(var type in game.SubtypesOf("MegaCrit.Sts2.Core.Models.PotionPoolModel").Where(t=>potionPools.Contains(t.Name)))
+        {
+            var pool=game.CallGenericStatic("PotionPool",type);
+            var get=pool.GetType().GetMethods().Single(m=>m.Name=="GetUnlockedPotions" && m.GetParameters().Length==1);
+            object[] Read(object unlocks)=>((IEnumerable)get.Invoke(pool,[unlocks])!).Cast<object>().ToArray();
+            var all=Read(game.UnlockAll);
+            var gates=all.ToDictionary(p=>p.GetType().Name,_=>new List<string>());
+            foreach(string epoch in game.AllEpochIds)
+            {
+                var remaining=Read(game.UnlockAllExcept(epoch)).Select(p=>p.GetType().Name).ToHashSet();
+                foreach(var potion in all.Where(p=>!remaining.Contains(p.GetType().Name)))
+                    gates[potion.GetType().Name].Add(string.Concat(epoch.Split('_').Select(p=>char.ToUpperInvariant(p[0])+p[1..].ToLowerInvariant())));
+            }
+            foreach(var potion in all)
+                potions.Add(new(type.Name[..^"PotionPool".Length],potion.GetType().Name,GameModels.Str(potion,"Rarity"),gates[potion.GetType().Name].ToArray()));
+        }
+        if(potions.Select(p=>p.Pool).Distinct().Count()!=potionPools.Length) throw new StructuralChangeException("Potion metadata needs every character pool and the shared pool.");
         return [new($"Cards/RunCardData.{branch}.json",JsonSerializer.Serialize(cards,json),"Route card metadata",new Dictionary<string,int>{{"Rows",cards.Count}}),
             new($"Acts/RunRelicData.{branch}.json",JsonSerializer.Serialize(relics,json),"Route relic metadata",new Dictionary<string,int>{{"Rows",relics.Length}}),
-            new($"Cards/RunDeckData.{branch}.json",JsonSerializer.Serialize(deck,json),"Route deck predicates",new Dictionary<string,int>{{"Rows",facts.Length}})];
+            new($"Cards/RunDeckData.{branch}.json",JsonSerializer.Serialize(deck,json),"Route deck predicates",new Dictionary<string,int>{{"Rows",facts.Length}}),
+            new($"Cards/RunPotionData.{branch}.json",JsonSerializer.Serialize(potions,json),"Route potion pools",new Dictionary<string,int>{{"Rows",potions.Count}})];
     }
 }

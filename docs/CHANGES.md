@@ -107,6 +107,18 @@ state they are merged, which keeps the search from blowing up. Gold is checked i
 and the whole route predictor has not yet been checked against a played run. Surviving the fights
 is up to you. Treat a route as a strong lead, not a guarantee.
 
+### Elite and gold goals
+
+`Core/RouteGoals.cs`, `Core/Cards/RunPotionData.*.json`
+
+**What it does.** Ask for a route through the map with at least N elites, at least N gold for one
+player, or both, on its own or together with the route search's cards and relics.
+
+**How it works.** Elites depend only on the map, so the most a route can meet is a longest-path
+count. Gold needs the reward stream: each fight's gold comes off the player's own stream, and how
+many draws a fight uses depends on its potion roll, which is why potion tables were added. The
+walk keeps, for each room, only the routes that no other route beats on both gold and elites.
+
 ### Dread mode
 
 `Web/wwwroot/app.js`, `Core/SeedSearcher.cs`
@@ -207,6 +219,17 @@ page never stops one.
 In testing on a Radeon RX 6700S, the original v2.1.1's GPU search returned no matches for six
 common searches that both its own CPU mode and this project match. This project's GPU results
 matched the CPU exactly.
+
+### Instant start: CPU first, GPU when needed
+
+`Gpu/StagedSearch.cs`, `Web/WarmUp.cs`
+
+Getting a GPU ready (finding the device and compiling kernels) takes seconds, while a common
+search finds its matches on the CPU in milliseconds. So every search now starts on the CPU straight
+away. If it is still running once the GPU is ready, the rest of the seed range is handed to the
+GPU. The range is cut at the handover, so every seed is still checked exactly once and the results
+are identical. The app also prepares the most-used GPU kernels in the background when it starts.
+Easy searches went from about 8 seconds to about 0.3 seconds to their first matches.
 
 ### How the GPU search was made faster
 

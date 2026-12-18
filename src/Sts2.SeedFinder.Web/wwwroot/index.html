@@ -101,8 +101,22 @@
       <p class="hint" id="chestTotalHint"></p>
     </fieldset>
 
+    <fieldset id="elitesPanel" data-param="elites" hidden>
+      <legend>Elites on one route</legend>
+      <div class="row"><label for="eliteCount">At least</label><input type="number" id="eliteCount" min="1" max="20" step="1" placeholder="Off" style="width:5em"> <span class="unit">elites</span></div>
+      <div class="row"><label>By the end of</label><select class="through-act" aria-label="Elites by the end of"><option value="3">Act 3</option><option value="2">Act 2</option><option value="1">Act 1</option></select></div>
+    </fieldset>
+
+    <fieldset id="goldPanel" data-param="gold" hidden>
+      <legend>Gold total</legend>
+      <div class="row"><label for="goldTotal">At least</label><input type="number" id="goldTotal" min="1" max="5000" step="1" placeholder="Off" style="width:6em"> <span class="unit">gold received</span></div>
+      <div class="row" id="goldPlayerRow"><label for="goldSlot">Player</label><select id="goldSlot"></select></div>
+      <div class="row"><label>By the end of</label><select class="through-act" aria-label="Gold by the end of"><option value="3">Act 3</option><option value="2">Act 2</option><option value="1">Act 1</option></select></div>
+      <p class="panel-note">Counts starting gold, Neow gold, fights and chests on one route, before spending. Gold from events and relics found later is extra.</p>
+    </fieldset>
+
     <fieldset id="runSearchPanel" data-param="runSearch" hidden>
-      <legend>Find cards or relics across sources <span class="hint">Preview</span></legend>
+      <legend>Cards, relics or potions by floor</legend>
       <p class="hint">Choose what you want without assigning its source. All selected items must fit one route and compatible choices. Ancient relics automatically require their Ancient.</p>
       <div id="runItems"></div>
       <div class="row"><label for="runThroughAct">Search through</label><select id="runThroughAct"><option value="3">Act 3</option><option value="2">Act 2</option><option value="1">Act 1 only</option></select></div>
@@ -111,7 +125,7 @@
       <div class="row"><label><input type="checkbox" id="runFirstRun"> Every player is on their first profile run (tutorial ?-room guarantees)</label></div>
       <p class="hint">?-room support excludes event outcomes. Leave the first-run box clear for profiles that have already started a run; the selected assumption is included in route instructions.</p>
       <p class="hint">A search that reaches the state limit stops with an explanation. It never silently treats unchecked routes as misses.</p>
-      <button type="button" class="icon-btn" id="addRunItem" style="width:100%">+ Add a card or relic</button>
+      <button type="button" class="icon-btn" id="addRunItem" style="width:100%">+ Add a card, relic or potion</button>
       <details><summary>Sources currently searched</summary><div id="runCoverage" class="hint"></div></details>
       <p class="hint">Includes normal fights, elites, boss card rewards, full shops and chests through the selected act. Ancient deck predicates use concrete Neow/Draft choices and required card acquisitions. Audited elite relics can be optional; chests use exact player assignments. Purchases must fit a per-player gold budget including Neow, automatically selected Old Coin funding, combat income and earlier purchases. Follow all required take/skip rules. Events, broad relic effects and combat/HP feasibility remain unfinished. These searches currently use the CPU.</p>
     </fieldset>
@@ -156,7 +170,7 @@
       <legend>Shop relic (third slot)<button type="button" class="info-btn" data-info="shops"
               title="How the shop relic slot works" aria-label="How the shop relic slot works">?</button></legend>
       <div id="shops"></div>
-      <p class="hint">Stock filter only. Use “Find cards or relics across sources” to require an affordable acquisition route.</p>
+      <p class="hint">Stock filter only. Use “Cards, relics or potions by floor” to require an affordable acquisition route.</p>
     </fieldset>
 
     <!-- Run-level, so no player column: the chest is a shared pick and the party decides who
@@ -260,6 +274,7 @@
   <section class="panel active-panel" aria-label="Active search">
     <h2 class="panel-title">Active Search Info</h2>
     <div class="status-bar" id="status"></div>
+    <div class="expected-time" id="expectedTime"></div>
     <div class="alert" id="drift" hidden></div>
     <div class="top-bar">
       <div class="scan-bar">
@@ -368,7 +383,7 @@
      lives here so the one place a claim about the game is worded is the same place it is read,
      and every item below is a real difference between what a seed decides and what a run does. -->
 <!-- Bug reports. No server of ours is involved: the report is assembled here and handed to the
-     user, who files it themselves on GitHub or pastes it wherever they prefer. The value is not
+     user, who emails it themselves or pastes it wherever they prefer. The value is not
      the routing, it is the block of facts underneath, which no reporter would type correctly. -->
 <!-- Saved searches, as two dialogs rather than one. Saving asks for a name; loading picks from
      a list. Putting both in one box meant a name field sitting above a list it had nothing to do
@@ -456,15 +471,14 @@
     <p class="report-note" id="reportNote"></p>
 
     <div class="report-actions">
-      <button type="button" class="primary" id="reportGithub">Open a GitHub issue</button>
+      <button type="button" class="primary" id="reportEmail">Email report</button>
       <button type="button" class="icon-btn" id="reportCopy">Copy report</button>
     </div>
 
-    <p class="sheet-foot">Nothing is sent from this app. The GitHub button opens a prefilled issue
-      in your browser for you to review and submit. Copy puts the same text on your clipboard, to
-      send to <a href="mailto:aga.personal.dev@gmail.com">aga.personal.dev@gmail.com</a> or paste
-      into a chat instead, which needs no GitHub account. Your save file path is deliberately left
-      out, because it contains your Steam id and issues are public.</p>
+    <p class="sheet-foot">Nothing is sent from this app. Email report opens a filled-in message in
+      your email app for you to review and send. Copy puts the same text on your clipboard, to
+      send to <a href="mailto:sp4rk3rsgit@gmail.com">sp4rk3rsgit@gmail.com</a> yourself. Your save file path is deliberately left
+      out, because it contains your Steam id.</p>
   </div>
 </dialog>
 

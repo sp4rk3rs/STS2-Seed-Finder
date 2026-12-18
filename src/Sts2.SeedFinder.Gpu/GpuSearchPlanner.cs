@@ -8,6 +8,17 @@ using Sts2.SeedFinder.Core.Neow;
 
 namespace Sts2.SeedFinder.Gpu;
 
+/// <summary>Where a search stands with the GPU. See <see cref="GpuSearchPlanner.PlanNow"/>.</summary>
+public enum GpuPlan
+{
+    /// <summary>Candidates are ready to be read.</summary>
+    Ready,
+    /// <summary>The device can take this search, or may be able to, but not yet.</summary>
+    Warming,
+    /// <summary>The CPU has this search to itself.</summary>
+    Declined,
+}
+
 /// <summary>
 /// Decides whether a given search can be accelerated, and if so hands <c>SeedSearcher</c> a
 /// stream of candidate indices instead of letting it walk the whole range.
@@ -24,8 +35,15 @@ namespace Sts2.SeedFinder.Gpu;
 /// </summary>
 public sealed class GpuSearchPlanner : IDisposable
 {
-    private readonly GpuEngine? _engine;
-    private readonly GpuSeedScan? _search;
+    private volatile GpuEngine? _engine;
+    private volatile GpuSeedScan? _search;
+
+    /// <summary>Completed once the device has been probed, whether or not one was found.</summary>
+    private Task _started = Task.CompletedTask;
+
+    /// <summary>The kernel compile under way for a search, if any.</summary>
+    private Task? _warming, _warmingAhead;
+    private volatile bool _disposed;
 
     /// <summary>
     /// A semaphore rather than a lock, because the consumer is <c>Parallel.ForEach</c> and it
@@ -38,7 +56,7 @@ public sealed class GpuSearchPlanner : IDisposable
     private SearchCriteria? _tunedFor, _routeFor, _withoutRoute;
     private long _tunedTile;
 
-    public GpuStatus Status { get; }
+    public GpuStatus Status { get; private set; }
 
     /// <summary>True when a device was found and the kernels are loaded.</summary>
     public bool Available => _engine is not null;
@@ -49,6 +67,66 @@ public sealed class GpuSearchPlanner : IDisposable
         Status = status;
         _search = engine is null ? null : new GpuSeedScan(engine);
     }
+
+    /// <summary>
+    /// A planner that can be used at once, while the device is found, tested and, for each of
+    /// <paramref name="warmFor"/>, given its kernels on a thread of its own. Until that is done
+    /// <see cref="PlanNow"/> answers <see cref="GpuPlan.Warming"/> and the caller searches on the CPU.
+    /// </summary>
+    public static GpuSearchPlanner CreateInBackground(params SearchCriteria[] warmFor)
+    {
+        var planner = new GpuSearchPlanner(null, GpuStatus.None("still starting"));
+        planner._started = OnOwnThread(() =>
+        {
+            var made = Create();
+            (planner._search, planner.Status) = (made._search, made.Status);
+            planner._engine = made._engine;   // last: it is what says the rest is there
+        });
+        if (warmFor.Length > 0)
+            planner._warmingAhead = OnOwnThread(() =>
+            {
+                planner._started.Wait();
+                foreach (var criteria in warmFor)
+                {
+                    if (planner._disposed) return;
+                    if (planner.Plan(criteria, 0, 1, default, out _, null, compile: false, out var needs) == GpuPlan.Warming)
+                        planner.Compile(needs!);
+                }
+            });
+        return planner;
+    }
+
+    /// <summary>
+    /// Above normal priority, because a CPU search is usually running on every core meanwhile and
+    /// the sooner this one thread is done the sooner that search gets a device.
+    /// </summary>
+    private static Task OnOwnThread(Action work)
+    {
+        var done = new TaskCompletionSource();
+        new Thread(() =>
+        {
+            try { work(); } catch { /* each step reports its own failure through Status or DeviceLost */ }
+            done.SetResult();
+        }) { IsBackground = true, Priority = ThreadPriority.AboveNormal, Name = "GPU warm-up" }.Start();
+        return done.Task;
+    }
+
+    /// <summary>
+    /// Whether a thread is still inside the driver, which <see cref="Dispose"/> would wait for. A
+    /// process about to exit should leave the planner alone rather than make its user wait.
+    /// </summary>
+    public bool Busy => !_started.IsCompleted || _warming is { IsCompleted: false } || _warmingAhead is { IsCompleted: false };
+
+    /// <summary>Wait for the device probe, for a caller about to report <see cref="Status"/>.</summary>
+    public void WaitUntilStarted() => _started.Wait();
+
+    private void Compile(Needs needs)
+    {
+        try { _search!.CompileFor(needs.Params, needs.Quick); }
+        catch (Exception ex) { _search!.GiveUp(ex.Message); }
+    }
+
+    private sealed record Needs(SeedFilterParams Params, QuickStage? Quick);
 
     /// <summary>Probe once. Never throws; a machine with no GPU gets an unavailable planner.</summary>
     public static GpuSearchPlanner Create()
@@ -189,7 +267,48 @@ public sealed class GpuSearchPlanner : IDisposable
         out IEnumerable<ulong>? candidates,
         SearchProgress? progress = null)
     {
+        _started.Wait(cancellationToken);
+        return Plan(criteria, startIndex, count, cancellationToken, out candidates, progress, compile: true, out _) == GpuPlan.Ready;
+    }
+
+    /// <summary>
+    /// <see cref="TryPlan"/> without the wait. When the device or the kernels this search needs are
+    /// not there yet it answers <see cref="GpuPlan.Warming"/>, and with <paramref name="prepare"/>
+    /// sees to it that they will be. For one search at a time, asked again between batches.
+    /// </summary>
+    public GpuPlan PlanNow(
+        SearchCriteria criteria,
+        ulong startIndex,
+        ulong count,
+        CancellationToken cancellationToken,
+        out IEnumerable<ulong>? candidates,
+        SearchProgress? progress = null,
+        bool prepare = true)
+    {
         candidates = null;
+        if (!_started.IsCompleted) return GpuPlan.Warming;
+        if (_warming is { IsCompleted: false }) return GpuPlan.Warming;   // one compile at a time
+
+        var plan = Plan(criteria, startIndex, count, cancellationToken, out candidates, progress, compile: false, out var needs);
+        if (plan == GpuPlan.Warming && prepare)
+        {
+            _warming = OnOwnThread(() => Compile(needs!));
+        }
+        return plan;
+    }
+
+    private GpuPlan Plan(
+        SearchCriteria criteria,
+        ulong startIndex,
+        ulong count,
+        CancellationToken cancellationToken,
+        out IEnumerable<ulong>? candidates,
+        SearchProgress? progress,
+        bool compile,
+        out Needs? needs)
+    {
+        candidates = null;
+        needs = null;
         // Run-source route exploration has no device kernel yet. Never let a legacy kernel
         // interpret an unmodelled criterion as a complete search.
         // No stage models a route, but each criterion is asked of the seed on its own, so the others
@@ -200,19 +319,19 @@ public sealed class GpuSearchPlanner : IDisposable
             criteria = _withoutRoute!;
         }
         // Defect's all-Claw bundle changes Scroll Boxes' draw count on some seeds.
-        if(criteria.NeowPicks.Any(p=>p.RelicSlug=="scroll_boxes")) return false;
-        if (_engine is null || _search is null) return false;
+        if(criteria.NeowPicks.Any(p=>p.RelicSlug=="scroll_boxes")) return GpuPlan.Declined;
+        if (_engine is null || _search is null) return GpuPlan.Declined;
 
         // A device that failed once stays failed. The accelerator is built once per process
         // because compiling the kernel costs more than a search does, so after a driver reset
         // that handle is dead and every later launch would fail the same way. Declining here
         // turns "broken until you restart the app" into "searches are slower from now on".
-        if (_search.DeviceLost) return false;
+        if (_search.DeviceLost) return GpuPlan.Declined;
 
         // Seed lengths other than twelve would need a differently shaped hash, and the kernels
         // are specialised to twelve. Searches never use another length, but saying so beats
         // producing wrong candidates if one ever does.
-        if (criteria.SeedLength != GpuSeedString.Length) return false;
+        if (criteria.SeedLength != GpuSeedString.Length) return GpuPlan.Declined;
 
         // Acts first, because it is the cheapest stage and the only one that thins the criteria
         // still needing full run generation on the CPU.
@@ -286,7 +405,7 @@ public sealed class GpuSearchPlanner : IDisposable
             cardResources?.Dispose();
             runStage?.Dispose();
             relicProbes?.Dispose();
-            return false;
+            return GpuPlan.Declined;
         }
 
         var p = new SeedFilterParams
@@ -295,12 +414,25 @@ public sealed class GpuSearchPlanner : IDisposable
             Starting = starting?.Parameters ?? default,
             ChestStreak = streak,
         };
+        if (!compile && !_search.KernelsReady(p, quick))
+        {
+            actResources?.Dispose();
+            neowResources?.Dispose();
+            cardResources?.Dispose();
+            runStage?.Dispose();
+            starting?.Dispose();
+            quick?.Dispose();
+            relicProbes?.Dispose();
+            needs = new Needs(p, quick);   // only which kernels, never the buffers just freed
+            return GpuPlan.Warming;
+        }
+
         // A saved search asks batch after batch with the same criteria. Starting each one from the
         // size the last one settled on saves it a tiny probe launch.
         if (!ReferenceEquals(_tunedFor, criteria)) { _tunedFor = criteria; _tunedTile = 0; _search.DensityCap = long.MaxValue; }
         candidates = Stream(criteria, p, actResources, neowResources, cardResources, runStage, starting, quick, relicProbes,
             startIndex, count, cancellationToken, progress);
-        return true;
+        return GpuPlan.Ready;
     }
 
     /// <summary>
@@ -580,6 +712,11 @@ public sealed class GpuSearchPlanner : IDisposable
 
     public void Dispose()
     {
+        // Freeing a device under a compile would crash the driver, so let one under way finish.
+        _disposed = true;
+        _started.Wait();
+        _warming?.Wait();
+        _warmingAhead?.Wait();
         _search?.Dispose();
         _engine?.Dispose();
         _gate.Dispose();

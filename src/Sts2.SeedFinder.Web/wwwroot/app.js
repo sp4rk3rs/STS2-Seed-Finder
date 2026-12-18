@@ -73,6 +73,8 @@ function defaultState() {
     chestStreak: 0, chestJuzu: false,
     // Minimum chests in TOTAL on one route, across the acts searched, or 0 for no requirement.
     chestTotal: 0,
+    // At least this many elites, and this much gold for one player, on one route. 0 asks nothing.
+    eliteCount: 0, goldTotal: 0, goldSlot: 0,
     // Exact by default: a pick's badge means the fight it names until the user says otherwise.
     cardOrder: 'unordered', cardMatch: 'all',
     startingMode: '', startingCards: [], startingMatch: 'all',
@@ -1139,7 +1141,7 @@ const INFO = {
       'How far down that order you get is not fixed. A room gives you the next event you currently '
         + 'qualify for and have not already seen, and health, gold, deck contents and the act you '
         + 'are in all gate entries.',
-      'That is what the "within the first" number is for: it says how far down the order you are '
+      'That is what "within the first … events" is for: it says how many events down the order you are '
         + 'willing to look, and a smaller one is the stronger ask. Read a match as near the front '
         + 'of the queue rather than as a promise.',
     ],
@@ -2049,7 +2051,7 @@ $('#mapCopy').onclick = async () => {
 // ---- Bug reports ---------------------------------------------------------------------------
 //
 // Nothing is sent from here. The report is assembled locally and handed to the user, who files
-// it on GitHub or pastes it wherever they like. That keeps the whole feature free of servers,
+// it by email or pastes it wherever they like. That keeps the whole feature free of servers,
 // tokens and accounts, and it means the user sees every character of what they are sending
 // before they send it.
 
@@ -2057,9 +2059,11 @@ $('#mapCopy').onclick = async () => {
 // it is wanted once, and the accelerator it reports should be the one in use now.
 let reportFacts = null;
 
-// GitHub truncates a prefilled issue body somewhere past 8k of URL. Well short of that, the
-// button stops being the right route and Copy is offered instead.
-const REPORT_URL_LIMIT = 7000;
+const REPORT_EMAIL = 'sp4rk3rsgit@gmail.com';
+
+// Windows browsers drop a mailto link past about 2,000 characters. Short of that, the button
+// stops being the right route and Copy is offered instead.
+const REPORT_URL_LIMIT = 1900;
 
 $('#reportBtn').onclick = async () => {
   $('#reportSeed').value = $('#reportSeed').value || $('#inspectSeed').value.trim();
@@ -2086,8 +2090,8 @@ $('#reportSeed').oninput = renderReport;
 /**
  * The report itself, as the text that will be filed.
  *
- * Written as plain labelled lines rather than a markdown table so it reads the same on a GitHub
- * issue and pasted into an email, which are the two places it goes.
+ * Written as plain labelled lines rather than a markdown table so it reads the same wherever
+ * it is pasted.
  */
 function reportBody() {
   const what = $('#reportWhat').value.trim();
@@ -2130,7 +2134,7 @@ function reportBody() {
   return lines.join('\n');
 }
 
-/** A title that says something in an issue list, without asking for one. */
+/** A title that says something in an inbox, without asking for one. */
 function reportTitle() {
   const what = $('#reportWhat').value.trim().split('\n')[0].trim();
   if (!what) return '[bug] Unexpected result';
@@ -2138,38 +2142,28 @@ function reportTitle() {
 }
 
 function reportUrl() {
-  const repo = reportFacts?.repository;
-  if (!repo) return null;
-  return `https://github.com/${repo}/issues/new`
-    + `?labels=bug&title=${encodeURIComponent(reportTitle())}`
-    + `&body=${encodeURIComponent(reportBody())}`;
+  // Mail apps show plain text, so the bold markers would only be noise there.
+  const body = reportBody().replaceAll('**', '').replaceAll('`', '').replaceAll('\n', '\r\n');
+  return `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent(reportTitle())}`
+    + `&body=${encodeURIComponent(body)}`;
 }
 
 function renderReport() {
   const body = reportBody();
   $('#reportPreview').textContent = reportFacts ? body : body + '\n\nGathering…';
 
-  const url = reportUrl();
+  const tooLong = reportUrl().length > REPORT_URL_LIMIT;
+  $('#reportEmail').disabled = tooLong;
+
   const note = $('#reportNote');
-  const github = $('#reportGithub');
-
-  const tooLong = url !== null && url.length > REPORT_URL_LIMIT;
-  github.disabled = url === null || tooLong;
-
   note.classList.toggle('is-warn', tooLong);
-  note.textContent = url === null
-    ? 'Waiting for the local server before a GitHub issue can be prepared.'
-    : tooLong
-      ? 'That description is too long to carry in a link. Use Copy report and paste it into a '
-        + 'new issue, or shorten it.'
-      : 'GitHub issues are public, and filing one needs a GitHub account. Copy report works '
-        + 'without either.';
+  note.textContent = tooLong
+    ? `This report is too long to open in an email automatically. Use Copy report and paste it `
+      + `into an email to ${REPORT_EMAIL}.`
+    : `Opens an email to ${REPORT_EMAIL}. If nothing opens, use Copy report instead.`;
 }
 
-$('#reportGithub').onclick = () => {
-  const url = reportUrl();
-  if (url) window.open(url, '_blank', 'noopener,noreferrer');
-};
+$('#reportEmail').onclick = () => { location.href = reportUrl(); };
 
 $('#reportCopy').onclick = async () => {
   const btn = $('#reportCopy');
@@ -3167,7 +3161,10 @@ function renderEvents() {
       // map shrinks that pool, so an existing choice can need pulling back down.
       const most = eventsFor(crit.act).length;
       crit.within = Math.min(crit.within, most);
-      wrap.appendChild(stepper(crit.within, 1, most, v => { crit.within = v; }));
+      const counted = el('label', null, '');
+      const sayCounted = () => { counted.textContent = `${crit.within === 1 ? 'event' : 'events'} of Act ${crit.act}`; };
+      wrap.appendChild(stepper(crit.within, 1, most, v => { crit.within = v; sayCounted(); }));
+      sayCounted(); wrap.appendChild(counted);
       row.appendChild(wrap);
     }
 
@@ -3658,6 +3655,8 @@ function routeView(witness) {
   return box;
 }
 
+const potionNames = () => new Map((runCatalog.potions ?? []).map(p => [p.slug, p.name]));
+
 /** What made this seed a match, short enough for one line of the list. */
 function hitFacts(hit, more) {
   const facts = el('span', 'hit-facts');
@@ -3682,13 +3681,20 @@ function hitFacts(hit, more) {
   }
   const streak = routeStreak(witness);
   if (streak) fact(`${streak.keys.length} chests in a row`, `Act ${streak.act}, rows ${streak.from}–${streak.to}`);
+  const elites = witness.matches.filter(m => m.kind === 'elite');
+  if (elites.length) fact(`${elites.length} ${elites.length === 1 ? 'elite' : 'elites'}`, 'on one route');
   const seen = new Set();
   for (const m of witness.matches) {
-    if (m.item === 'treasure') continue;
+    if (m.item === 'treasure' || m.kind === 'elite') continue;
+    if (m.kind === 'gold') {
+      fact(`${m.instruction.match(/reaches ((?:at least )?[\d,.\s]+) gold/)?.[1] ?? ''} gold`.trim(),
+        (hit.neow?.length > 1 ? `P${m.slot + 1} · ` : '') + (m.row ? `by Act ${m.act}, row ${m.row}` : 'from the start'));
+      continue;
+    }
     const id = `${m.kind}:${m.item}:${m.slot}:${m.act}:${m.row}`;
     if (seen.has(id)) continue;
     seen.add(id);
-    const name = (m.kind === 'card' ? cardNames : relicNames).get(m.item) ?? titleFromSlug(m.item);
+    const name = (m.kind === 'card' ? cardNames : m.kind === 'potion' ? potionNames() : relicNames).get(m.item) ?? titleFromSlug(m.item);
     const where = m.row === 0 ? m.source : `Act ${m.act}, row ${m.row} · ${m.source}`;
     const who = hit.neow?.length > 1 ? `P${m.slot + 1} · ` : '';
     fact(name, who + where + (m.goldCost ? ` · ${m.goldCost} gold` : ''), iconFor(m.item, name, 22, m.kind));
@@ -3922,11 +3928,11 @@ function buildQuery() {
   const q = withBranch(new URLSearchParams());
   q.set('players', state.players);
   if (charactersReady()) q.set('characters', state.characters.join(','));
-  for (const want of state.runItems ?? [])
-    if (want.item) q.append('runItem', `${want.kind}:${want.slot < 0 ? 'any' : want.slot + 1}:${want.item}`);
+  appendRunItems(q);
   if((state.runItems??[]).some(w=>w.item)) { q.set('runThroughAct',state.runThroughAct??3); q.set('runMaxStates',state.runMaxStates??50000); if(state.runUnknownRooms)q.set('runUnknownRooms','1'); if(state.runFirstRun)q.set('runFirstRun','1'); }
   appendChestStreak(q);
   appendChestTotal(q);
+  appendRouteGoals(q);
   if (state.act1 !== 'any') q.set('act1', state.act1);
   // `where` is deliberately not sent. The API still accepts it, for the CLI and for older
   // links, but a relic's branch is decided by the relic, so the server's default is always
@@ -4044,11 +4050,15 @@ function oddsQuery() {
   return q.toString();
 }
 
+// Thousand, million, billion, trillion, quadrillion, quintillion, sextillion, septillion and on.
+const NUMBER_SUFFIXES = ['','K','M','B','T','Qa','Qi','Si','Se','Oc','No','Dc','Ud','Dd','Td','Qad','Qid','Sid','Sed','Ocd','Nod','Vg'];
+
 function estimateNumber(n) {
-  if (n < 1000) return n.toLocaleString(undefined,{maximumSignificantDigits:2});
-  for (const [size, suffix] of [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])
-    if (n >= size && n < size * 1000) return (n / size).toLocaleString(undefined,{maximumSignificantDigits:2}) + suffix;
-  return n.toExponential(1);
+  if (!Number.isFinite(n)) return 'more than 999' + NUMBER_SUFFIXES.at(-1);
+  // Two significant digits first, so 999,900 becomes 1M rather than 1,000K.
+  let value = Number(n.toPrecision(2)), step = 0;
+  while (value >= 1000 && step < NUMBER_SUFFIXES.length - 1) { value /= 1000; step++; }
+  return value.toLocaleString(undefined,{maximumSignificantDigits:2}) + NUMBER_SUFFIXES[step];
 }
 
 function estimateRange(low, high, format = estimateNumber) {
@@ -4058,22 +4068,25 @@ function estimateRange(low, high, format = estimateNumber) {
 
 function estimatePercent(p) {
   if (p === 0) return '0%';
-  if (p < 0.00001) return (p * 100).toExponential(1) + '%';
+  if (p < 0.00001) return '1 in ' + estimateNumber(1 / p);
   if (p < 1 && p > 0.999) return '>99.9%';
   return (p * 100).toLocaleString(undefined,{maximumSignificantDigits:3}) + '%';
 }
 
 function estimateDuration(seconds) {
   if (seconds < 1) return '<1s';
-  for (const [unit, label] of [[31557600,'years'],[86400,'days'],[3600,'hours'],[60,'min'],[1,'s']])
-    if (seconds >= unit) return (seconds / unit).toLocaleString(undefined,{maximumSignificantDigits:2}) + ' ' + label;
+  for (const [unit, label] of [[31557600,'year'],[86400,'day'],[3600,'hour'],[60,'min'],[1,'s']])
+    if (seconds >= unit) {
+      const amount = estimateNumber(seconds / unit);
+      return amount + ' ' + label + (unit >= 3600 && amount !== '1' ? 's' : '');
+    }
 }
 
-function renderEstimate(estimate, rate = estimateRate) {
+function renderEstimate(estimate) {
   if (!estimate) return;
   const count = Number($('#count').value), target = Math.min(10000,Math.max(1,Number($('#results').value) || 1));
   const key = JSON.stringify([estimate, count, target, searchRunning, planConfidence]);
-  if (key === estimateRenderKey) { renderObserved(); renderMeasuredTime(rate); renderPlan(); return; }
+  if (key === estimateRenderKey) { renderObserved(); renderExpectedTime(); renderPlan(); return; }
   estimateRenderKey = key;
   const box = $('#searchEstimate'); box.replaceChildren();
   box.appendChild(el('strong', null, estimate.complete ? 'Match estimate · first seed' : 'Starting-card estimate only · first seed'));
@@ -4103,7 +4116,6 @@ function renderEstimate(estimate, rate = estimateRate) {
   if (target > 1) value('Average seeds for ' + target.toLocaleString() + ' matches',
     estimateRange(estimate.meanSeedsLow * target, estimate.meanSeedsHigh == null ? null : estimate.meanSeedsHigh * target));
   box.appendChild(values);
-  const measured = el('p','hint'); measured.id = 'estimateMeasuredTime'; box.appendChild(measured);
   const observed = el('div','estimate-observed'); observed.id = 'estimateObserved'; box.appendChild(observed);
 
   const planner = el('div','estimate-planner');
@@ -4145,14 +4157,44 @@ function renderEstimate(estimate, rate = estimateRate) {
   box.appendChild(notes);
   if (estimate.seedSpace && estimate.meanSeedsLow > estimate.seedSpace)
     box.appendChild(el('p','hint','The estimate exceeds the entire seed space. A matching seed may not exist.'));
-  renderObserved(); renderMeasuredTime(rate); requestPlan();
+  renderObserved(); renderExpectedTime(); requestPlan();
 }
 
-function renderMeasuredTime(rate) {
-  const line=$('#estimateMeasuredTime'); if (!line || !estimateValue) return;
-  line.hidden=!(rate>0);
-  if (rate>0) line.textContent='Average time for one match at measured speed: ' + estimateRange(
-    estimateValue.meanSeedsLow/rate, estimateValue.meanSeedsHigh==null ? null : estimateValue.meanSeedsHigh/rate, estimateDuration);
+/**
+ * How long the next match should take, and the rest of the matches this search is after. The speed
+ * is what this search is doing right now; before it has started, what similar searches did here.
+ */
+function renderExpectedTime() {
+  const line=$('#expectedTime'); if (!line) return;
+  const rate=estimateRate ?? estimateValue?.seedsPerSecond;
+  const say=(...parts)=>line.replaceChildren(el('span',null,'Expected time: '),...parts);
+  if (!estimateValue) { say(estimatePending ? 'working it out…' : estimateFailed ? 'not available for these settings' : 'add a requirement first'); return; }
+  if (!(rate>0)) { say('measuring speed…'); return; }
+  // Enough real matches beat a prediction.
+  const found=observedOdds?.found ?? 0, checked=observedOdds?.checked ?? 0;
+  const seen=found>=5 && observedOdds.meanSeeds>0;
+  const high=estimateValue.meanSeedsHigh, least=found===0 && high==null;
+  const guess=high==null ? estimateValue.meanSeedsLow : Math.sqrt(estimateValue.meanSeedsLow*high);
+  // A long dry spell says a match is rarer than predicted.
+  const mean=seen ? observedOdds.meanSeeds : Math.max(guess,checked/(found+1));
+  const target=Math.min(10000,Math.max(1,Number($('#results').value)||1)), left=searchRunning && searchLeft>0 ? searchLeft : target;
+  const time=n=>{ const t=estimateDuration(mean*n/rate); return least ? 'at least ' + (t.startsWith('<') ? '1 s' : t) : t.startsWith('<') ? t : '~' + t; };
+  say(el('b',null,time(1)), searchRunning ? ' to the next seed' : ' for one seed',
+    ...(left>1 ? [' · ', el('b',null,time(left)), ` for ${left.toLocaleString()}${searchRunning ? ' more' : ''}`] : []));
+}
+
+// The last few seconds of checkpoints, so the time follows the speed the search has now rather than
+// its average since it began. A saved search carries hours of older history.
+let speedWindow=[], searchLeft=0, estimatePending=false, estimateFailed=false;
+function currentSpeed(d) {
+  const scanned=Number(d.scanned), seconds=d.seconds;
+  const last=speedWindow.at(-1);
+  if (last && (last.id!==currentSearchId || scanned<last.scanned || seconds<last.seconds)) speedWindow=[];
+  if (!speedWindow.length || speedWindow.at(-1).seconds<seconds) speedWindow.push({id:currentSearchId,scanned,seconds});
+  while (speedWindow.length>2 && seconds-speedWindow[1].seconds>=10) speedWindow.shift();
+  const first=speedWindow[0];
+  if (seconds-first.seconds>=1 && scanned>first.scanned) return (scanned-first.scanned)/(seconds-first.seconds);
+  return seconds>0 && scanned>0 ? scanned/seconds : null;
 }
 
 function renderObserved() {
@@ -4240,12 +4282,14 @@ async function refreshEstimate() {
   observedOdds=null; invalidatePlan();
   $('#resume').disabled=searchRunning || !currentSearchId || query!==savedCriteriaQuery;
   const params = new URLSearchParams(query);
-  if (!['relic','act1','ancient','boss','event','card','shop','chest','startingCard','specialized','runItem','chestStreak','chestTotal'].some(name => params.has(name))) {
+  if (!['relic','act1','ancient','boss','event','card','shop','chest','startingCard','specialized','runItem','chestStreak','chestTotal','eliteCount','goldTotal'].some(name => params.has(name))) {
     $('#searchEstimate').replaceChildren(el('strong',null,'Match estimate'),
       el('p','hint','Select requirements to estimate the odds and seeds needed.'));
+    estimatePending=estimateFailed=false; renderExpectedTime();
     return;
   }
   $('#searchEstimate').replaceChildren(el('strong',null,'Match estimate'), el('p','hint','Estimating…'));
+  estimatePending=true; renderExpectedTime();
   try {
     const response = await fetch('/api/searches/estimate', {method:'POST', headers:{'Content-Type':'application/json'},
       body:JSON.stringify({query}), signal:estimateController.signal});
@@ -4256,6 +4300,7 @@ async function refreshEstimate() {
   } catch (error) {
     if (revision !== estimateRevision || error.name === 'AbortError') return;
     $('#searchEstimate').replaceChildren(el('strong',null,'Match estimate'), el('p','hint',error.message));
+    estimatePending=false; estimateFailed=true; renderExpectedTime();
   }
 }
 
@@ -4419,7 +4464,7 @@ function updateSearchStatus(d, observation) {
   setBusy(searchRunning, `${d.found.toLocaleString()} seeds found · ${BigInt(d.scanned).toLocaleString()} checked · ${formatRate(Number(d.scanned),d.seconds) || 'Starting…'} · ${d.engine} · ${label}`);
   if (estimateSearchId === currentSearchId) {
     observedOdds=observation; savedNext=d.next;
-    estimateRate = d.seconds > 0 ? Number(d.scanned) / d.seconds : null;
+    estimateRate = currentSpeed(d); searchLeft = Math.max(0, (d.target ?? 0) - d.found);
     renderEstimate(estimateValue);
   }
   $('#go').disabled = searchRunning; $('#stop').disabled = !searchRunning || d.status === 'stopping';
@@ -5154,11 +5199,11 @@ async function inspect() {
   detachSearch();
 
   const q = withBranch(new URLSearchParams({ seed, players: state.players }));
-  for (const want of state.runItems ?? [])
-    if (want.item) q.append('runItem', `${want.kind}:${want.slot < 0 ? 'any' : want.slot + 1}:${want.item}`);
+  appendRunItems(q);
   if((state.runItems??[]).some(w=>w.item)) { q.set('runThroughAct',state.runThroughAct??3); q.set('runMaxStates',state.runMaxStates??50000); if(state.runUnknownRooms)q.set('runUnknownRooms','1'); if(state.runFirstRun)q.set('runFirstRun','1'); }
   appendChestStreak(q);
   appendChestTotal(q);
+  appendRouteGoals(q);
   if (charactersReady()) q.set('characters', state.characters.join(','));
   if (state.ascension > 0) q.set('ascension', state.ascension);
   // Inspecting a seed reads the same lobby a search would have run against, imports included.
@@ -5232,6 +5277,8 @@ async function loadCatalog(branch) {
   // belongs to no character, so it needs registering too or All Star's picker falls back to
   // monograms for every card while the server was serving art all along.
   for (const c of catalog.colorlessPool ?? []) { note(c, 'card'); cardNames.set(c.slug, c.name); }
+
+  for (const p of runCatalog.potions ?? []) note(p, 'potion');
 
   // What a capsule can pull and the curses Neow's Bones can add, which no list above covers:
   // most capsule relics are in the chest pool, but a character's own are not.
@@ -5457,6 +5504,37 @@ function appendChestTotal(q) {
   if (state.runFirstRun) q.set('runFirstRun', '1');
 }
 
+/** One entry per wanted card, relic or potion: kind:player:slug, then :floor only when there is a limit. */
+function appendRunItems(q) {
+  for (const want of state.runItems ?? [])
+    if (want.item) q.append('runItem', `${want.kind}:${want.slot < 0 ? 'any' : want.slot + 1}:${want.item}`
+      + (want.floor > 0 ? ':' + want.floor : ''));
+}
+
+/** Elites and gold that one route has to reach, together with any items above. */
+function appendRouteGoals(q) {
+  if (!(state.eliteCount >= 1) && !(state.goldTotal >= 1)) return;
+  if (state.eliteCount >= 1) q.set('eliteCount', state.eliteCount);
+  if (state.goldTotal >= 1) {
+    q.set('goldTotal', state.goldTotal);
+    q.set('goldPlayer', Math.min(state.goldSlot ?? 0, state.players - 1) + 1);
+  }
+  q.set('runThroughAct', state.runThroughAct ?? 3);
+  if (state.runFirstRun) q.set('runFirstRun', '1');
+}
+
+function renderRouteGoals() {
+  $('#eliteCount').value = state.eliteCount >= 1 ? state.eliteCount : '';
+  $('#goldTotal').value = state.goldTotal >= 1 ? state.goldTotal : '';
+  const slot = Math.min(state.goldSlot ?? 0, state.players - 1);
+  $('#goldSlot').replaceChildren(...Array.from({length: state.players}, (_, i) =>
+    new Option(`P${i + 1}` + (state.characters[i] ? ` · ${state.characters[i]}` : ''), i)));
+  $('#goldSlot').value = slot;
+  $('#goldPlayerRow').hidden = state.players < 2;
+  // One setting behind every panel that walks a route, because they all have to share the route.
+  for (const select of document.querySelectorAll('.through-act, #runThroughAct')) select.value = state.runThroughAct ?? 3;
+}
+
 function renderChestTotal() {
   $('#chestTotal').value = state.chestTotal >= 2 ? state.chestTotal : '';
   $('#chestTotalHint').textContent = state.chestTotal >= 2 && state.chestStreak >= 2
@@ -5478,6 +5556,7 @@ function renderChestStreak() {
 function renderRunItems() {
   renderChestStreak();
   renderChestTotal();
+  renderRouteGoals();
   const box = $('#runItems'); if (!box || !catalog) return;
   state.runItems ??= []; box.replaceChildren();
   $('#runThroughAct').value=state.runThroughAct??3;
@@ -5488,23 +5567,35 @@ function renderRunItems() {
   for (const text of runCatalog.coverage) coverage.appendChild(el('p', null, text));
   state.runItems.forEach((want, index) => {
     const row = el('div', 'run-item-row');
-    row.appendChild(dropdown([{label:'Relic',value:'relic'},{label:'Card',value:'card'}], want.kind,
-      kind => { want.kind = kind; want.item = ''; renderCriteria(); }));
+    // A potion row is complete as it stands: left alone it means any potion.
+    const none = want.kind === 'potion' ? 'any' : '';
+    row.appendChild(dropdown([{label:'Relic',value:'relic'},{label:'Card',value:'card'},{label:'Potion',value:'potion'}], want.kind,
+      kind => { want.kind = kind; want.item = kind === 'potion' ? 'any' : ''; renderCriteria(); }));
     row.appendChild(dropdown([{label:'Any player',value:-1},...Array.from({length:state.players},(_,slot)=>({label:`P${slot+1}`,value:slot}))],
       want.slot, slot => { want.slot = slot; renderCriteria(); }));
     const slots = want.slot < 0 ? Array.from({length:state.players},(_,i)=>i) : [want.slot];
     const pool = want.kind === 'relic'
       ? runCatalog.relics.map(r => ({slug:r.item,name:r.name,note:r.sources.join(', ')}))
+      : want.kind === 'potion' ? (runCatalog.potions ?? []).filter(p => p.pool === 'Shared' || slots.some(slot => state.characters[slot] === p.pool))
       : [...new Map([...slots.flatMap(slot => cardPoolOwn(slot)),...runCatalog.cards].map(c=>[c.slug,c])).values()];
     const field = fillRelicField(newRelicField(),pool.find(r=>r.slug===want.item) ?? null,
-      `Choose a ${want.kind}`, want.kind);
+      want.kind === 'potion' ? 'Any potion' : `Choose a ${want.kind}`, want.kind);
     field.disabled = !charactersReady();
     field.onclick = async e => {
-      if(e.target.dataset.clear) { want.item = ''; renderCriteria(); return; }
-      const chosen = await openPicker(`Find a ${want.kind} across supported sources`,[{title:'Choose an item',items:pool}],want.kind);
+      if(e.target.dataset.clear) { want.item = none; renderCriteria(); return; }
+      const chosen = await openPicker(want.kind === 'potion' ? 'A fight drops…' : `Find a ${want.kind} across supported sources`,[{title:'Choose an item',items:pool}],want.kind);
       if(chosen) { want.item = chosen.slug; renderCriteria(); }
     };
     row.appendChild(field);
+    const by = el('label','run-item-floor','By floor '), floor = el('input');
+    floor.type='number'; floor.min='1'; floor.max=String(runCatalog.lastFloor ?? 49); floor.step='1'; floor.placeholder='Any';
+    floor.value = want.floor > 0 ? want.floor : '';
+    floor.title = 'The last floor it may turn up on, counted through the whole run. Neow is floor 1. Leave empty for no limit.';
+    floor.onchange = () => {
+      const n = Math.trunc(+floor.value);
+      want.floor = n >= 1 ? Math.min(n, runCatalog.lastFloor ?? 49) : 0; renderCriteria();
+    };
+    by.appendChild(floor); row.appendChild(by);
     const remove = el('button','icon-btn','Remove'); remove.type='button';
     remove.onclick = () => { state.runItems.splice(index,1); renderCriteria(); }; row.appendChild(remove);
     box.appendChild(row);
@@ -5528,7 +5619,19 @@ $('#chestTotal').onchange = e => {
   state.chestTotal = n >= 2 ? Math.min(n, 12) : 0;
   renderCriteria();
 };
-$('#runThroughAct').onchange=e=>{state.runThroughAct=+e.target.value;};
+$('#eliteCount').onchange = e => {
+  const n = Math.trunc(+e.target.value);
+  state.eliteCount = n >= 1 ? Math.min(n, runCatalog.mostElites ?? 20) : 0;
+  renderCriteria();
+};
+$('#goldTotal').onchange = e => {
+  const n = Math.trunc(+e.target.value);
+  state.goldTotal = n >= 1 ? Math.min(n, runCatalog.mostGold ?? 5000) : 0;
+  renderCriteria();
+};
+$('#goldSlot').onchange = e => { state.goldSlot = +e.target.value; renderCriteria(); };
+for (const select of document.querySelectorAll('.through-act, #runThroughAct'))
+  select.onchange = e => { state.runThroughAct = +e.target.value; renderRouteGoals(); };
 $('#runMaxStates').onchange=e=>{state.runMaxStates=+e.target.value;};
 $('#runUnknownRooms').onchange=e=>{state.runUnknownRooms=e.target.checked;};
 $('#runFirstRun').onchange=e=>{state.runFirstRun=e.target.checked;};
@@ -5774,6 +5877,8 @@ function countCriteria(s) {
     + named(s.runItems?.filter(r => r.item))
     + (s.chestStreak >= 2 ? 1 : 0)
     + (s.chestTotal >= 2 ? 1 : 0)
+    + (s.eliteCount >= 1 ? 1 : 0)
+    + (s.goldTotal >= 1 ? 1 : 0)
     + named(s.charCards);
 }
 

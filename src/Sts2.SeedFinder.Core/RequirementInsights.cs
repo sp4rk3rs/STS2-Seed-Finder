@@ -41,6 +41,10 @@ internal static class RequirementInsights
             candidates.Add(new($"Ask for {c.ChestStreak - 1} chests in a row instead of {c.ChestStreak}", c with { ChestStreak = c.ChestStreak - 1 }, false));
         if (c.ChestTotal > 2)
             candidates.Add(new($"Ask for {c.ChestTotal - 1} chests in total instead of {c.ChestTotal}", c with { ChestTotal = c.ChestTotal - 1 }, false));
+        if (c.EliteCount > 1)
+            candidates.Add(new($"Ask for {c.EliteCount - 1} elites on one route instead of {c.EliteCount}", c with { EliteCount = c.EliteCount - 1 }, false));
+        if (c.GoldTotal > 200)
+            candidates.Add(new($"Ask for {c.GoldTotal - 100:N0} gold in total instead of {c.GoldTotal:N0}", c with { GoldTotal = c.GoldTotal - 100 }, false));
         if (c.Act1 is not null) candidates.Add(new("Allow either Act 1 map", c with { Act1 = null }, false));
         foreach (var row in c.NeowCriteria)
             candidates.Add(new("Remove " + row, c with { Relic = null, NeowRelicsWanted = c.NeowCriteria.Where(x => x != row).ToArray() }, false));
@@ -63,7 +67,7 @@ internal static class RequirementInsights
         foreach (var candidate in candidates)
         {
             ct.ThrowIfCancellationRequested();
-            if (!candidate.Custom && sampled++ >= (c.RunItems.Count>0 ? 3 : 12)) continue;
+            if (!candidate.Custom && sampled++ >= (c.RunItems.Count>0 || RouteGoals.Wanted(c) ? 3 : 12)) continue;
             try
             {
                 if (candidate.Custom)
@@ -103,11 +107,11 @@ internal static class RequirementInsights
 
     private static string Slot(int slot) => slot < 0 ? "any player" : $"P{slot + 1}";
     private static SearchCriteria CustomOnly(SearchCriteria c) => c with { Relic = null, NeowRelicsWanted = [],
-        AllStar = [], Draft = [], ChestStreak = 0, ChestStreakJuzu = false, ChestTotal = 0, Act1 = null, Ancients = [], Bosses = [], Events = [], Cards = [], ShopRelicsWanted = [], ChestRelicsWanted = [] };
+        AllStar = [], Draft = [], ChestStreak = 0, ChestStreakJuzu = false, ChestTotal = 0, EliteCount = 0, GoldTotal = 0, Act1 = null, Ancients = [], Bosses = [], Events = [], Cards = [], ShopRelicsWanted = [], ChestRelicsWanted = [] };
     internal static bool AsksNothing(SearchCriteria c) =>
         c.NeowCriteria.Count == 0 && c.Act1 is null && !c.NeedsRun && c.Cards.Count == 0
         && c.ShopRelicsWanted.Count == 0 && c.Specialized.Count == 0 && c.StartingCards.Count == 0
-        && c.AllStar.Count == 0 && c.Draft.Count == 0 && c.ChestStreak == 0 && c.ChestTotal == 0;
+        && c.AllStar.Count == 0 && c.Draft.Count == 0 && c.ChestStreak == 0 && c.ChestTotal == 0 && !RouteGoals.Wanted(c);
     private static SearchOddsEstimate Basic(SearchCriteria c, CancellationToken ct) => AsksNothing(c)
         ? new("model", true, 1, 1, 1, 1, 1, 1, 0, 0, []) : SearchOddsPredictor.EstimateBasic(c, ct);
 }

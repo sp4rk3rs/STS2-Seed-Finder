@@ -348,6 +348,13 @@ public sealed record SearchCriteria
     /// </summary>
     public int ChestTotal { get; init; }
 
+    /// <summary>At least this many elites on one route through the acts searched; 0 asks nothing. See <see cref="RouteGoals"/>.</summary>
+    public int EliteCount { get; init; }
+    /// <summary>At least this much gold received by <see cref="GoldSlot"/> on that same route; 0 asks nothing.</summary>
+    public int GoldTotal { get; init; }
+    /// <summary>Whose gold <see cref="GoldTotal"/> counts, from 0.</summary>
+    public int GoldSlot { get; init; }
+
     /// <summary>
     /// A single Neow relic to require, kept because it is the shape every caller used before
     /// Neow took a list. It is folded into <see cref="NeowCriteria"/> alongside
@@ -625,7 +632,7 @@ public sealed record SearchCriteria
     /// character's, even though they do not need the run generated. Chests do not read any
     /// character pool, but they still need the party SIZE, which the context carries.
     /// </summary>
-    public bool NeedsCharacters => NeedsRun || ChestStreakJuzu || Cards.Count > 0 || ShopRelicsWanted.Count > 0
+    public bool NeedsCharacters => NeedsRun || ChestStreakJuzu || GoldTotal > 0 || Cards.Count > 0 || ShopRelicsWanted.Count > 0
                                    || NeedsNeowPayloads || NeedsNeowRelicPayloads || NeowPicks.Count > 0
                                    || Specialized.Count > 0 || Draft.Count > 0 || StartingCards.Count > 0;
 
@@ -786,7 +793,8 @@ public static class SeedSearcher
         int maxResults,
         CancellationToken cancellationToken = default,
         IEnumerable<ulong>? candidateIndices = null,
-        SearchProgress? progress = null)
+        SearchProgress? progress = null,
+        int? maxCores = null)
     {
         Validate(criteria);
 
@@ -1090,7 +1098,7 @@ public static class SeedSearcher
                 var options = new ParallelOptions
                 {
                     CancellationToken = cts.Token,
-                    MaxDegreeOfParallelism = Environment.ProcessorCount,
+                    MaxDegreeOfParallelism = maxCores ?? Environment.ProcessorCount,
                 };
 
                 void Evaluate(ulong index)
@@ -1123,6 +1131,9 @@ public static class SeedSearcher
                     if (criteria.RunItems.Count > 0 && RunSearch.Find(runSeed, criteria, run, cts.Token) is null) return;
                     if (criteria.ChestStreak > 0 && ChestStreak.Find(runSeed, criteria, cts.Token) is null) return;
                     if (criteria.ChestTotal > 0 && ChestTotal.Find(runSeed, criteria, cts.Token) is null) return;
+                    // With items wanted too, RunSearch has already held the same route to these.
+                    if (criteria.RunItems.Count == 0 && RouteGoals.Wanted(criteria)
+                        && RouteGoals.Find(runSeed, criteria, run, cts.Token) is null) return;
 
                     results.Add(new SeedHit(
                         SeedCodec.FromIndex(index, criteria.SeedLength),
@@ -1224,7 +1235,7 @@ public static class SeedSearcher
             && c.Specialized.Count == 0
             && c.AllStar.Count == 0
             && c.Draft.Count == 0
-            && c.StartingCards.Count == 0 && c.ChestStreak == 0 && c.ChestTotal == 0)
+            && c.StartingCards.Count == 0 && c.ChestStreak == 0 && c.ChestTotal == 0 && !RouteGoals.Wanted(c))
             throw new ArgumentException(
                 "Nothing to search for. Set at least one criterion: a Neow relic, the Act 1 map, "
                 + "an Ancient's offer, a boss, an event, a card reward, a shop relic, a "
@@ -1272,6 +1283,7 @@ public static class SeedSearcher
         RunSearch.Validate(c);
         ChestStreak.Validate(c);
         ChestTotal.Validate(c);
+        RouteGoals.Validate(c);
 
         foreach (var a in c.Ancients)
         {

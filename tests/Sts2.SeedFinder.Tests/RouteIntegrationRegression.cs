@@ -34,7 +34,7 @@ internal static class RouteIntegrationRegression
         // Fixed positive with both Ancient offers pinned below, legal-edge replay,
         // room-by-room state replay, and an Act-1-only negative.
         {
-            var fixture=main ? (Index:0ul,Item:"festive_popper",Row:11,Column:3,Act2:Ancient.Pael,Pick2:"PaelsTears",Act3:Ancient.Vakuu,Pick3:"MusicBox")
+            var fixture=main ? (Index:0ul,Item:"festive_popper",Row:8,Column:2,Act2:Ancient.Pael,Pick2:"PaelsTears",Act3:Ancient.Vakuu,Pick3:"MusicBox")
                 : (Index:9ul,Item:"kunai",Row:12,Column:7,Act2:Ancient.Orobas,Pick2:"RadiantPearl",Act3:Ancient.Vakuu,Pick3:"ChoicesParadox");
             ulong seed=SeedCodec.RunSeedFromIndex(fixture.Index);
             var c=basis with{RunItems=[new("relic",fixture.Item,0)],RunSearchMaxStates=250000};

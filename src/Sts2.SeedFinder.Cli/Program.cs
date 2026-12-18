@@ -692,13 +692,12 @@ internal static class Program
 
         // The GPU only ever narrows which indices get examined; the criteria chain that decides
         // a match is the same either way. Disposed with the search, since a CLI process runs one.
-        using var planner = Sts2.SeedFinder.Gpu.GpuSearchPlanner.Create();
-        bool accelerated = planner.TryPlan(criteria, opts.Start, opts.Count, CancellationToken.None,
-            out var candidates);
-        if (accelerated)
-            Console.WriteLine($"  engine        : {planner.Status.Backend} ({planner.Status.DeviceName})");
-        else if (planner.Available)
-            Console.WriteLine("  engine        : cpu (these criteria have no GPU pre-filter yet)");
+        // Started only once the search has outlived its CPU-only opening, so that an easy one
+        // neither waits for a device nor leaves one half started.
+        var gpu = new Lazy<Sts2.SeedFinder.Gpu.GpuSearchPlanner>(
+            () => Sts2.SeedFinder.Gpu.GpuSearchPlanner.CreateInBackground());
+        var search = new Sts2.SeedFinder.Gpu.StagedSearch(gpu);
+        Console.WriteLine("  engine        : cpu first, then the GPU if the search is still going");
         Console.WriteLine();
 
         var sw = Stopwatch.StartNew();
@@ -706,8 +705,7 @@ internal static class Program
         // The same numbers the search matched on, so a printed reward can never be read from a
         // different point in the stream than the one that accepted the seed.
 
-        foreach (var hit in SeedSearcher.Search(criteria, opts.Start, opts.Count, opts.MaxResults,
-                     CancellationToken.None, candidates))
+        foreach (var hit in search.Run(criteria, opts.Start, opts.Count, opts.MaxResults))
         {
             n++;
             // Which players satisfied the search, across every Neow row. Union rather than one
@@ -780,6 +778,11 @@ internal static class Program
 
         Console.WriteLine();
         Console.WriteLine($"  {n} seed(s) in {sw.Elapsed.TotalSeconds:N2}s");
+        Console.WriteLine("  ran on        : " + (search.HandedOverAt is { } at
+            ? $"{gpu.Value.Status.Backend} ({gpu.Value.Status.DeviceName}) from index {at:N0}, cpu before that"
+            : search.Declined && gpu.Value.Available ? "cpu (these criteria have no GPU pre-filter yet)"
+            : search.Declined ? $"cpu ({gpu.Value.Status.Detail})" : "cpu"));
+        if (gpu.IsValueCreated && !gpu.Value.Busy) gpu.Value.Dispose();
         if (n == 0) Console.WriteLine("  try a larger --count, or a different --start");
         Console.WriteLine();
         return n > 0 ? 0 : 2;

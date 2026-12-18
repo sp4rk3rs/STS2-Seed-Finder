@@ -296,3 +296,22 @@ input[type=checkbox], input[type=radio] { accent-color: var(--sel); }
 /* Difficulty bar: blends Silent green → Fool gold → Regent orange → Ironclad red as it fills.
    The colour (set by layout.js) and the width both ease, so it never jumps. */
 .difficulty-fill { background: var(--diff-color, #18AA30) !important; transition: width .6s ease, background-color .6s ease; }
+
+/* ---- Reordering, route totals, expected time ---- */
+.param-drag { cursor: grab; touch-action: none; user-select: none; }
+.param-grip {
+  flex: none; margin: 0 7px 0 0; padding: 0; border: 0; background: none;
+  color: var(--text-2); font: 13px/1 inherit; letter-spacing: 0; cursor: grab;
+}
+.param-drag:hover .param-grip, .param-grip:focus-visible { color: var(--accent); }
+fieldset.is-dragging { border-color: var(--accent); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); opacity: .92; }
+fieldset.is-dragging .param-drag, fieldset.is-dragging .param-grip { cursor: grabbing; }
+.criteria .unit { color: var(--text-1); font-size: 12px; }
+.criteria .panel-note { margin: 6px 0 0; color: var(--text-1); font-size: 12px; line-height: 1.4; }
+.run-item-floor { display: flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
+.run-item-floor input { width: 4.5em; }
+.expected-time { margin-bottom: 8px; font-size: 13px; color: var(--text-1); }
+.expected-time b { color: var(--text-0); }
+
+/* The explanation above it is hidden, so the list has to clear the floated title itself. */
+#runItems { clear: both; }

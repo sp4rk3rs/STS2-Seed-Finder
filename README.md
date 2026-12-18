@@ -89,8 +89,9 @@ Speeds depend heavily on the GPU and the search. Full details are in
 
 Short version here. [docs/CHANGES.md](docs/CHANGES.md) explains how each one works.
 
-- **A working, much faster GPU search** (see the benchmarks above), with a self-test that falls back
-  to the CPU on a card that gets the maths wrong.
+- **A working, much faster GPU search** (see the benchmarks above). Every search starts on the CPU
+  at once, so easy ones finish in a fraction of a second, and the GPU takes over if it is still
+  going. A self-test falls back to the CPU on a card that gets the maths wrong.
 - **Odds and planning.** Before you search: the odds per seed, seeds to the first match, how many
   seeds give a 50/95/99% chance, a difficulty bar, and which requirement makes it hardest.
 - **Saved searches with pause and resume.** Every search is saved to disk. Stop & save keeps every
@@ -112,6 +113,8 @@ Short version here. [docs/CHANGES.md](docs/CHANGES.md) explains how each one wor
 - **Easier card reward searches.** Ask for cards anywhere in a player's first three card rewards
   instead of naming the exact fight. Require every card you list or just one of them, and ask for
   two or more copies of a card.
+- **Elite and gold goals.** Find a route that meets at least N elites, collects at least N gold,
+  or both, on its own or alongside the route search.
 - **Dread mode.** A Standard/Dread switch. Dread runs are always Ascension 10, so the switch locks
   the ascension and the search options follow A10's rules.
 

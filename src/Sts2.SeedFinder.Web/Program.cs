@@ -44,7 +44,10 @@ builder.Services.AddSingleton(AssetProviderFactory.Create(builder.Configuration)
 // more than a search does, so doing it per request would make the accelerated path the slower
 // one. Create() never throws: a machine with no usable GPU gets a planner that declines every
 // search and the CPU path runs as before.
-builder.Services.AddSingleton(Sts2.SeedFinder.Gpu.GpuSearchPlanner.Create());
+//
+// Started in the background so the page is up at once. Searches run on the CPU until it is ready,
+// and the kernels most searches use are compiled before anybody asks for one.
+builder.Services.AddSingleton(Sts2.SeedFinder.Gpu.GpuSearchPlanner.CreateInBackground(WarmUp.Searches));
 
 var app = builder.Build();
 
@@ -127,7 +130,7 @@ var GameVersion = VersionOf(Query.DefaultRules);
 void ValidateRunBuild(SearchCriteria criteria)
 {
     // Only the installed branch can be checked against this machine's game.
-    if(criteria.RunItems.Count==0 && criteria.ChestStreak==0 && criteria.ChestTotal==0 || criteria.Rules.Branch!=release.Branch)return;
+    if(criteria.RunItems.Count==0 && criteria.ChestStreak==0 && criteria.ChestTotal==0 && !RouteGoals.Wanted(criteria) || criteria.Rules.Branch!=release.Branch)return;
     var current=GameInstall.ReadRelease(installDir);
     RunSearchBuildGuard.Validate(criteria,current,verified);
     if(current.Version is not null && release.Version is not null && current.Version!=release.Version)
@@ -150,7 +153,10 @@ app.MapGet("/api/run-search/catalog", (HttpContext http, IGameAssetProvider asse
     Cards = RunCardMetadata.All(rules).Where(c=>c.Pool=="Colorless" && c.Rarity is "Common" or "Uncommon" or "Rare")
         .Select(c=>new { slug=c.Slug, name=assets.TryGetCardText(c.Slug)?.Title ?? CardCatalog.Display(c.Name),
             rarity=c.Rarity, hasArt=assets.AvailableCardSlugs.Contains(c.Slug), description=assets.TryGetCardText(c.Slug)?.Description }).ToArray(),
+    Potions = RunPotionMetadata.All(rules).OrderBy(p=>p.Title)
+        .Select(p=>new { slug=p.Slug, name=p.Title, description=assets.TryGetPotionText(p.Slug)?.Description, pool=p.Pool, rarity=p.Rarity, note=p.Pool=="Shared"?p.Rarity:$"{p.Rarity}, {p.Pool} only" }).ToArray(),
     Coverage = RunSearch.Coverage,
+    MostElites = RouteGoals.MostElites, MostGold = RouteGoals.MostGold, LastFloor = RunSearch.LastFloor,
     });
 });
 var favoriteSeeds=new Lazy<FavoriteSeeds>(()=>new FavoriteSeeds(Path.Combine(searchHistory.DirectoryPath,"favorites"),
@@ -601,6 +607,7 @@ app.MapGet("/api/report", (IConfiguration config, Sts2.SeedFinder.Gpu.GpuSearchP
 {
     var profile = ProfileReader.Read(config["Saves:Directory"]);
     var repo = config["Updates:Repository"];
+    planner.WaitUntilStarted();
 
     return Results.Json(new ReportDto(
         Repository: string.IsNullOrWhiteSpace(repo) ? UpdateCheck.DefaultRepository : repo.Trim(),
@@ -845,15 +852,15 @@ app.MapGet("/api/search", async (HttpContext http, IConfiguration config) =>
     // same set. Reported to the client so the UI can say which engine ran.
     var planner = app.Services.GetRequiredService<Sts2.SeedFinder.Gpu.GpuSearchPlanner>();
     var progress = new SearchProgress();
-    bool accelerated = planner.TryPlan(criteria, start, count, ct, out var candidates, progress);
+    var search = new Sts2.SeedFinder.Gpu.StagedSearch(new Lazy<Sts2.SeedFinder.Gpu.GpuSearchPlanner>(planner));
 
     await Send("start", new
     {
         start,
         count,
         results = max,
-        engine = accelerated ? planner.Status.Backend.ToLowerInvariant() : "cpu",
-        device = accelerated ? planner.Status.DeviceName : null,
+        engine = "cpu",   // what every search starts on; "done" says what it ended on
+        device = (string?)null,
     });
 
     int found = 0;
@@ -876,7 +883,7 @@ app.MapGet("/api/search", async (HttpContext http, IConfiguration config) =>
 
     try
     {
-        foreach (var hit in SeedSearcher.Search(criteria, start, count, max, ct, candidates, progress))
+        foreach (var hit in search.Run(criteria, start, count, max, ct, progress))
         {
             if (ct.IsCancellationRequested) break;
             found++;
@@ -902,6 +909,8 @@ app.MapGet("/api/search", async (HttpContext http, IConfiguration config) =>
             found,
             seconds = sw.Elapsed.TotalSeconds,
             scanned = progress.Scanned,
+            engine = search.HandedOverAt is null ? "cpu" : planner.Status.Backend.ToLowerInvariant(),
+            device = search.HandedOverAt is null ? null : planner.Status.DeviceName,
         });
 
     // Awaited rather than just cancelled, so the timer cannot still be mid-write when the final

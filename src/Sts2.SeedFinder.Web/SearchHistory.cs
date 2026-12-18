@@ -40,7 +40,7 @@ public sealed record SavedSearch
 /// </summary>
 public sealed class SearchHistory
 {
-    public const string CurrentPredictorRevision="run-source-preview-9-branches-chest-streak";
+    public const string CurrentPredictorRevision="run-source-preview-10-chest-gold";
     private sealed class Job(SavedSearch data)
     {
         public readonly object Gate = new();
@@ -120,8 +120,44 @@ public sealed class SearchHistory
     {
         var d = Read(id);
         return new { summary = Summary(d), d.UiState, d.ResultsPerRun, count = d.ScanCount.ToString(),
-            estimate = Find(id).Estimate.Value,
+            estimate = WithSpeed(Find(id).Estimate.Value, d.Criteria, d),
             observation = SearchPlanning.Observe(d.Next - d.Start, d.Seeds.Length, Find(id).Estimate.Value) };
+    }
+
+    /// <summary>Which kinds of requirement a search has. Searches asking for the same kinds run at about the same speed.</summary>
+    private static HashSet<string> Shape(SearchCriteria c)
+    {
+        var shape = new HashSet<string>();
+        void Has(string kind, bool present) { if (present) shape.Add(kind); }
+        Has("items", c.RunItems.Count > 0); Has("streak", c.ChestStreak > 0); Has("total", c.ChestTotal > 0);
+        Has("elites", c.EliteCount > 0); Has("gold", c.GoldTotal > 0);
+        Has("act1", c.Act1 is not null); Has("neow", c.NeowCriteria.Count > 0); Has("payload", c.NeedsNeowPayloads || c.NeedsNeowRelicPayloads);
+        Has("ancients", c.Ancients.Count > 0); Has("bosses", c.Bosses.Count > 0); Has("events", c.Events.Count > 0);
+        Has("cards", c.Cards.Count > 0); Has("shops", c.ShopRelicsWanted.Count > 0); Has("chests", c.ChestRelicsWanted.Count > 0);
+        Has("starting", c.StartingCards.Count > 0); Has("specialized", c.Specialized.Count > 0); Has("allstar", c.AllStar.Count > 0);
+        Has("draft", c.Draft.Count > 0); Has("coop", c.PlayerCount > 1);
+        return shape;
+    }
+    private static bool OnRoute(string kind) => kind is "items" or "streak" or "total" or "elites" or "gold";
+
+    /// <summary>
+    /// The speed to expect on this computer: this search's own once it has run, otherwise the saved
+    /// search most like it, otherwise how fast the estimate's own sample went. Route searches run
+    /// thousands of times slower than the rest, so the two are never compared.
+    /// </summary>
+    public SearchOddsEstimate WithSpeed(SearchOddsEstimate estimate, SearchCriteria criteria, SavedSearch? own = null)
+    {
+        static double? Speed(SavedSearch d) => d.Seconds >= 1 && d.Next > d.Start ? (d.Next - d.Start) / d.Seconds : null;
+        if (own is not null && Speed(own) is { } measured) return estimate with { SeedsPerSecond = measured };
+        var shape = Shape(criteria); var route = shape.Where(OnRoute).ToHashSet();
+        SavedSearch[] saved;
+        lock (_gate) saved = _jobs.Values.Select(j => j.Data).ToArray();
+        var best = saved.Where(d => Speed(d) is not null)
+            .Select(d => (Data: d, Shape: Shape(d.Criteria)))
+            .Where(x => route.SetEquals(x.Shape.Where(OnRoute)))
+            .OrderByDescending(x => x.Shape.Intersect(shape).Count() / (double)Math.Max(1, x.Shape.Union(shape).Count()))
+            .ThenByDescending(x => x.Data.Updated).Select(x => x.Data).FirstOrDefault();
+        return best is null ? estimate : estimate with { SeedsPerSecond = Speed(best) };
     }
 
     public bool IsRunning
@@ -204,7 +240,7 @@ public sealed class SearchHistory
         {
             if (job.Worker?.IsCompleted != false) return;
             job.PauseRequested = true;
-            if(job.Data.Criteria.RunItems.Count>0 || job.Data.Criteria.ChestStreak>0 || job.Data.Criteria.ChestTotal>0) job.Stop?.Cancel();
+            if(job.Data.Criteria.RunItems.Count>0 || job.Data.Criteria.ChestStreak>0 || job.Data.Criteria.ChestTotal>0 || RouteGoals.Wanted(job.Data.Criteria)) job.Stop?.Cancel();
             job.Data = job.Data with { Status = "stopping" };
         }
     }
@@ -234,6 +270,8 @@ public sealed class SearchHistory
     private void Run(Job job)
     {
         ulong batchSize = (ulong)Math.Min(256, job.Data.ResultsPerRun);
+        // This run's own pace. The saved totals may be from a GPU that is not ready this time.
+        double ranFor = 0; ulong ranSeeds = 0; int ranFound = 0;
         try
         {
             while (true)
@@ -251,11 +289,17 @@ public sealed class SearchHistory
                 ulong span = Math.Min(batchSize, d.End - d.Next);
                 ValidateRunCompatibility?.Invoke(d.Criteria);
                 var watch = Stopwatch.StartNew();
-                bool accelerated = _planner.TryPlan(d.Criteria, d.Next, span, CancellationToken.None, out var candidates);
+                // The CPU opens every search and keeps it until the GPU is ready. An easy one is over
+                // before a kernel could have been compiled; any other moves over between two batches.
+                var (plan, cores) = StagedSearch.Next(_planner, d.Criteria, d.Next, span, d.Seconds,
+                    StagedSearch.SecondsLeft(ranFor, ranSeeds, ranFound, d.End - d.Next, d.Target - d.Seeds.Length),
+                    CancellationToken.None, null, out var candidates);
+                bool accelerated = plan == GpuPlan.Ready;
                 var hits = SeedSearcher.Search(d.Criteria, d.Next, span, int.MaxValue,
-                    cancellationToken: job.Stop!.Token, candidateIndices: candidates).Select(h => h.Seed).Order(StringComparer.Ordinal).ToArray();
+                    cancellationToken: job.Stop!.Token, candidateIndices: candidates, maxCores: cores).Select(h => h.Seed).Order(StringComparer.Ordinal).ToArray();
                 job.Stop.Token.ThrowIfCancellationRequested();
                 double seconds = watch.Elapsed.TotalSeconds;
+                ranFor += seconds; ranSeeds += span; ranFound += hits.Length;
                 lock (job.Gate)
                 {
                     int found = d.Seeds.Length + hits.Length;
@@ -369,7 +413,7 @@ public static class SearchHistoryApi
                 var (criteria, _, _) = Query.BuildCriteria(q, config["Saves:Directory"]);
                 history.ValidateRunCompatibility?.Invoke(criteria);
                 var estimate = await Task.Run(() => SearchOddsPredictor.Estimate(criteria, ct), ct);
-                return Results.Json(estimate);
+                return Results.Json(history.WithSpeed(estimate, criteria));
             }
             catch (Exception ex) when (ex is ArgumentException or OverflowException)
             { return Results.BadRequest(new { error = ex.Message }); }

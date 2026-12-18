@@ -19,4 +19,6 @@
   <ItemGroup><EmbeddedResource Include="Acts/RunRelicData.Beta.json" LogicalName="RunRelicData.Beta.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Cards/RunDeckData.Main.json" LogicalName="RunDeckData.Main.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Cards/RunDeckData.Beta.json" LogicalName="RunDeckData.Beta.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Cards/RunPotionData.Main.json" LogicalName="RunPotionData.Main.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Cards/RunPotionData.Beta.json" LogicalName="RunPotionData.Beta.json" /></ItemGroup>
 </Project>

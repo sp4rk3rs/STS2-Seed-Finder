@@ -11,6 +11,8 @@ public sealed class CombatRewardState
     public float PotionOdds = CardRewardGenerator.BasePotionRewardOdds;
     public int Draws => Random.Counter;
     public int LastGold { get; internal set; }
+    /// <summary>The potion the last fight dropped, or null when it dropped none.</summary>
+    public RunPotionMetadata? LastPotion { get; internal set; }
 
     public CombatRewardState(ulong seed, int slot, int priorDraws)
     {
@@ -19,7 +21,7 @@ public sealed class CombatRewardState
         for (int i = 0; i < priorDraws; i++) Random.NextFloat();
     }
 
-    public CombatRewardState Clone() => new(Random.Clone(), RarityOffset, PotionOdds) {LastGold=LastGold};
+    public CombatRewardState Clone() => new(Random.Clone(), RarityOffset, PotionOdds) {LastGold=LastGold,LastPotion=LastPotion};
     private CombatRewardState(Rng random, float rarity, float potion)
     { Random = random; RarityOffset = rarity; PotionOdds = potion; }
 

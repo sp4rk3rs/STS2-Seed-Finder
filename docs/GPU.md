@@ -17,6 +17,19 @@ examined. Every candidate still goes through the whole CPU criteria chain, so an
 search returns the same set. A GPU is never required to build or run; `STS2_GPU=off` disables
 it, `cuda`/`opencl`/`cpu` force a backend.
 
+**No search waits for the GPU.** Finding a device takes about 3 s and compiling a search's kernels
+another 4 to 8, while a common match turns up on the CPU in milliseconds. So every search opens on
+the CPU (`StagedSearch` for the CLI and `/api/search`, the batch loop in `SearchHistory` for saved
+searches) and moves over at a batch boundary once `GpuSearchPlanner.PlanNow` says the kernels are
+there. The range is cut at that point, so each seed is still examined once. A search that its own
+pace says will end sooner than a warm-up takes never starts one. The web app prepares the device and
+the commonest kernels (`WarmUp.Searches`) in the background as it starts.
+
+Two things to keep: while kernels compile the search is held to two cores, because on every core it
+made the compile three times slower; and nothing may dispose the device under a compile, which is
+why the CLI exits without disposing a planner that is still `Busy`. `TryPlan` is the blocking form,
+for the verifiers. The tests' `--handover` checks the cut, `--startup` and `--warm` time it.
+
 Ported so far, all fused into one pass (`SeedFilter`) and ordered cheapest-first: **acts**,
 **Neow (both branches)**, **card rewards**, the **three modifier payloads** (Specialized, All
 Star, Draft), **all five Neow card payloads**, the **Neow relic payloads** (capsules and Neow's Bones) and

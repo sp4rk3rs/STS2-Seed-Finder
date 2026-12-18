@@ -79,7 +79,7 @@ public static class CardRewardGenerator
         int maximum=room==Map.MapPointType.Boss?100:room==Map.MapPointType.Elite?45:20;
         if(ascension>=3) {minimum=(int)(minimum*.75);maximum=(int)(maximum*.75);}
         state.LastGold=rng.NextInt(minimum,maximum+1);
-        if (potion) { rng.NextFloat(); rng.NextFloat(); }
+        state.LastPotion = potion ? RunPotionMetadata.Roll(rng, RunPotionMetadata.For(rules, character, unlocks)) : null;
         var pool = PoolFor(rules, character, unlocks, multiplayer);
         var index = PoolIndex.For(pool);
         Span<int> taken = stackalloc int[3];

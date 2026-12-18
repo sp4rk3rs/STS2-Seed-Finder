@@ -1,0 +1,428 @@
+[
+  {
+    "Pool": "Defect",
+    "Name": "FocusPotion",
+    "Rarity": "Common",
+    "Epochs": [
+      "Defect4Epoch"
+    ]
+  },
+  {
+    "Pool": "Defect",
+    "Name": "EssenceOfDarkness",
+    "Rarity": "Rare",
+    "Epochs": [
+      "Defect4Epoch"
+    ]
+  },
+  {
+    "Pool": "Defect",
+    "Name": "PotionOfCapacity",
+    "Rarity": "Uncommon",
+    "Epochs": [
+      "Defect4Epoch"
+    ]
+  },
+  {
+    "Pool": "Fool",
+    "Name": "PrecisionPotion",
+    "Rarity": "Common",
+    "Epochs": [
+      "Fool4Epoch"
+    ]
+  },
+  {
+    "Pool": "Fool",
+    "Name": "BottledSong",
+    "Rarity": "Uncommon",
+    "Epochs": [
+      "Fool4Epoch"
+    ]
+  },
+  {
+    "Pool": "Fool",
+    "Name": "CrystallineEuphoria",
+    "Rarity": "Rare",
+    "Epochs": [
+      "Fool4Epoch"
+    ]
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "BloodPotion",
+    "Rarity": "Common",
+    "Epochs": [
+      "Ironclad4Epoch"
+    ]
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "SoldiersStew",
+    "Rarity": "Rare",
+    "Epochs": [
+      "Ironclad4Epoch"
+    ]
+  },
+  {
+    "Pool": "Ironclad",
+    "Name": "Ashwater",
+    "Rarity": "Uncommon",
+    "Epochs": [
+      "Ironclad4Epoch"
+    ]
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "PotionOfDoom",
+    "Rarity": "Common",
+    "Epochs": [
+      "Necrobinder4Epoch"
+    ]
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "PotOfGhouls",
+    "Rarity": "Rare",
+    "Epochs": [
+      "Necrobinder4Epoch"
+    ]
+  },
+  {
+    "Pool": "Necrobinder",
+    "Name": "BoneBrew",
+    "Rarity": "Uncommon",
+    "Epochs": [
+      "Necrobinder4Epoch"
+    ]
+  },
+  {
+    "Pool": "Regent",
+    "Name": "StarPotion",
+    "Rarity": "Common",
+    "Epochs": [
+      "Regent4Epoch"
+    ]
+  },
+  {
+    "Pool": "Regent",
+    "Name": "CosmicConcoction",
+    "Rarity": "Rare",
+    "Epochs": [
+      "Regent4Epoch"
+    ]
+  },
+  {
+    "Pool": "Regent",
+    "Name": "KingsCourage",
+    "Rarity": "Uncommon",
+    "Epochs": [
+      "Regent4Epoch"
+    ]
+  },
+  {
+    "Pool": "Shared",
+    "Name": "AttackPotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "BeetleJuice",
+    "Rarity": "Rare",
+    "Epochs": [
+      "Potion1Epoch"
+    ]
+  },
+  {
+    "Pool": "Shared",
+    "Name": "BlessingOfTheForge",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "BlockPotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "BottledPotential",
+    "Rarity": "Rare",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "Clarity",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "ColorlessPotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "CureAll",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "DexterityPotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "DistilledChaos",
+    "Rarity": "Rare",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "DropletOfPrecognition",
+    "Rarity": "Rare",
+    "Epochs": [
+      "Potion1Epoch"
+    ]
+  },
+  {
+    "Pool": "Shared",
+    "Name": "Duplicator",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "EnergyPotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "EntropicBrew",
+    "Rarity": "Rare",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "ExplosiveAmpoule",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "FairyInABottle",
+    "Rarity": "Rare",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "FirePotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "FlexPotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "Fortifier",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "FruitJuice",
+    "Rarity": "Rare",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "FyshOil",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "GamblersBrew",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "GigantificationPotion",
+    "Rarity": "Rare",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "HeartOfIron",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "LiquidBronze",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "LiquidMemories",
+    "Rarity": "Rare",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "LuckyTonic",
+    "Rarity": "Rare",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "MazalethsGift",
+    "Rarity": "Rare",
+    "Epochs": [
+      "Potion1Epoch"
+    ]
+  },
+  {
+    "Pool": "Shared",
+    "Name": "OrobicAcid",
+    "Rarity": "Rare",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "PotionOfBinding",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "PowderedDemise",
+    "Rarity": "Uncommon",
+    "Epochs": [
+      "Potion2Epoch"
+    ]
+  },
+  {
+    "Pool": "Shared",
+    "Name": "PowerPotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "RadiantTincture",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "RegenPotion",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "ShacklingPotion",
+    "Rarity": "Rare",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "ShipInABottle",
+    "Rarity": "Rare",
+    "Epochs": [
+      "Potion2Epoch"
+    ]
+  },
+  {
+    "Pool": "Shared",
+    "Name": "SkillPotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "SneckoOil",
+    "Rarity": "Rare",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "SpeedPotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "StableSerum",
+    "Rarity": "Uncommon",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "StrengthPotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "SwiftPotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "TouchOfInsanity",
+    "Rarity": "Uncommon",
+    "Epochs": [
+      "Potion2Epoch"
+    ]
+  },
+  {
+    "Pool": "Shared",
+    "Name": "VulnerablePotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Shared",
+    "Name": "WeakPotion",
+    "Rarity": "Common",
+    "Epochs": []
+  },
+  {
+    "Pool": "Silent",
+    "Name": "PoisonPotion",
+    "Rarity": "Common",
+    "Epochs": [
+      "Silent4Epoch"
+    ]
+  },
+  {
+    "Pool": "Silent",
+    "Name": "GhostInAJar",
+    "Rarity": "Rare",
+    "Epochs": [
+      "Silent4Epoch"
+    ]
+  },
+  {
+    "Pool": "Silent",
+    "Name": "CunningPotion",
+    "Rarity": "Uncommon",
+    "Epochs": [
+      "Silent4Epoch"
+    ]
+  }
+]

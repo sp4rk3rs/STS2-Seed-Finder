@@ -7,15 +7,30 @@ using Sts2.SeedFinder.Core.Neow;
 
 namespace Sts2.SeedFinder.Core;
 
-/// <summary>A card or relic to obtain, without assigning its source. Slot -1 means any player.</summary>
-public sealed record RunItemCriterion(string Kind, string Item, int Slot = -1);
+/// <summary>
+/// A card, relic or potion to obtain, without assigning its source. Slot -1 means any player.
+/// <paramref name="ByFloor"/> is the last floor it may turn up on, counted through the whole run the
+/// way the game's floor counter does; 0 sets no limit. A potion may be <see cref="AnyPotion"/>.
+/// </summary>
+public sealed record RunItemCriterion(string Kind, string Item, int Slot = -1, int ByFloor = 0)
+{
+    public const string AnyPotion = "any";
+    /// <summary>Whether this is the item asked for, its floor aside.</summary>
+    public bool Is(string kind, string item, int slot) => Kind == kind && (Item == item || kind == "potion" && Item == AnyPotion)
+        && (Slot < 0 || Slot == slot);
+}
 public sealed record RunItemSource(string Kind, string Item, string Name, string[] Sources);
 public sealed record RunOccurrence(string Kind, string Item, int Slot, string Source, int Act,
     int Row, int Column, string Instruction, string? Condition = null, int? GoldCost = null,bool Upgraded=false);
 public sealed record RunRouteStep(int Act, int Row, int Column, string Room,bool FromUnknown=false);
 public sealed record RunSearchWitness(RunOccurrence[] Matches, RunRouteStep[] Route,
     string[] Instructions, string[] Coverage, int[] PriorDraws, RunGoldBudget[]? GoldBudget = null,RunDeckCheck[]? DeckChecks=null,
-    RunRelicRule[]? RelicRules=null);
+    RunRelicRule[]? RelicRules=null)
+{
+    /// <summary>What each player takes at Neow on this route, where the route says.</summary>
+    internal IReadOnlyDictionary<int,string>? NeowPicks { get; init; }
+    internal string? Pick(int slot) => NeowPicks?.GetValueOrDefault(slot);
+}
 
 /// <summary>
 /// A deliberately explicit coverage boundary. Unsupported event and inventory effects must never
@@ -29,13 +44,15 @@ public static class RunSearch
         "Normal, elite and boss card rewards, elite relics, full shop cards and relics, and chests through the selected act. Enable non-event ? rooms to include predicted fights, shops and treasure with tracked odds and shop blacklists. Event outcomes are excluded. The final act's bosses give no ordinary reward set.",
         "Shared-bag removals caused by elite rewards and merchant stock are carried forward. Ten audited combat-only elite relics may be taken or skipped when marked Optional. Those same relics can be claimed from chests with concrete ownership and bag-state branches; follow the exact chest take/skip rules. Other unrelated relics are skipped; rest sites are used only to rest.",
         "Draft, Insanity and Specialized starting cards when their modifier is enabled.",
+        "Potions dropped by normal, elite and boss fights: whether one drops and which. Potions sold in shops, given by relics or events, or forced by White Beast Statue are not searched. Two potion rows need two separate drops.",
+        "A floor limit counts floors through the whole run, as the game does: Neow is floor 1, and an item counts only if it can be had on or before that floor.",
         "Later-act routes require the specified neutral Ancient picks and deck conditions. Passive target chest ownership and unclaimed-relic shuffles are carried forward.",
         "Shop acquisitions require a checked gold budget: starting gold, supported Neow effects, required Old Coin acquisitions (including automatically selected funding), combat gold at the selected ascension, and earlier purchases. Old Coin pays only its actual recipient at acquisition. Collect every combat gold reward, defeat enemies before they escape, and make no unlisted purchases or gold-generating actions.",
         "Ancient deck predicates are checked for Standard, Draft, Insanity and Specialized under the concrete Neow/Draft and required card choices. Not yet covered: event outcomes or their HP/inventory eligibility, Kaleidoscope's cards, capsule/Bones payloads, rerolls/restocking, exhausted-deque refresh, broad relic effects or combat survival. A miss applies only to these covered sources and policies."
     ];
 
     /// <summary>Other modifiers' effects on rooms, rewards or gold are not modelled along a route.</summary>
-    private static bool SupportsModifier(RunModifier modifier) =>
+    internal static bool SupportsModifier(RunModifier modifier) =>
         modifier is RunModifier.Specialized or RunModifier.Draft or RunModifier.Insanity;
 
     private static RunItemSource[] BuildRelics(GameRules rules)
@@ -64,6 +81,20 @@ public static class RunSearch
     public static IReadOnlyList<RunItemSource> RelicCatalog(GameRules rules) =>
         (rules.Branch == GameBranch.Main ? MainRelics : BetaRelics).Value;
 
+    /// <summary>The last floor a run can have: the final boss at ascension 10, or 0 for "no limit".</summary>
+    public const int LastFloor=49;
+
+    /// <summary>
+    /// Floors finished before an act begins. Each act runs from its Ancient on row 0 to its boss one row
+    /// past the rooms the act defines, so a room's floor is this plus its row plus one.
+    /// </summary>
+    internal static int FloorsBefore(IEnumerable<ActDefinition> acts,int act,bool multiplayer)=>
+        acts.Take(act).Sum(a=>a.GetNumberOfRooms(multiplayer)+2);
+
+    /// <summary>Neow relics whose effects leave every later covered prediction as it is.</summary>
+    internal static bool SafeNeow(GameRules rules,string slug) => slug is not ("small_capsule" or "large_capsule" or "neows_bones")
+        && RunRelicMetadata.Find(rules,slug)?.HasPersistentRewardChanges==false;
+
     public static void Validate(SearchCriteria c)
     {
         if (c.RunItems.Count == 0) return;
@@ -77,6 +108,7 @@ public static class RunSearch
         {
             if (want.Slot < -1 || want.Slot >= c.PlayerCount)
                 throw new ArgumentException("Run-source player must be 'any' or a player in this lobby.");
+            if (want.ByFloor is < 0 or > LastFloor) throw new ArgumentException($"A floor limit must be between 1 and {LastFloor}.");
             if (want.Kind == "relic")
             {
                 if (!RelicCatalog(c.Rules).Any(r => r.Item == want.Item))
@@ -91,7 +123,16 @@ public static class RunSearch
                 if (c.ModifierRewardDraws() is null)
                     throw new ArgumentException("Run-source cards cannot be predicted after a modifier with an unknown reward draw count.");
             }
-            else throw new ArgumentException("Run-source item kind must be 'card' or 'relic'.");
+            else if (want.Kind == "potion")
+            {
+                var slots = want.Slot < 0 ? Enumerable.Range(0, c.PlayerCount) : [want.Slot];
+                if (want.Item != RunItemCriterion.AnyPotion
+                    && !slots.Any(s => RunPotionMetadata.For(c.Rules,c.Characters[s],c.UnlocksFor(s)).Any(p => p.Slug == want.Item)))
+                    throw new ArgumentException($"Potion '{want.Item}' cannot drop for the selected player. It may belong to another character or still be locked.");
+                if (c.ModifierRewardDraws() is null)
+                    throw new ArgumentException("Potion drops cannot be predicted after a modifier with an unknown reward draw count.");
+            }
+            else throw new ArgumentException("Run-source item kind must be 'card', 'relic' or 'potion'.");
         }
     }
 
@@ -134,6 +175,8 @@ public static class RunSearch
     /// </summary>
     public static RunSearchWitness? Find(ulong seed, SearchCriteria c, GeneratedRun? generated = null, CancellationToken cancellationToken = default)
         => Find(seed,c,generated,cancellationToken,null);
+    /// <summary>Whether a route has to reach totals as well as items.</summary>
+    private static bool Goals(SearchCriteria c)=>RouteGoals.Wanted(c);
     /// <param name="then">
     /// When given, a route that gets the items is only accepted if this accepts the rest of the run
     /// from the room that completed them, and its answer is returned.
@@ -161,8 +204,11 @@ public static class RunSearch
                 if (n.HasPayload) baseChoices[$"neow:{slot}"] = n.Relic.Slug;
         }
 
-        bool Wanted(string kind, string item, int slot) => c.RunItems.Any(w =>
-            w.Kind == kind && w.Item == item && (w.Slot < 0 || w.Slot == slot));
+        bool Wanted(string kind, string item, int slot) => c.RunItems.Any(w => w.Is(kind,item,slot));
+        bool limited=c.RunItems.Any(w=>w.ByFloor>0);
+        var floorsBefore=Enumerable.Range(0,3).Select(act=>limited?FloorsBefore(run.Acts.Select(a=>a.Act),act,c.IsMultiplayer):0).ToArray();
+        int Floor(int act,int row)=>floorsBefore[act-1]+row+1;
+        bool Satisfies(RunItemCriterion w,RunOccurrence o)=>w.Is(o.Kind,o.Item,o.Slot) && (w.ByFloor==0 || Floor(o.Act,o.Row)<=w.ByFloor);
         void Add(List<Candidate> to, string kind, string item, int slot, string source, int act,
             int row, int col, string instruction, string? condition = null,
             params (string Key, string Value)[] choices)
@@ -178,8 +224,7 @@ public static class RunSearch
             int slot=int.Parse(pick.Key[5..]);
             if(slot>=offers.Length || !new[]{offers[slot].Curse,offers[slot].Positive1,offers[slot].Positive2}.Any(r=>r.Slug==pick.Value)) return null;
         }
-        bool SafeNeow(string slug) => slug is not ("small_capsule" or "large_capsule" or "neows_bones")
-            && RunRelicMetadata.Find(c.Rules,slug)?.HasPersistentRewardChanges==false;
+        bool SafeNeow(string slug) => RunSearch.SafeNeow(c.Rules,slug);
         for (int slot = 0; slot < offers.Length; slot++)
         {
             var o = offers[slot];
@@ -258,8 +303,7 @@ public static class RunSearch
             var all = globals.Where(x => x.Occurrence.Act == 1 || path.Any(p =>
                 p.Act == x.Occurrence.Act && p.Point.PointType == MapPointType.Ancient))
                 .Concat(local).ToArray();
-            var options = c.RunItems.Select(w => all.Where(x => x.Occurrence.Kind == w.Kind
-                && x.Occurrence.Item == w.Item && (w.Slot < 0 || x.Occurrence.Slot == w.Slot)).ToArray())
+            var options = c.RunItems.Select(w => all.Where(x => Satisfies(w,x.Occurrence)).ToArray())
                 .OrderBy(a => a.Length).ToArray();
             if (options.Any(a => a.Length == 0)) return null;
             var chosen = new List<Candidate>();
@@ -379,6 +423,8 @@ public static class RunSearch
                 foreach (var option in options[i])
                 {
                     if (option.Choices.Any(k => choices.TryGetValue(k.Key, out var value) && value != k.Value)) continue;
+                    // A fight drops one potion, so a second potion row needs a second drop.
+                    if (option.Occurrence.Kind=="potion" && chosen.Contains(option)) continue;
                     var added = option.Choices.Where(k => !choices.ContainsKey(k.Key)).Select(k => k.Key).ToArray();
                     foreach (var pair in option.Choices) choices[pair.Key] = pair.Value;
                     chosen.Add(option);
@@ -389,6 +435,7 @@ public static class RunSearch
                 return false;
             }
             if (!Assign(0)) return null;
+            var picks=EffectiveNeowPicks();
             var instructions = new List<string>
             {
                 $"Lobby in join order: {string.Join(", ",c.Characters.Select((character,index)=>$"P{index+1} {character}"))}. Ascension {c.Ascension}. Modifiers: {(c.Modifiers.Count==0?"none":string.Join(", ",c.Modifiers.Select(RunModifiers.Display)))}.",
@@ -439,11 +486,12 @@ public static class RunSearch
                 (relicRules ?? []).Select(rule=>chosen.Any(x=>x.Occurrence.Kind=="relic" && x.Occurrence.Source=="Elite combat"
                     && x.Occurrence.Item==rule.Item && x.Occurrence.Slot==rule.Slot && x.Occurrence.Act==rule.Act
                     && x.Occurrence.Row==rule.Row && x.Occurrence.Column==rule.Column)
-                    ?rule with{Disposition="Required",Reason="Required by the selected acquisition route."}:rule).ToArray());
+                    ?rule with{Disposition="Required",Reason="Required by the selected acquisition route."}:rule).ToArray())
+                {NeowPicks=picks};
         }
 
         var direct = Resolve([], [],[]);
-        if (direct is not null) return direct;
+        if (direct is not null && !Goals(c)) return direct;
         bool HasLocalSource(RunItemCriterion want) => want.Kind=="card" || RelicCatalog(c.Rules).First(r=>r.Item==want.Item)
             .Sources.Any(s=>s is "Shop" or "Chest" or "Elite combat" or "Third shop slot");
         // An absent Neow/Ancient-only offer cannot be rescued by a map walk.
@@ -451,12 +499,13 @@ public static class RunSearch
         foreach(var want in c.RunItems.Where(w=>w.Kind=="relic"))
         {
             bool local=HasLocalSource(want);
-            if(!local && !globals.Any(x=>x.Occurrence.Kind==want.Kind && x.Occurrence.Item==want.Item
-                && (want.Slot<0 || x.Occurrence.Slot==want.Slot))) return null;
+            if(!local && !globals.Any(x=>Satisfies(want,x.Occurrence))) return null;
         }
         // A relic that only a shop's third slot sells turns up at one shop visit and no other, fixed by
         // the player's bag. Any route without that many shops left can be dropped where it stands.
         var shopOnly=c.RunItems.Where(w=>w.Kind=="relic" && RelicCatalog(c.Rules).First(r=>r.Item==w.Item).Sources.All(s=>s is "Third shop slot")).ToArray();
+        // What could be obtained without meeting it in a room. Anything else has to have turned up.
+        var withoutRoom=c.RunItems.Select(w=>globals.Any(x=>Satisfies(w,x.Occurrence))).ToArray();
         var bags=RouteRewardState.Bags(seed,c);
         // Without ? rooms that is settled before any map is drawn, since no act is given more shops
         // than its target, and repairs only ever bring it back up to that.
@@ -473,8 +522,22 @@ public static class RunSearch
         var shopsAhead=shopOnly.Length==0 ? [] : maps.Select(m=>ShopsAhead(m,c.RunSearchUnknownRooms)).ToArray();
         var shopsInLaterActs=new int[maps.Length];
         for(int act=shopsAhead.Length-2;act>=0;act--) shopsInLaterActs[act]=shopsInLaterActs[act+1]+shopsAhead[act+1][maps[act+1].StartingMapPoint];
+        if(Goals(c) && then is null) then=(found,act,point,state)=>RouteGoals.Continue(seed,c,run,maps,found,act,point,state,cancellationToken);
+        if(direct is not null && then is not null
+            && RouteGoals.Continue(seed,c,run,maps,direct,0,null,null,cancellationToken) is { } started) return started;
+        var elitesAhead=c.EliteCount>0 ? RouteGoals.ElitesAhead(maps) : [];
+        var elitesLater=c.EliteCount>0 ? RouteGoals.Later(maps,elitesAhead) : [];
         bool Hopeless(RouteRewardState state,int act,MapPoint point)
         {
+            if(c.EliteCount>0 && state.Elites+elitesAhead[act][point]+elitesLater[act]<c.EliteCount) return true;
+            // The next room is a floor further on, so a limit already reached has to have been met.
+            if(limited && point.Coord.Row>0)
+                for(int i=0;i<c.RunItems.Count;i++)
+                {
+                    var want=c.RunItems[i];
+                    if(want.ByFloor>0 && !withoutRoom[i] && Floor(act+1,point.Coord.Row)>=want.ByFloor
+                        && !state.Occurrences.Exists(o=>Satisfies(want,o))) return true;
+                }
             foreach(var want in shopOnly)
             {
                 // Already on the route. Alone, it has just been found unaffordable there, and
@@ -488,14 +551,12 @@ public static class RunSearch
             }
             return false;
         }
-        // What could be obtained without meeting it in a room. Anything else has to have turned up.
-        var withoutRoom=c.RunItems.Select(w=>globals.Any(x=>x.Occurrence.Kind==w.Kind && x.Occurrence.Item==w.Item && (w.Slot<0 || x.Occurrence.Slot==w.Slot))).ToArray();
         bool CouldResolve(RouteRewardState state)
         {
             for(int i=0;i<withoutRoom.Length;i++)
             {
                 var want=c.RunItems[i];
-                if(!withoutRoom[i] && !state.Occurrences.Exists(o=>o.Kind==want.Kind && o.Item==want.Item && (want.Slot<0 || o.Slot==want.Slot))) return false;
+                if(!withoutRoom[i] && !state.Occurrences.Exists(o=>Satisfies(want,o))) return false;
             }
             return true;
         }
@@ -524,8 +585,20 @@ public static class RunSearch
                 if(scenario.Pick is not null) picks.RemoveAt(picks.Count-1);
             }
         }
+        // With no Neow relic that fits a scenario's draws and leaves later rewards alone, every route
+        // in it would be turned down one by one at the end. That is settled before walking any.
+        bool NeowFits(int slot,int prior)
+        {
+            if(c.Modifiers.Count>0) return true;
+            if(baseChoices.TryGetValue($"neow:{slot}",out var pinned)) return SafeNeow(pinned);
+            return new[]{offers[slot].Curse,offers[slot].Positive1,offers[slot].Positive2}.Any(r=>SafeNeow(r.Slug)
+                && (CardRewardGenerator.NeowRewardDrawCost(r.Slug,c.Characters[slot])==prior
+                    || NeowRunPayload.Supports(r.Slug) && NeowRunPayload.Generate(c.Rules,seed,slot,c.Characters[slot],r.Slug,
+                        c.UnlocksFor(slot),c.IsMultiplayer,c.Ascension).Draws==prior));
+        }
         foreach(var scenario in Scenarios(0,new int[c.PlayerCount],[]))
         {
+            if(!Enumerable.Range(0,c.PlayerCount).All(slot=>NeowFits(slot,scenario.Priors[slot]))) continue;
             var initial=new RouteRewardState(seed,c,scenario.Priors,bags);
             if(Hopeless(initial,0,maps[0].StartingMapPoint)) continue;
             var stack=new Stack<(int Act,MapPoint Point,PathNode? Path,RouteRewardState State)>(
@@ -536,7 +609,8 @@ public static class RunSearch
             var seen=new Dictionary<(int,MapPoint,RouteKey),List<int[]>>();
             bool Repeats(int act,MapPoint point,RouteRewardState state)
             {
-                var gold=state.Gold; var key=(act,point,state.Key);
+                // Elites met count the same way: more of them can only help.
+                int[] gold=c.EliteCount>0 ? [..state.Gold,state.Elites] : state.Gold; var key=(act,point,state.Key);
                 if(!seen.TryGetValue(key,out var tried)) { seen[key]=[gold]; return false; }
                 foreach(var richer in tried)
                 {

@@ -12,7 +12,10 @@
     { key: 'act1', label: 'Act 1 map', keys: ['act1'] },
     { key: 'chestStreak', label: 'Chests in a row', keys: ['chestStreak', 'chestJuzu'] },
     { key: 'chestTotal', label: 'Chests in total', keys: ['chestTotal'] },
-    { key: 'runSearch', label: 'Cards or relics across sources',
+    { key: 'elites', label: 'Elites on one route', keys: ['eliteCount'] },
+    { key: 'gold', label: 'Gold total', keys: ['goldTotal', 'goldSlot'] },
+    // The route settings are shared with the panels above, so they do not bring this one up.
+    { key: 'runSearch', label: 'Cards, relics or potions by floor', shows: ['runItems'],
       keys: ['runItems', 'runThroughAct', 'runMaxStates', 'runUnknownRooms', 'runFirstRun'] },
     { key: 'neow', label: 'Neow (Act 1)', keys: ['neow', 'neowPicks', 'neowPickSet'] },
     { key: 'ancients', label: 'Ancients (Acts 2 & 3)', keys: ['ancients'] },
@@ -45,7 +48,7 @@
 
   function isActive(p) {
     const def = defaultState();
-    return p.keys.some(k => {
+    return (p.shows ?? p.keys).some(k => {
       const v = state[k], d = def[k];
       if (same(v, d)) return false;
       if (Array.isArray(v) || (v && typeof v === 'object')) return !blank(v);
@@ -71,7 +74,8 @@
   function removeParam(p) {
     if (searchRunning) return;
     const def = defaultState();
-    for (const k of p.keys) state[k] = structuredClone(def[k]);
+    const sharesRoute = state.eliteCount >= 1 || state.goldTotal >= 1 || state.chestTotal >= 2;
+    for (const k of p.keys) if (!(k === 'runThroughAct' && sharesRoute)) state[k] = structuredClone(def[k]);
     shown.delete(p.key); save();
     renderCriteria();
   }
@@ -85,7 +89,10 @@
     if (changed) save();
     const sel = document.getElementById('paramAdd');
     const left = PARAMS.filter(p => !shown.has(p.key));
-    sel.replaceChildren(new Option(left.length ? 'Add a parameter…' : 'All parameters added', ''),
+    // Shown on the closed box only, so the open list holds nothing but parameters.
+    const prompt = new Option(left.length ? 'Add a parameter…' : 'All parameters added', '', true, true);
+    prompt.hidden = true;
+    sel.replaceChildren(prompt,
       ...left.map(p => new Option(p.label, p.key)));
     sel.disabled = !left.length || searchRunning;
   }
@@ -96,10 +103,90 @@
     if (!p) return;
     shown.add(p.key); save(); syncParams();
     const fs = fieldsetOf(p);
+    order = [p.key, ...order.filter(key => key !== p.key)]; saveOrder();
     // Newest at the top of the list, right under the picker, so it is where you are looking.
     document.querySelector('.param-picker').after(fs);
     fs.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
+
+  // ---- Drag to reorder ------------------------------------------------------------------
+
+  // Only where the panels sit. The order never reaches the search.
+  const ORDER = 'sts2.v3.params.order';
+  let order;
+  try { order = JSON.parse(localStorage.getItem(ORDER) || '[]'); } catch { order = []; }
+  if (!Array.isArray(order)) order = [];
+  const saveOrder = () => { try { localStorage.setItem(ORDER, JSON.stringify(order)); } catch {} };
+  const panels = () => [...document.querySelectorAll('#form fieldset[data-param]')];
+  const visiblePanels = () => panels().filter(fs => !fs.hidden);
+
+  function applyOrder() {
+    let after = document.querySelector('.param-picker');
+    for (const key of order) {
+      const p = PARAMS.find(x => x.key === key);
+      if (!p) continue;
+      after.after(fieldsetOf(p)); after = fieldsetOf(p);
+    }
+  }
+  function keepOrder() { order = panels().map(fs => fs.dataset.param); saveOrder(); }
+
+  function startDrag(event, fs) {
+    if (event.button !== 0 || event.target.closest('.info-btn, .param-remove')) return;
+    event.preventDefault();
+    const scroller = fs.closest('.panel'), id = event.pointerId, startY = event.clientY;
+    let y = startY, frame = 0, active = false, moved = false;
+
+    const place = () => {
+      const all = visiblePanels(), at = all.indexOf(fs), others = all.filter(x => x !== fs);
+      let to = others.findIndex(x => { const r = x.getBoundingClientRect(); return y < r.top + r.height / 2; });
+      if (to < 0) to = others.length;
+      if (to === at) return;
+      if (to < others.length) others[to].before(fs); else others.at(-1).after(fs);
+      moved = true;
+    };
+    const tick = () => {
+      const box = scroller.getBoundingClientRect(), edge = 48;
+      const speed = y < box.top + edge ? y - box.top - edge : y > box.bottom - edge ? y - box.bottom + edge : 0;
+      if (active && speed) { scroller.scrollTop += speed / 4; place(); }
+      frame = requestAnimationFrame(tick);
+    };
+    const move = e => {
+      if (e.pointerId !== id) return;
+      y = e.clientY;
+      if (!active && Math.abs(y - startY) < 4) return;
+      active = true; fs.classList.add('is-dragging'); place();
+    };
+    const end = e => {
+      if (e.pointerId !== id) return;
+      cancelAnimationFrame(frame); fs.classList.remove('is-dragging');
+      for (const [type, fn] of events) window.removeEventListener(type, fn);
+      if (moved) keepOrder();
+    };
+    // On the window, because the panel itself moves in the page while it is dragged.
+    const events = [['pointermove', move], ['pointerup', end], ['pointercancel', end]];
+    for (const [type, fn] of events) window.addEventListener(type, fn);
+    frame = requestAnimationFrame(tick);
+  }
+
+  function addDragHandles() {
+    for (const p of PARAMS) {
+      const fs = fieldsetOf(p), legend = fs.querySelector('legend');
+      if (!legend || legend.querySelector('.param-grip')) continue;
+      const grip = document.createElement('button');
+      grip.type = 'button'; grip.className = 'param-grip'; grip.textContent = '⠿';
+      grip.title = 'Drag to reorder, or use the arrow keys'; grip.setAttribute('aria-label', 'Reorder ' + p.label);
+      grip.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        const all = visiblePanels(), other = all[all.indexOf(fs) + (e.key === 'ArrowUp' ? -1 : 1)];
+        if (!other) return;
+        if (e.key === 'ArrowUp') other.before(fs); else other.after(fs);
+        keepOrder(); grip.focus(); fs.scrollIntoView({ block: 'nearest' });
+      });
+      legend.prepend(grip); legend.classList.add('param-drag');
+      legend.addEventListener('pointerdown', e => startDrag(e, fs));
+    }
+  }
 
   // ---- Character portraits --------------------------------------------------------------
 
@@ -221,14 +308,14 @@
   // The same query inspect() builds, but for the given settings and without pausing the search.
   function explainQuery(seed) {
     const q = withBranch(new URLSearchParams({ seed, players: state.players }));
-    for (const want of state.runItems ?? [])
-      if (want.item) q.append('runItem', `${want.kind}:${want.slot < 0 ? 'any' : want.slot + 1}:${want.item}`);
+    appendRunItems(q);
     if ((state.runItems ?? []).some(w => w.item)) {
       q.set('runThroughAct', state.runThroughAct ?? 3); q.set('runMaxStates', state.runMaxStates ?? 50000);
       if (state.runUnknownRooms) q.set('runUnknownRooms', '1');
       if (state.runFirstRun) q.set('runFirstRun', '1');
     }
     appendChestStreak(q);
+    appendRouteGoals(q);
     if (charactersReady()) q.set('characters', state.characters.join(','));
     if (state.ascension > 0) q.set('ascension', state.ascension);
     (state.epochs ?? []).forEach((e, i) => { if (e) q.append('epochs', `${i + 1}:${e.code}`); });
@@ -337,6 +424,8 @@
   window.sts2DifficultyColor = difficultyColor;
 
   addRemoveButtons();
+  applyOrder();
+  addDragHandles();
   renderVersion();
   syncParams();
   renderPortraits();

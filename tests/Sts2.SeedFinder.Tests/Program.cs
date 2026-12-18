@@ -13,12 +13,16 @@ using Sts2.SeedFinder.Web;
 
 if (args.Contains("--beta")) Branch.Rules = GameRules.Beta;
 Console.WriteLine($"Branch: {Branch.Rules}");
+if (args.Contains("--handover")) { HandoverRegression.Run(); return; }
+if (args.Contains("--warm")) { WarmUpTiming.Run(args); return; }
+if (args.Contains("--startup")) { StartupBench.Run(); return; }
 if (args.Contains("--bench")) { SpeedBench.Run(args); return; }
 if (args.Contains("--pause")) { PauseRegression.Run(); return; }
 if (args.Contains("--ceiling")) { CeilingBench.Run(); return; }
 if (args.Contains("--quick")) { QuickRegression.Run(); return; }
 if (args.Contains("--gpu")) { GpuRegression.Run(); return; }
 if (args.Contains("--chest-total")) { ChestTotalRegression.Run(args); return; }
+if (args.Contains("--route-goals")) { RouteGoalRegression.Run(args); return; }
 if (args.Contains("--chest-streak")) { ChestStreakRegression.Run(); return; }
 if (args.Contains("--odds")) { PredictorRegression.Run(); return; }
 if (args.Contains("--planning")) { PlanningRegression.Run(); return; }

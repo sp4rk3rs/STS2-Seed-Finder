@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using ILGPU;
 using ILGPU.Runtime;
 using Sts2.SeedFinder.Core;
@@ -64,8 +65,11 @@ public sealed class GpuSeedScan : IDisposable
 
     private readonly GpuEngine _engine;
     /// <summary>Compiled on first use: most sessions only ever run one or two kinds of search.</summary>
-    private readonly Dictionary<string, Action<Index1D, ulong, int, ulong, ulong, SeedFilterParams, SeedFilterViews,
+    private readonly ConcurrentDictionary<string, Action<Index1D, ulong, int, ulong, ulong, SeedFilterParams, SeedFilterViews,
         ArrayView<ulong>, ArrayView<int>>> _kernels = [];
+
+    /// <summary>Held while compiling, which a warm-up thread and a search may both ask for.</summary>
+    private readonly object _compiling = new();
     private readonly MemoryBuffer1D<ulong, Stride1D.Dense> _hits;
     private readonly MemoryBuffer1D<int, Stride1D.Dense> _counter;
     private readonly int _hitCapacity;
@@ -269,25 +273,62 @@ public sealed class GpuSeedScan : IDisposable
     private (Action<Index1D, ulong, int, ulong, ulong, SeedFilterParams, SeedFilterViews,
         ArrayView<ulong>, ArrayView<int>> Kernel, int Outer) KernelFor(SeedFilterParams p)
     {
+        var (name, body, outer) = Choose(p);
+        if (!_kernels.TryGetValue(name, out var kernel))
+            lock (_compiling)
+                if (!_kernels.TryGetValue(name, out kernel))
+                    _kernels[name] = kernel = _engine.Accelerator.LoadAutoGroupedStreamKernel(body);
+        return (kernel, outer);
+    }
+
+    private static (string Name, Action<Index1D, ulong, int, ulong, ulong, SeedFilterParams, SeedFilterViews,
+        ArrayView<ulong>, ArrayView<int>> Body, int Outer) Choose(SeedFilterParams p)
+    {
         bool rest = p.Acts.Active != 0 || p.Neow.Active != 0 || p.Relics.Active != 0 || p.Cards.Active != 0 || p.Run.Active != 0;
         bool copies = p.Starting.HasCopies != 0 || p.Cards.HasCopies != 0;
         bool streak = p.ChestStreak.Active != 0, starting = p.Starting.Active != 0;
-        (string name, Action<Index1D, ulong, int, ulong, ulong, SeedFilterParams, SeedFilterViews,
-            ArrayView<ulong>, ArrayView<int>> body, int outer) =
-            !rest && streak && !starting ? ("streak", SeedFilter.StreakKernel, GpuSeedString.Radix)
+        return !rest && streak && !starting ? ("streak", SeedFilter.StreakKernel, GpuSeedString.Radix)
             : !rest && starting && !streak ? copies ? ("starting copies", SeedFilter.StartingCopyKernel, GpuSeedString.Radix)
                 : ("starting", (Action<Index1D, ulong, int, ulong, ulong, SeedFilterParams, SeedFilterViews,
                     ArrayView<ulong>, ArrayView<int>>)SeedFilter.StartingKernel, GpuSeedString.Radix)
             : copies ? ("copies", SeedFilter.CopyKernel, 1) : ("all", SeedFilter.Kernel, 1);
-        if (!_kernels.TryGetValue(name, out var kernel))
-            _kernels[name] = kernel = _engine.Accelerator.LoadAutoGroupedStreamKernel(body);
-        return (kernel, outer);
     }
 
-    private Action<Index1D, ArrayView<ulong>, SeedFilterParams, SeedFilterViews, ArrayView<ulong>, ArrayView<int>>? _listKernel;
-    private readonly Dictionary<(QuickKind Kind, int Stride), Action<Index1D, ulong, int, ulong, ulong, QuickParams, ArrayView<int>,
+    /// <summary>Whether a launch of this search would start at once, with nothing left to compile.</summary>
+    internal bool KernelsReady(SeedFilterParams p, QuickStage? quick) =>
+        quick is null ? _kernels.ContainsKey(Choose(p).Name)
+            : _listKernel is not null && _quickKernels.ContainsKey(QuickKey(quick))
+              && (quick.Then is null || _draftListKernel is not null);
+
+    /// <summary>Compile what a launch of this search needs. Takes seconds the first time, nothing after.</summary>
+    internal void CompileFor(SeedFilterParams p, QuickStage? quick)
+    {
+        if (quick is null) { KernelFor(p); return; }
+        QuickKernelFor(quick);
+        if (_listKernel is null)
+            lock (_compiling)
+                _listKernel ??= _engine.Accelerator.LoadAutoGroupedStreamKernel<Index1D, ArrayView<ulong>,
+                    SeedFilterParams, SeedFilterViews, ArrayView<ulong>, ArrayView<int>>(SeedFilter.ListKernel);
+        if (quick.Then is not null && _draftListKernel is null)
+            lock (_compiling)
+                _draftListKernel ??= _engine.Accelerator.LoadAutoGroupedStreamKernel<Index1D, ArrayView<ulong>,
+                    QuickParams, ArrayView<int>, ArrayView<ulong>, ArrayView<int>>(QuickFilter.DraftListKernel);
+    }
+
+    /// <summary>Stop using the device, as a failed launch does. The CPU then takes every search.</summary>
+    internal void GiveUp(string reason)
+    {
+        DeviceLostReason = reason;
+        DeviceLost = true;
+    }
+
+    private static (QuickKind Kind, int Stride) QuickKey(QuickStage quick) =>
+        (quick.Kind, quick.Kind == QuickKind.Streak ? quick.Params.Streak.Rolls - 2 : 0);
+
+    private volatile Action<Index1D, ArrayView<ulong>, SeedFilterParams, SeedFilterViews, ArrayView<ulong>, ArrayView<int>>? _listKernel;
+    private readonly ConcurrentDictionary<(QuickKind Kind, int Stride), Action<Index1D, ulong, int, ulong, ulong, QuickParams, ArrayView<int>,
         ArrayView<ulong>, ArrayView<ulong>, ArrayView<int>>> _quickKernels = [];
-    private Action<Index1D, ArrayView<ulong>, QuickParams, ArrayView<int>, ArrayView<ulong>, ArrayView<int>>? _draftListKernel;
+    private volatile Action<Index1D, ArrayView<ulong>, QuickParams, ArrayView<int>, ArrayView<ulong>, ArrayView<int>>? _draftListKernel;
     private MemoryBuffer1D<ulong, Stride1D.Dense>? _survivors, _narrowed;
     private MemoryBuffer1D<ulong, Stride1D.Dense> Narrowed =>
         _narrowed ??= _engine.Accelerator.Allocate1D<ulong>(_hitCapacity);
@@ -297,8 +338,9 @@ public sealed class GpuSeedScan : IDisposable
     private Action<Index1D, ulong, int, ulong, ulong, QuickParams, ArrayView<int>, ArrayView<ulong>, ArrayView<ulong>,
         ArrayView<int>> QuickKernelFor(QuickStage quick)
     {
-        int stride = quick.Kind == QuickKind.Streak ? quick.Params.Streak.Rolls - 2 : 0;
-        if (_quickKernels.TryGetValue((quick.Kind, stride), out var kernel)) return kernel;
+        var key = QuickKey(quick);
+        int stride = key.Stride;
+        if (_quickKernels.TryGetValue(key, out var kernel)) return kernel;
         Action<Index1D, ulong, int, ulong, ulong, QuickParams, ArrayView<int>, ArrayView<ulong>, ArrayView<ulong>,
             ArrayView<int>> body = quick.Kind switch
         {
@@ -311,7 +353,9 @@ public sealed class GpuSeedScan : IDisposable
             },
             _ => QuickFilter.DraftKernel,
         };
-        return _quickKernels[(quick.Kind, stride)] = _engine.Accelerator.LoadAutoGroupedStreamKernel(body);
+        lock (_compiling)
+            return _quickKernels.TryGetValue(key, out kernel) ? kernel
+                : _quickKernels[key] = _engine.Accelerator.LoadAutoGroupedStreamKernel(body);
     }
 
     private enum Launched { Ok, Overflowed, Failed }
@@ -334,16 +378,7 @@ public sealed class GpuSeedScan : IDisposable
         {
             // Compiled before the clock starts. Counted as scanning, a compile would read as a very
             // slow device and shrink the tile to almost nothing.
-            if (quick is not null)
-            {
-                QuickKernelFor(quick);
-                _listKernel ??= _engine.Accelerator.LoadAutoGroupedStreamKernel<Index1D, ArrayView<ulong>,
-                    SeedFilterParams, SeedFilterViews, ArrayView<ulong>, ArrayView<int>>(SeedFilter.ListKernel);
-                if (quick.Then is not null)
-                    _draftListKernel ??= _engine.Accelerator.LoadAutoGroupedStreamKernel<Index1D, ArrayView<ulong>,
-                        QuickParams, ArrayView<int>, ArrayView<ulong>, ArrayView<int>>(QuickFilter.DraftListKernel);
-            }
-            else KernelFor(p);
+            CompileFor(p, quick);
             watch.Start();
             _counter.MemSetToZero();
             if (quick is not null)

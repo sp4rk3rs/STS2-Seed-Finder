@@ -11,6 +11,8 @@ public sealed record SearchOddsEstimate(
     public double? SeedSpace { get; init; }
     public string? SeedSpaceExact { get; init; }
     public RequirementImpact[] Impacts { get; init; } = [];
+    /// <summary>How fast this search is expected to run here, or null before anything has been measured.</summary>
+    public double? SeedsPerSecond { get; init; }
 }
 
 /// <summary>
@@ -27,8 +29,13 @@ public static class SearchOddsPredictor
     }
 
     internal static SearchOddsEstimate EstimateBasic(SearchCriteria c, CancellationToken cancellationToken)
-        => Calculate(c, cancellationToken) with { SeedSpace = (double?)SeedCodec.SpaceSize(c.SeedLength),
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var estimate = Calculate(c, cancellationToken);
+        return estimate with { SeedsPerSecond = estimate.Samples > 0 ? estimate.Samples / Math.Max(watch.Elapsed.TotalSeconds, 1e-3) : null,
+            SeedSpace = (double?)SeedCodec.SpaceSize(c.SeedLength),
             SeedSpaceExact = SeedCodec.SpaceSize(c.SeedLength)?.ToString() };
+    }
 
     private static SearchOddsEstimate Calculate(SearchCriteria c, CancellationToken cancellationToken)
     {
@@ -86,7 +93,7 @@ public static class SearchOddsPredictor
         }
         bool onlyCustom = c.Act1 is null && c.NeowCriteria.Count == 0 && c.Cards.Count == 0
             && c.AllStar.Count == 0 && c.Draft.Count == 0
-            && !c.NeedsRun && c.ShopRelicsWanted.Count == 0 && c.ChestRelicsWanted.Count == 0;
+            && !c.NeedsRun && c.ShopRelicsWanted.Count == 0 && c.ChestRelicsWanted.Count == 0 && !RouteGoals.Wanted(c);
         if (c.StartingCards.Any(w => w.Modifier == RunModifier.Draft))
             notes.Add("Draft allows one pick per round. The range reflects uncertainty about which offered cards can be picked together.");
         if (c.StartingCards.Any(w=>w.Count>1))
@@ -268,7 +275,7 @@ public static class SearchOddsPredictor
     private static SearchOddsEstimate Sample(SearchCriteria c, CancellationToken ct)
     {
         ulong space = SeedCodec.SpaceSize(c.SeedLength) ?? throw new ArgumentException("Seed space is too large to estimate.");
-        int count = (int)Math.Min(c.RunItems.Count>0 ? 128UL : 4096UL, space);
+        int count = (int)Math.Min(c.RunItems.Count>0 ? 128UL : c.GoldTotal>0 ? 512UL : 4096UL, space);
         // A fixed dispersed starting location makes repeated edits reproducible without
         // sampling the start of a user's actual saved range or advancing their checkpoint.
         ulong start = Math.Min(1329023578038374493UL, space - (ulong)count);

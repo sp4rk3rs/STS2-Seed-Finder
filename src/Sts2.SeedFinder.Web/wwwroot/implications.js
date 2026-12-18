@@ -20,7 +20,7 @@ function synchronizeImplications(state, catalog) {
     });
   }
   for (const want of state.runItems ?? []) {
-    if (want.kind !== 'relic' || !want.item) continue;
+    if (want.kind !== 'relic' || !want.item || want.item === 'any') continue;
     const require = want.slot < 0 ? 'any' : `p${want.slot + 1}`;
     if (!custom && neowRelics.some(relic => relic.slug === want.item))
       addNeow(want.item, require, 'the across-sources relic requirement');

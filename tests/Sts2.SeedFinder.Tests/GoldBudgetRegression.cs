@@ -67,9 +67,12 @@ internal static class GoldBudgetRegression
             return extraChest.AfterChestAwards().SingleOrDefault(s=>s.RelicRules.Any(r=>r.Item=="old_coin" && r.Slot==1 && r.Disposition=="Take")
             && s.RelicRules.Count(r=>r.Disposition=="Take")==1);
         }).First(award=>award is not null)!;
+        // The chest also pays its own gold, 42 to 52 to each player.
+        int chestGold=extraAward.GoldIncome.Single(g=>g.Slot==1 && g.Item is null).Amount;
+        Check(chestGold is >=42 and <=52,"A chest pays each player its own gold");
         RunRouteStep[] extraPath=[new(1,7,1,"Treasure"),new(1,8,1,"Shop")];
         Check(extraAward.Occurrences.All(o=>o.Item!="old_coin") && RouteGoldBudget.TryCheck(2,extraPath,extraAward.GoldIncome,
-            [Buy(8,350,1)],new Dictionary<int,string>(),out budget) && budget.Single().GoldBefore==399 && budget.Single().GoldAfter==49,
+            [Buy(8,350,1)],new Dictionary<int,string>(),out budget) && budget.Single().GoldBefore==399+chestGold && budget.Single().GoldAfter==49+chestGold,
             "Unrequested Old Coin chest ownership funds its actual recipient without a fake requested match");
         var coinIncome=RouteRelicEffects.AcquisitionIncome([coin]).ToArray();
         Check(RouteGoldBudget.TryCheck(2,coinRoute,coinIncome,[coin,Buy(4,350)],new Dictionary<int,string>(),out budget)
