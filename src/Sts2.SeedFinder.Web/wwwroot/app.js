@@ -1278,6 +1278,13 @@ function setHint(sel, text) {
   const n = $(sel);
   n.textContent = text || '';
   n.hidden = !text;
+  n.classList.remove('warn');
+}
+
+/** A message about something that just happened. The layout hides hints that are not warnings. */
+function setWarning(sel, text) {
+  setHint(sel, text);
+  $(sel).classList.add('warn');
 }
 
 // ---- Run modifiers ---------------------------------------------------------------------------
@@ -1674,6 +1681,23 @@ function renderCharCards() {
     + 'for them, since they already draw from it. ' + lines.join('. ') + '.');
 }
 
+/**
+ * The picks that still fit after a switch that lowers a limit: the earliest ones, with no more
+ * than `each` copies of a card and `total` cards altogether.
+ */
+function fitPicks(picks, total, each) {
+  const held = new Map(), kept = [];
+  for (const slug of picks) {
+    const n = held.get(slug) ?? 0;
+    if (kept.length >= total || n >= each) continue;
+    held.set(slug, n + 1); kept.push(slug);
+  }
+  return kept;
+}
+
+// What the last switch removed, shown until the next change to the same picks.
+let startingNotice = '', cardNotice = '';
+
 function renderStartingCards() {
   mount('#startingMode', [
     { label: 'Normal starting deck', value: '' },
@@ -1681,12 +1705,13 @@ function renderStartingCards() {
     { label: 'Insanity — 30 random cards', value: 'insanity' },
   ], state.startingMode || '', value => {
     state.startingMode = value;
+    startingNotice = '';
     renderCriteria();
   });
   const box = $('#startingCards'); box.replaceChildren();
   $('#startingMatchRow').hidden = !state.startingMode;
   mount('#startingMatch', [{label:'All selected cards', value:'all'}, {label:'Any selected card', value:'any'}],
-    state.startingMatch, value => { state.startingMatch = value; renderStartingCards(); });
+    state.startingMatch, value => { state.startingMatch = value; startingNotice = ''; renderStartingCards(); });
   if (!state.startingMode) return;
   state.startingCards.length = state.players;
   for (let slot = 0; slot < state.players; slot++) {
@@ -1694,6 +1719,15 @@ function renderStartingCards() {
     const pool = state.startingMode === 'draft' ? cardPoolFor(slot) : cardPoolOwn(slot);
     let picks = state.startingCards[slot] ?? [];
     picks = picks.filter(slug => pool.some(c => c.slug === slug));
+    const most = state.startingMode === 'draft' ? 10 : 30;
+    const fit = fitPicks(picks, state.startingMatch === 'all' ? most : Infinity, most);
+    if (fit.length < picks.length) {
+      const deck = state.startingMode === 'draft' ? 'Draft' : 'Insanity';
+      startingNotice += (startingNotice ? ' ' : '') + (state.startingMatch === 'all'
+        ? `${deck} gives P${slot + 1} ${most} cards, so only the first ${fit.length} you picked were kept.`
+        : `${deck} can give P${slot + 1} at most ${most} copies of a card, so the extra copies were removed.`);
+      picks = fit;
+    }
     state.startingCards[slot] = picks;
     const row = el('div', 'row'); row.appendChild(el('label', null, 'P' + (slot + 1) + ' starts with'));
     const field = el('button', 'relic-field card-field'); field.type = 'button'; field.disabled = !pool.length;
@@ -1711,10 +1745,11 @@ function renderStartingCards() {
          hint:state.startingMode === 'draft'
            ? 'Click a card to pick it, then + for another copy. All requires all requested copies, one pick per Draft round (10 total). Any requires the full copy count of at least one chosen card. Close when done.'
            : 'Click a card to pick it, then + for another copy. All requires all requested copies in the 30-card deck. Any requires the full copy count of at least one chosen card. Close when done.'});
-      if (chosen) { state.startingCards[slot] = chosen; renderStartingCards(); }
+      if (chosen) { state.startingCards[slot] = chosen; startingNotice = ''; renderStartingCards(); }
     };
     row.appendChild(field); box.appendChild(row);
   }
+  if (startingNotice) box.appendChild(el('p', 'hint warn', startingNotice));
 }
 
 /**
@@ -2822,6 +2857,10 @@ function renderCards() {
     // for fight 2 has nowhere left to land.
     if (state.cardOrder === 'exact') want.picks = legalCardPicks(want.picks.slice(0, MAX_FIGHT), pool);
     else want.picks = want.picks.filter(Boolean);
+    if (state.cardOrder !== 'exact' && state.cardMatch === 'all' && want.picks.length > 9) {
+      want.picks = want.picks.slice(0, 9);
+      cardNotice += `${cardNotice ? ' ' : ''}Three fights offer P${i + 1} nine cards, so only the first 9 you picked were kept.`;
+    }
 
     const row = el('div', 'row');
     row.appendChild(el('label', null, `P${i + 1} is offered`));
@@ -2864,7 +2903,7 @@ function renderCards() {
             }, +chip.dataset.fight, +numbered[to].dataset.fight);
             if (picks) want.picks = picks;
             renderCards();
-            if (problem) setHint('#cardHint', problem);
+            if (problem) setWarning('#cardHint', problem);
           });
         };
       }
@@ -2899,7 +2938,7 @@ function renderCards() {
             ? 'Click cards in fight order. One card per fight; + on a picked card asks for it again in the next fight, and Skip leaves a fight open. Click a picked card to clear it. Drag the cards below to change their fights. Close when done.'
             : 'Click a card to pick it, then + for another copy; click it again to clear it. A card can appear once per fight, up to three copies across these rewards. All requires every requested copy (nine total). Any requires one chosen card’s full copy count.',
         });
-      if (picked) { want.picks = picked; renderCards(); }
+      if (picked) { want.picks = picked; cardNotice = ''; renderCards(); }
     };
     row.appendChild(field);
 
@@ -2917,14 +2956,15 @@ function renderCards() {
   ], state.cardOrder, value => {
     if (value === 'exact' && state.cards.some(w => (w?.picks?.length || 0) > MAX_FIGHT)) {
       renderCards();
-      setHint('#cardHint', 'Exact fights supports three picks per player. Remove extra selections before switching; your current selections have been kept.');
+      setWarning('#cardHint', 'Exact fights supports three picks per player. Remove extra selections before switching; your current selections have been kept.');
       return;
     }
-    state.cardOrder = value; renderCards();
+    state.cardOrder = value; cardNotice = ''; renderCards();
   });
   mount('#cardMatch', [{label:'All selected cards',value:'all'}, {label:'Any selected card',value:'any'}],
-    state.cardMatch, value => { state.cardMatch = value; renderCards(); });
-  setHint('#cardHint', 'Fights 2 and 3 assume consecutive normal combats, with no intervening reward, shop, event or rest. “All” means offered; you can usually take only one card per fight.');
+    state.cardMatch, value => { state.cardMatch = value; cardNotice = ''; renderCards(); });
+  if (cardNotice) setWarning('#cardHint', cardNotice);
+  else setHint('#cardHint', 'Fights 2 and 3 assume consecutive normal combats, with no intervening reward, shop, event or rest. “All” means offered; you can usually take only one card per fight.');
 }
 
 // ---- Shop relics ---------------------------------------------------------------------------
@@ -4285,6 +4325,32 @@ function estimateAccuracy(e) {
   return spread <= 1.05 ? 'very high' : spread <= 1.2 ? 'high' : spread <= 2 ? 'medium' : spread <= 10 ? 'low' : 'very low';
 }
 
+/**
+ * Names the parameters whose odds are worked out instead of counted, which the server does for
+ * starting cards, Specialized and chests in a row when a whole match is too rare to turn up in the sample.
+ */
+function calculatedParameters() {
+  const q = new URLSearchParams(estimateQueryKey ?? ''), coop = Number(q.get('players')) > 1, parts = [];
+  const name = slug => cardNames.get(slug) ?? titleFromSlug(slug);
+  if (Number(q.get('chestStreak')) > 0) parts.push(`${q.get('chestStreak')} chests in a row${q.get('chestJuzu') ? ' with Juzu Bracelet' : ''}`);
+  const decks = new Map();
+  for (const raw of q.getAll('startingCard')) {
+    const [slot, mode, slug, count] = raw.split(':'), deck = `${coop ? `P${slot} ` : ''}${titleFromSlug(mode)}`;
+    if (!decks.has(deck)) decks.set(deck, []);
+    decks.get(deck).push(name(slug) + (Number(count) > 1 ? ' ×' + count : ''));
+  }
+  const any = q.get('startingMatch') === 'any';
+  for (const [deck, cards] of decks) {
+    const shown = cards.length > 5 ? [...cards.slice(0,4), `${cards.length - 4} more`] : cards;
+    parts.push(`${deck} cards (${any && cards.length > 1 ? 'any of ' : ''}${shown.join(', ')})`);
+  }
+  for (const raw of q.getAll('specialized')) {
+    const [slot, slug] = raw.split(':');
+    parts.push(`${coop ? `P${slot} ` : ''}Specialized ${name(slug)}`);
+  }
+  return parts;
+}
+
 /** Why the accuracy is what it is, for its tooltip: how many matches it rests on, and the range that leaves. */
 function accuracyBasis(e) {
   // Between redraws the sample has moved on from the figures it last gave.
@@ -4295,7 +4361,9 @@ function accuracyBasis(e) {
   if (!s.samples) return ['Calculated from the game\'s odds, not sampled.',
     sure ? `True odds are ${between}.` : `The calculation is approximate: true odds are likely ${between}.`];
   const found = `${s.hits ? s.hits.toLocaleString() : 'No'} ${s.hits === 1 ? 'match' : 'matches'} found in ${estimateNumber(s.samples)} sampled seeds`;
-  const first = mixed ? `Rare parameters calculated. For the rest, ${found.replace(/^No/,'no')}.` : found + '.';
+  const parts = mixed ? calculatedParameters() : [];
+  const first = mixed ? `Too rare to sample${parts.length > 1 ? ' together' : ''}, so calculated: ${parts.join(' and ')}. `
+    + `For the rest, ${found.replace(/^No/,'no')}.` : found + '.';
   if (high === null) return [first, `Too rare to measure yet: true odds are probably rarer than 1 in ${low}.`];
   if (sure) return [first, `True odds are almost certainly ${between}.`];
   if (mixed) return [first, `The calculated part is approximate: true odds are likely ${between}.`];
