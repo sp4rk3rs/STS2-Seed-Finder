@@ -83,7 +83,6 @@ Short version here. [docs/CHANGES.md](docs/CHANGES.md) explains how each one wor
 - **A working, much faster GPU search** (see the benchmarks above), with a self-test that falls back
   to the CPU on a card that gets arithmetic wrong.
 - **A regression and benchmark test suite** in `tests/Sts2.SeedFinder.Tests`.
-- **Saved searches from v0.111 still load** after the v0.115 unlock tables changed.
 
 ---
 
