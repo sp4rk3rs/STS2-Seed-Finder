@@ -39,21 +39,21 @@ The additions and changes listed below are mine ([sp4rk3rs](https://github.com/s
 Measured on 2026-12-18 on one laptop, with nothing else using the GPU: Ryzen 9 6900HS, Radeon RX 6700S laptop GPU (OpenCL, gfx1032),
 .NET SDK 10.0.100, game branch beta (v0.115.0). It is expected that most people will have similar results, but better GPUs should be faster. 
 
-**How it was measured.** The original is Alejandro's v2.1.1 release. Both ran the
-same `sts2seed` command with `--branch beta --start 1000000 --results 1000000 --players 2` plus the
-search's own flags, three runs each, alternating between the two. Each figure is the median
-whole-process time (startup, GPU setup, scan and printing). The original ran on the CPU at 5
-million seeds a run and this project on the GPU at 200 million seeds a run. On the
-same seeds, both find exactly the same matches.
+**How it was measured.** The original is Alejandro's v2.1.1 release. Both ran the same
+`sts2seed` command with `--branch beta --start 1000000 --players 2` plus the search's own flags.
+Each run lasted at least a minute (65 to 74 seconds), and seeds per second is the seeds scanned
+divided by the whole run time, startup included. The original ran on its CPU search; this project
+ran on the GPU. The searches were made strict enough that matches are rare, so the test measures
+searching rather than printing results. Every seed the original found, this project found too.
 
 | Search | Original (CPU) | This project (GPU) | Faster by |
 |---|---:|---:|---:|
-| Eight Draft cards + Specialized | 3.27M seeds/s | 25.4M seeds/s | 7.8x |
-| Four Draft cards + chest relic + boss | 1.05M seeds/s | 10.2M seeds/s | 9.7x |
-| Ancient relic + two bosses + chest relic | 244K seeds/s | 11.3M seeds/s | 46x |
-| Neow relics for two players + two bosses | 3.38M seeds/s | 17.3M seeds/s | 5.1x |
-| Shop relics for two players + two bosses | 494K seeds/s | 18.1M seeds/s | 37x |
-| Card rewards for two players + bosses + chest relic | 1.94M seeds/s | 23.8M seeds/s | 12x |
+| Draft cards + Specialized | 14.1M seeds/s | 1.47B seeds/s | 104x |
+| Draft cards + chest relics + bosses | 3.43M seeds/s | 1.18B seeds/s | 343x |
+| Ancient relic + bosses + chest relics | 463K seeds/s | 1.37B seeds/s | 2,957x |
+| Neow relics for two players | 14.1M seeds/s | 1.33B seeds/s | 94x |
+| Shop relics | 216K seeds/s | 1.31B seeds/s | 6,095x |
+| Card rewards | 7.94M seeds/s | 1.11B seeds/s | 139x |
 
 Speeds depend heavily on the GPU and the search. Full details are in
 [docs/CHANGES.md](docs/CHANGES.md#speed).
