@@ -67,10 +67,12 @@ Everything else in this README describes the original app and still applies.
 - **Dread mode.** A Standard/Dread switch. Dread pins Ascension 10, since a Dread run generates
   exactly like an A10 Standard run.
 - **Clearer results view.**
-- **Much faster GPU scanning.** On one AMD GPU, saved searches that ran at 16M to 330M seeds/s
-  now run at 1.8B to 7.0B seeds/s (16x to 437x), and route searches went from 129K to 62M
-  seeds/s. Shop-only searches gained little (1.4x). Figures, and how they were measured, are in
-  [docs/FORK_CHANGES.md](docs/FORK_CHANGES.md#speed-compared-with-the-earlier-build).
+- **Working, much faster GPU scanning.** On one AMD laptop GPU (RX 6700S), the original v2.1.1's
+  GPU search returned no matches for six common searches, so those ran correctly only on its CPU.
+  This fork runs them on the GPU 13x to 186x faster than the original's CPU, with identical
+  results. Against this fork's own earlier build, saved searches went from 16M to 330M seeds/s to
+  1.8B to 7.0B seeds/s. Figures, and how they were measured, are in
+  [docs/FORK_CHANGES.md](docs/FORK_CHANGES.md#speed).
 - **A regression and benchmark suite** in `tests/Sts2.SeedFinder.Tests`
   (`dotnet run -c Release --project tests/Sts2.SeedFinder.Tests -- --chest-streak`, and the other
   flags listed in [docs/FORK_CHANGES.md](docs/FORK_CHANGES.md)). Most suites need the game

@@ -105,14 +105,48 @@ the ascension at 10 and prevents searches that no Dread run could produce.
   matching (`Core/Cards/CardMatchPlan.cs`).
 - A second GPU speed pass (December 2026) on the main search kernels and route search.
 
+### Speed compared with the original v2.1.1
+
+Measured on 2026-12-17 on one laptop (Ryzen 9 6900HS, Radeon RX 6700S 4 GB, OpenCL device
+gfx1032, .NET SDK 10.0.100). The original is the unmodified v2.1.1 release source, built with
+`dotnet build src\Sts2.SeedFinder.Cli -c Release`; this fork was built the same way. Both ran the
+same `sts2seed` command with `--branch beta --start 1000000 --results 1000000 --players 2` plus
+the search's own flags, three runs each, alternating builds. Times are whole-process wall time
+(startup, GPU setup, scan and printing), median of three. Another GPU search was running on the
+same machine for part of the session, so some runs were under load.
+
+**The original's GPU path found no matches on this machine.** For all six searches below it
+reported "0 seed(s)" and exited normally, while its own CPU mode and this fork (CPU and GPU) found
+the same, non-zero set of seeds. Only a simple Draft + chest relic search worked on its GPU path.
+So on this machine the original gets these searches right only on the CPU:
+
+| Search | Original, CPU (correct) | This fork, GPU | Gain |
+|---|---:|---:|---:|
+| Eight Draft cards + Specialized | 1.00M seeds/s | 21.1M seeds/s | 21x |
+| Four Draft cards + chest relic + boss | 219K seeds/s | 7.9M seeds/s | 36x |
+| Ancient relic + two bosses + chest relic | 46.5K seeds/s | 8.6M seeds/s | 186x |
+| Neow relics for two players + two bosses | 926K seeds/s | 14.4M seeds/s | 16x |
+| Shop relics for two players + two bosses | 98.5K seeds/s | 15.0M seeds/s | 152x |
+| Card rewards for two players + bosses + chest relic | 1.45M seeds/s | 18.9M seeds/s | 13x |
+
+Fork GPU runs scanned 200M seeds; original CPU runs scanned 5M. The fork's figures include 3 to
+13 seconds of fixed startup per run, so longer scans run faster than shown (the saved-search
+benchmark below measures the scan itself and reaches billions of seeds/s).
+
+With the GPU turned off (`STS2_GPU=off`, 5M seeds) both builds found identical seeds, and the fork
+was 1.02x to 1.41x faster. On the one search the original's GPU handled correctly (two Draft cards
++ chest relic, 5M seeds, 71,596 matches, identical in both), the fork was 1.35x faster, a figure
+held down by printing tens of thousands of matches.
+
 ### Speed compared with the earlier build
 
 Measured on 2026-12-17 with the test project's benchmark
 (`Sts2.SeedFinder.Tests --bench searches only=<id> count=<n>`) on saved searches, one search at a
-time, on an AMD Radeon RX 6600-class GPU (gfx1032, OpenCL) that was otherwise idle. Each search
+time, on the same laptop GPU, otherwise idle. Each search
 scanned the same seed range in both builds and found exactly the same matches. "Before" is this
 fork's build from just before the speed pass, which already held the October speedups listed
-further down, so the gain over the original v2.1.1 is at least this large.
+further down. This benchmark leaves out process startup, so its figures are far higher than the
+whole-process times in the table above.
 
 | Search | Before | Now | Gain |
 |---|---:|---:|---:|
