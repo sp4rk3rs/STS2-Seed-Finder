@@ -103,7 +103,37 @@ the ascension at 10 and prevents searches that no Dread run could produce.
 - Saved GPU searches size their checkpoint batches adaptively from the measured scan speed.
 - A quick first-stage GPU filter (`Gpu/QuickFilter.cs`, `Gpu/QuickStage.cs`) and faster card
   matching (`Core/Cards/CardMatchPlan.cs`).
-- Example measurements from one machine (three-run medians, identical matches before and after):
+- A second GPU speed pass (December 2026) on the main search kernels and route search.
+
+### Speed compared with the earlier build
+
+Measured on 2026-12-17 with the test project's benchmark
+(`Sts2.SeedFinder.Tests --bench searches only=<id> count=<n>`) on saved searches, one search at a
+time, on an AMD Radeon RX 6600-class GPU (gfx1032, OpenCL) that was otherwise idle. Each search
+scanned the same seed range in both builds and found exactly the same matches. "Before" is this
+fork's build from just before the speed pass, which already held the October speedups listed
+further down, so the gain over the original v2.1.1 is at least this large.
+
+| Search | Before | Now | Gain |
+|---|---:|---:|---:|
+| Ancient + shop + chest relic | 16.1M seeds/s | 7.02B seeds/s | 437x |
+| Claw x10 | 43.8M seeds/s | 4.85B seeds/s | 111x |
+| Draft cards + chest relic | 40.0M seeds/s | 3.24B seeds/s | 81x |
+| Draft cards + ancient, boss and chest relics | 44.9M seeds/s | 1.79B seeds/s | 40x |
+| Nine Draft cards + Specialized | 207M seeds/s | 5.40B seeds/s | 26x |
+| Eight Draft cards + Specialized | 328M seeds/s | 5.34B seeds/s | 16x |
+| Seven chests in a row | 541M seeds/s | 3.01B seeds/s | 5.6x |
+| Shop only | 5.41M seeds/s | 7.64M seeds/s | 1.4x |
+| Route search (Mind Blast route, GPU) | 129K seeds/s | 62.1M seeds/s | 481x |
+| Route search (Chemical X route, CPU) | 267 seeds/s | 39.8K seeds/s | 149x |
+
+Installed and run through the normal app, the same build ran three other saved searches at 1.9B
+to 3.3B seeds/s, against 488M to 529M before. Shop-only searches were not part of the speed pass
+and barely changed.
+
+### October speedups
+
+Earlier measurements on the same machine (three-run medians, identical matches before and after):
 
 | Search | Before | After |
 |---|---:|---:|
