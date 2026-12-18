@@ -4285,27 +4285,41 @@ function estimateAccuracy(e) {
   return spread <= 1.05 ? 'very high' : spread <= 1.2 ? 'high' : spread <= 2 ? 'medium' : spread <= 10 ? 'low' : 'very low';
 }
 
-/** What the accuracy rests on, for its tooltip. */
+/** Why the accuracy is what it is, for its tooltip: how many matches it rests on, and the range that leaves. */
 function accuracyBasis(e) {
   // Between redraws the sample has moved on from the figures it last gave.
-  const s = e.sampling?.samples > e.samples ? e.sampling : e;
-  if (!s.samples) return 'calculated from the game\'s odds, not sampled';
-  const short = n => estimateNumber(n).replace('K','k');
-  const seen = `${s.hits >= 1000 ? '~' : ''}${short(s.hits)}/${short(s.samples)} sampled seeds`;
-  return e.method === 'model+sample' ? `rare parameters calculated, the others seen in ${seen}` : `exact parameters seen in ${seen}`;
+  const s = e.sampling?.samples > e.samples ? e.sampling : e, mixed = e.method === 'model+sample';
+  const level = estimateAccuracy(e), sure = level === 'very high' || level === 'high';
+  const low = estimateNumber(e.meanSeedsLow), high = e.meanSeedsHigh == null ? null : estimateNumber(e.meanSeedsHigh);
+  const between = low === high ? `about 1 in ${low}` : `between 1 in ${low} and 1 in ${high}`;
+  if (!s.samples) return ['Calculated from the game\'s odds, not sampled.',
+    sure ? `True odds are ${between}.` : `The calculation is approximate: true odds are likely ${between}.`];
+  const found = `${s.hits ? s.hits.toLocaleString() : 'No'} ${s.hits === 1 ? 'match' : 'matches'} found in ${estimateNumber(s.samples)} sampled seeds`;
+  const first = mixed ? `Rare parameters calculated. For the rest, ${found.replace(/^No/,'no')}.` : found + '.';
+  if (high === null) return [first, `Too rare to measure yet: true odds are probably rarer than 1 in ${low}.`];
+  if (sure) return [first, `True odds are almost certainly ${between}.`];
+  if (mixed) return [first, `The calculated part is approximate: true odds are likely ${between}.`];
+  if (level === 'medium') return [first, `True odds are very likely ${between}. More matches would narrow it.`];
+  return [first, `Too few to be sure: true odds could be anywhere from 1 in ${low} to 1 in ${high}.`];
+}
+
+/** The tooltip's two lines. */
+function accuracyTip() {
+  const [found, range] = accuracyBasis(estimateValue);
+  return [el('b', null, found), el('div', null, range)];
 }
 
 // One node for good, so the tooltip survives the panel being redrawn under the mouse.
 const accuracyLine = el('p','estimate-accuracy','Estimation accuracy: '), accuracyLevel = el('b');
 accuracyLevel.tabIndex = 0; accuracyLine.append(accuracyLevel);
-for (const on of ['mouseenter','focus']) accuracyLevel.addEventListener(on, () => placeTip(accuracyLevel, [el('div', null, accuracyBasis(estimateValue))]));
+for (const on of ['mouseenter','focus']) accuracyLevel.addEventListener(on, () => placeTip(accuracyLevel, accuracyTip()));
 for (const off of ['mouseleave','blur']) accuracyLevel.addEventListener(off, () => hideTip(accuracyLevel));
 
 function renderAccuracy() {
   if (!estimateValue) return;
   const level = estimateAccuracy(estimateValue);
   accuracyLevel.textContent = level; accuracyLevel.dataset.level = level.replace(' ','-');
-  if (tipFor === accuracyLevel) placeTip(accuracyLevel, [el('div', null, accuracyBasis(estimateValue))]);
+  if (tipFor === accuracyLevel) placeTip(accuracyLevel, accuracyTip());
 }
 
 /** Everything the panel shows of an estimate. The same text means there is nothing to redraw. */
