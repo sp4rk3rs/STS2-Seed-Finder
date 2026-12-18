@@ -1,3 +1,12 @@
+> **This is a fork.** The original Slay the Spire 2 Multiplayer & Singleplayer Seed Finder is by
+> **Alejandro Gonzalez-Anleo Alonso** ([AlejandroGA-GHUB](https://github.com/AlejandroGA-GHUB)), at
+> [AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder](https://github.com/AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder).
+> All of the original app, its prediction engine and the documentation below are their work, under
+> the MIT license in [LICENSE](LICENSE). This fork starts from upstream **v2.1.1** and adds the
+> features listed in [What this fork adds](#what-this-fork-adds). Full notes are in
+> [docs/FORK_CHANGES.md](docs/FORK_CHANGES.md). Problems with the fork's own features belong on this
+> fork, not on the original project.
+
 # Slay the Spire 2 Multiplayer & Singleplayer Seed Finder
 
 Find **co-op** seeds by what each player gets. An example being: "A seed where P1 and P2 are both offered Silken
@@ -31,6 +40,44 @@ solo player a genuine reason to utilize the tool outside of the multiplayer supp
 >
 > Or reach out via aga.personal.dev@gmail.com with any queries regarding the app.
 
+
+## What this fork adds
+
+Everything else in this README describes the original app and still applies.
+
+- **Chests in a row and chests in total.** Search for a minimum number of treasure chests in a row
+  on one route through an act, with or without Juzu Bracelet, or for a total number of chests on
+  one route. Streak searches have a GPU pre-filter.
+- **Saved searches with pause and resume.** Stop & save keeps every match found so far. Resume
+  carries on from the next unchecked seed, so no seed is checked twice. Export downloads all saved
+  matches. History lives in a `search-history` folder (override with
+  `--SearchHistory:Directory <path>`).
+- **Saved fun seeds.** Bookmark a result with a name and notes, then search, edit, inspect, copy or
+  restore it later.
+- **More flexible card searches.** Card rewards can be matched in any fight with ALL or ANY, and
+  each card can ask for a minimum number of copies.
+- **Draft and Insanity starting cards.** Search the Draft and Insanity custom modifiers by the
+  starting cards they hand each player, with a GPU pre-filter.
+- **Odds and planning.** A match estimate shows the odds, average seeds to the first match and the
+  chance within your scan size. A difficulty bar, "what makes this hard" comparisons and 50/95/99%
+  scan sizing build on it.
+- **Route search preview.** An experimental search for card and relic routes through Acts 1 to 3,
+  with a gold budget, deck checks and opt-in non-event unknown rooms. Events are not modelled yet,
+  so treat a route as a lead to check, not a guarantee.
+- **Dread mode.** A Standard/Dread switch. Dread pins Ascension 10, since a Dread run generates
+  exactly like an A10 Standard run.
+- **Clearer results view**, and **faster GPU scanning** for several search types.
+- **A regression and benchmark suite** in `tests/Sts2.SeedFinder.Tests`
+  (`dotnet run -c Release --project tests/Sts2.SeedFinder.Tests -- --chest-streak`, and the other
+  flags listed in [docs/FORK_CHANGES.md](docs/FORK_CHANGES.md)). Most suites need the game
+  installed, and the GPU suite needs a supported GPU.
+
+## Credits
+
+- Original app, engine and documentation: Alejandro Gonzalez-Anleo Alonso,
+  [AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder](https://github.com/AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder) (MIT).
+- `MegaRandom`: xoshiro256\*\* by Blackman & Vigna, via Redzen (MIT, © Colin D. Green).
+- Fork additions: Parker ([sp4rk3rs](https://github.com/sp4rk3rs)).
 
 ---
 
