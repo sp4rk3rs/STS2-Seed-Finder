@@ -22,5 +22,5 @@ Seed Finder v2.1.1. Numbered after it so the two version histories never overlap
 # FIXES AND SPEED
 
 1. GPU search gives correct matches on an AMD card where the original's returned none in testing.
-2. GPU searches are 13x to 186x faster than the original's CPU search on the same searches, and
+2. GPU searches are 5x to 46x faster than the original's CPU search on the same searches, and
    reach billions of seeds a second on chest, card and relic searches. See README.md.

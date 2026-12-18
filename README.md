@@ -36,22 +36,24 @@ The additions and changes listed below are mine ([sp4rk3rs](https://github.com/s
 
 ## Benchmarks: this project vs the original v2.1.1
 
-Measured on 2026-12-17 on one laptop: Ryzen 9 6900HS, Radeon RX 6700S laptop GPU (OpenCL, gfx1032),
+Measured on 2026-12-18 on one laptop, with nothing else using the GPU: Ryzen 9 6900HS, Radeon RX 6700S laptop GPU (OpenCL, gfx1032),
 .NET SDK 10.0.100, game branch beta (v0.115.0). It is expected that most people will have similar results, but better GPUs should be faster. 
 
 **How it was measured.** The original is Alejandro's v2.1.1 release. Both ran the
 same `sts2seed` command with `--branch beta --start 1000000 --results 1000000 --players 2` plus the
 search's own flags, three runs each, alternating between the two. Each figure is the median
-whole-process time (startup, GPU setup, scan and printing).
+whole-process time (startup, GPU setup, scan and printing). The original ran on the CPU at 5
+million seeds a run and this project on the GPU at 200 million seeds a run. On the
+same seeds, both find exactly the same matches.
 
 | Search | Original (CPU) | This project (GPU) | Faster by |
 |---|---:|---:|---:|
-| Eight Draft cards + Specialized | 1.00M seeds/s | 21.1M seeds/s | 21x |
-| Four Draft cards + chest relic + boss | 219K seeds/s | 7.9M seeds/s | 36x |
-| Ancient relic + two bosses + chest relic | 46.5K seeds/s | 8.6M seeds/s | 186x |
-| Neow relics for two players + two bosses | 926K seeds/s | 14.4M seeds/s | 16x |
-| Shop relics for two players + two bosses | 98.5K seeds/s | 15.0M seeds/s | 152x |
-| Card rewards for two players + bosses + chest relic | 1.45M seeds/s | 18.9M seeds/s | 13x |
+| Eight Draft cards + Specialized | 3.27M seeds/s | 25.4M seeds/s | 7.8x |
+| Four Draft cards + chest relic + boss | 1.05M seeds/s | 10.2M seeds/s | 9.7x |
+| Ancient relic + two bosses + chest relic | 244K seeds/s | 11.3M seeds/s | 46x |
+| Neow relics for two players + two bosses | 3.38M seeds/s | 17.3M seeds/s | 5.1x |
+| Shop relics for two players + two bosses | 494K seeds/s | 18.1M seeds/s | 37x |
+| Card rewards for two players + bosses + chest relic | 1.94M seeds/s | 23.8M seeds/s | 12x |
 
 Speeds depend heavily on the GPU and the search. Full details are in
 [docs/CHANGES.md](docs/CHANGES.md#speed).
