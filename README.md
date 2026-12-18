@@ -46,11 +46,6 @@ search's own flags, three runs each, alternating between the two. Each figure is
 whole-process time (startup, GPU setup, scan and printing). Hits were compared as sorted seed
 lists. Another GPU search was running for part of the session, so some runs were under load.
 
-**The original's GPU search found no matches on this card.** For six common searches it reported
-"0 seed(s)" and exited normally, while its own CPU mode and this project (CPU and GPU) all found
-the same, non-zero set of seeds. So on this machine the original can only run these searches
-correctly on the CPU, and that is the fair comparison:
-
 | Search | Original (CPU) | This project (GPU) | Faster by |
 |---|---:|---:|---:|
 | Eight Draft cards + Specialized | 1.00M seeds/s | 21.1M seeds/s | 21x |
