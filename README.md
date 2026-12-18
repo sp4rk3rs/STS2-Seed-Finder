@@ -13,7 +13,7 @@ seeds a second.
 
 ## Credits
 
-This project would not exist without two others. Please check them out.
+This project would not exist without two others. Please check them out!
 
 > **[StS2 Multiplayer Seed Finder](https://github.com/AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder)
 > by Alejandro Gonzalez-Anleo Alonso ([AlejandroGA-GHUB](https://github.com/AlejandroGA-GHUB)).**
@@ -37,14 +37,12 @@ The additions and changes listed below are mine ([sp4rk3rs](https://github.com/s
 ## Benchmarks: this project vs the original v2.1.1
 
 Measured on 2026-12-17 on one laptop: Ryzen 9 6900HS, Radeon RX 6700S laptop GPU (OpenCL, gfx1032),
-.NET SDK 10.0.100, game branch beta (v0.115.0).
+.NET SDK 10.0.100, game branch beta (v0.115.0). It is expected that most people will have similar results, but better GPUs should be faster. 
 
-**How it was measured.** The original is the unmodified v2.1.1 release source, built with
-`dotnet build src\Sts2.SeedFinder.Cli -c Release`. This project was built the same way. Both ran the
+**How it was measured.** The original is Alejandro's v2.1.1 release. Both ran the
 same `sts2seed` command with `--branch beta --start 1000000 --results 1000000 --players 2` plus the
 search's own flags, three runs each, alternating between the two. Each figure is the median
-whole-process time (startup, GPU setup, scan and printing). Hits were compared as sorted seed
-lists. Another GPU search was running for part of the session, so some runs were under load.
+whole-process time (startup, GPU setup, scan and printing).
 
 | Search | Original (CPU) | This project (GPU) | Faster by |
 |---|---:|---:|---:|
@@ -70,15 +68,14 @@ Short version here. [docs/CHANGES.md](docs/CHANGES.md) explains how each one wor
 - **Saved fun seeds.** Bookmark a result with a name and notes, and come back to it later.
 - **More flexible card searches.** Card rewards matched in any of the first three fights with ALL
   or ANY, and a minimum number of copies per card.
-- **Draft and Insanity starting cards.** Search these custom modifiers by the cards each player
+- **Draft and Insanity starting cards.** Search these custom modes for the cards each player
   starts with.
 - **Odds and planning.** Before you search: the odds per seed, seeds to the first match, how many
   seeds give a 50/95/99% chance, a difficulty bar, and which requirement makes it hardest.
 - **Route search preview (experimental).** One route through Acts 1 to 3 that collects the cards
   and relics you ask for, within a gold budget, shown on the real map. Events are not modelled
-  yet, so treat a route as a lead to check.
-- **Dread mode.** A Standard/Dread switch that pins Ascension 10, since a Dread run generates
-  exactly like an A10 Standard run.
+  yet, so findings are not 100% confident.
+- **Dread mode.** A Standard/Dread switch that pins Ascension 10 and limits searches based on Dread's changes.
 - **Clearer results view.**
 - **A working, much faster GPU search** (see the benchmarks above), with a self-test that falls back
   to the CPU on a card that gets arithmetic wrong.
@@ -109,13 +106,13 @@ sts2seed --help                                         # every option
 
 ## Full documentation
 
-Everything else about how the app works (the GPU, your save file and unlocks, Main vs Beta, what
+Everything else about how the app works (your save file and unlocks, Main vs Beta, what
 to do after a game update, the command line and the project layout) is covered in
 [Alejandro's original README](https://github.com/AlejandroGA-GHUB/StS2-Multiplayer-Seed-Finder/blob/main/README.md),
-and all of it applies here too. Problems with this project's features belong here, via **Report a
-problem** in the app's header, not on the original.
+and all of it applies here too. Problems with this project's features can be voiced via **Report a
+problem** in this app's header, not on the original.
 
 ## License
 
 MIT, see [LICENSE](LICENSE). The original app is © 2026 Alejandro Gonzalez-Anleo Alonso;
-the changes listed in [docs/CHANGES.md](docs/CHANGES.md) are © 2026 Parker.
+the changes listed in [docs/CHANGES.md](docs/CHANGES.md) are © 2026 Parker McKasson.
