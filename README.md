@@ -55,33 +55,8 @@ lists. Another GPU search was running for part of the session, so some runs were
 | Shop relics for two players + two bosses | 98.5K seeds/s | 15.0M seeds/s | 152x |
 | Card rewards for two players + bosses + chest relic | 1.45M seeds/s | 18.9M seeds/s | 13x |
 
-These understate the GPU. Each run of this project scanned 200 million seeds, and 3 to 13 seconds
-of every run was fixed startup. Measured on the scan alone (below), the same kinds of search run
-at billions of seeds a second.
-
-**CPU against CPU** (`STS2_GPU=off`, 5 million seeds), both found identical seeds and this project
-was 1.02x to 1.41x faster. On the one search the original's GPU did handle (two Draft cards + chest
-relic), this project was 1.35x faster, held down by printing 71,596 matches.
-
-**Scan speed on saved searches.** The test project's benchmark
-(`dotnet run -c Release --project tests/Sts2.SeedFinder.Tests -- --bench searches only=<id> count=<n>`)
-times the scan without process startup. On the same laptop with the GPU idle, comparing this
-project's build from before its December speed work with the current one (same seeds, identical
-matches):
-
-| Search | Before | Now | Faster by |
-|---|---:|---:|---:|
-| Ancient + shop + chest relic | 16.1M seeds/s | 7.02B seeds/s | 437x |
-| Specialized: ten Claws | 43.8M seeds/s | 4.85B seeds/s | 111x |
-| Draft cards + chest relic | 40.0M seeds/s | 3.24B seeds/s | 81x |
-| Nine Draft cards + Specialized | 207M seeds/s | 5.40B seeds/s | 26x |
-| Seven chests in a row | 541M seeds/s | 3.01B seeds/s | 5.6x |
-| Route search (GPU narrowed) | 129K seeds/s | 62.1M seeds/s | 481x |
-| Shop only | 5.41M seeds/s | 7.64M seeds/s | 1.4x |
-
-The original v2.1.1 could not be put through this benchmark: it has no saved searches, and its GPU
-search returned no matches on this card. Speeds depend heavily on the GPU and the search. Full
-details are in [docs/CHANGES.md](docs/CHANGES.md#speed).
+Speeds depend heavily on the GPU and the search. Full details are in
+[docs/CHANGES.md](docs/CHANGES.md#speed).
 
 ## What I added and changed
 
