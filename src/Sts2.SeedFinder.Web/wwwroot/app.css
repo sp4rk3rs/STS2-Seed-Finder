@@ -31,7 +31,14 @@
 .difficulty-fill { height:100%; width:0; border-radius:8px; background:hsl(120 55% 48%); transition:width .4s ease, background-color .4s ease; }
 .difficulty-track.uncertain { background:repeating-linear-gradient(135deg,var(--bg-3),var(--bg-3) 6px,var(--bg-2) 6px,var(--bg-2) 12px); }
 .estimate-observed { margin-top:8px; padding-top:6px; border-top:1px solid var(--border); font-size:12px; }
-.estimate-sampled { margin:6px 0 0; font-size:12px; color:var(--text-1); }
+.estimate-accuracy { margin:6px 0 0; color:var(--text-1); }
+.estimate-accuracy b { cursor:help; }
+/* Sampled from the character portraits, like the difficulty bar: Silent, Fool, Regent, Ironclad, Necrobinder. */
+.estimate-accuracy [data-level=very-high] { color:#18AA30; }
+.estimate-accuracy [data-level=high] { color:#E9BD47; }
+.estimate-accuracy [data-level=medium] { color:#D35F01; }
+.estimate-accuracy [data-level=low] { color:#CE3A12; }
+.estimate-accuracy [data-level=very-low] { color:#FF3BB1; }
 .estimate-warning { color:var(--warn); }
 .copy-tile { display:flex; flex-direction:column; gap:4px; min-width:0; }
 .copy-tile .tile { width:100%; flex:1; }

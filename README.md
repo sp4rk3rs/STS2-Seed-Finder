@@ -93,7 +93,8 @@ Short version here. [docs/CHANGES.md](docs/CHANGES.md) explains how each one wor
   at once, so easy ones finish in a fraction of a second, and the GPU takes over if it is still
   going. A self-test falls back to the CPU on a card that gets the math wrong.
 - **Odds and planning.** Before you search: the odds per seed, seeds to the first match, how many
-  seeds give a 50/95/99% chance, a difficulty bar, and which requirement makes it hardest.
+  seeds give a 50/95/99% chance, how accurate the estimate is, a difficulty bar, and which
+  requirement makes it hardest.
 - **A redesigned interface.** Everything fits on one screen: pick characters by portrait, add only
   the search filters you need from a "Search parameters" menu, watch the search and its results in
   the middle, and keep your saved seeds on the right. Click any seed to inspect it in a pop-up

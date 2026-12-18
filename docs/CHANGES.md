@@ -160,7 +160,8 @@ overwritten. Searches made on another game version are not resumed.
 number of seeds to the first match, seeds needed for a 95% chance, and the chance within your
 scan size. After scanning it shows the expected time at your measured speed. There is a
 **difficulty bar**, an **observed vs predicted** check, **"What makes this search difficult?"**,
-and **50 / 95 / 99% scan sizing**.
+and **50 / 95 / 99% scan sizing**. **Estimation accuracy** rates how closely the odds are known,
+from very low to very high; hover over it to see how many sampled seeds matched.
 
 **How it works.**
 

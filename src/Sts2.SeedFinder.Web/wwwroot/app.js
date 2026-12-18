@@ -552,15 +552,20 @@ function showTip(anchor, name, slug, kind = 'relic') {
   const info = textIndex.get(key(kind, slug));
   if (!info || (!info.description && !info.note)) return;
 
-  const tip = $('#tip');
-  tip.replaceChildren();
-  tip.appendChild(el('b', null, name));
+  const parts = [el('b', null, name)];
   if (info.description) {
     const body = el('div', 'tip-body');
     renderMarkup(info.description, body);
-    tip.appendChild(body);
+    parts.push(body);
   }
-  if (info.note) tip.appendChild(el('div', 'tip-note', info.note));
+  if (info.note) parts.push(el('div', 'tip-note', info.note));
+  placeTip(anchor, parts);
+}
+
+/** Puts the shared tooltip beside anything, holding the given nodes. */
+function placeTip(anchor, parts) {
+  const tip = $('#tip');
+  tip.replaceChildren(...parts);
 
   // While the picker is open it owns the top layer, so the tooltip has to be inside it.
   const host = $('#picker').open ? $('#picker') : document.body;
@@ -4118,7 +4123,7 @@ function renderEstimate(estimate) {
   if (target > 1) value('Average seeds for ' + target.toLocaleString() + ' matches',
     estimateRange(estimate.meanSeedsLow * target, estimate.meanSeedsHigh == null ? null : estimate.meanSeedsHigh * target));
   box.appendChild(values);
-  const sampled = el('p','estimate-sampled'); sampled.id = 'estimateSampled'; box.appendChild(sampled); renderSampled();
+  box.appendChild(accuracyLine); renderAccuracy();
   const observed = el('div','estimate-observed'); observed.id = 'estimateObserved'; box.appendChild(observed);
 
   const planner = el('div','estimate-planner');
@@ -4163,17 +4168,33 @@ function renderEstimate(estimate) {
   renderObserved(); renderExpectedTime(); requestPlan();
 }
 
-/** How many seeds the odds were counted on, which grows in the background after the first figure. */
-function renderSampled() {
-  const line=$('#estimateSampled'), s=estimateValue?.sampling; if (!line) return;
-  line.hidden = !s || s.state==='exact'; if (line.hidden) return;
-  const found=`${s.hits.toLocaleString()} ${s.hits===1?'match':'matches'}`, seeds=estimateNumber(s.samples), goal=estimateNumber(s.goal);
-  line.textContent = s.state==='running' && !searchRunning
-      ? `Checking more seeds in the background: ${seeds} of ${goal}, ${found} so far.`
-    : s.state==='enough' ? `Counted on ${seeds} seeds: ${found}, enough to settle the odds.`
-    : s.state==='time' ? `Counted on ${seeds} seeds: ${found}. These requirements are too slow to check on ${goal}.`
-    : s.state==='failed' ? `Counted on ${seeds} seeds: ${found}. The background check stopped early.`
-    : `Counted on ${seeds} seeds: ${found}.`;
+/** How closely the odds are pinned down, going by how far apart the two ends of their range are. */
+function estimateAccuracy(e) {
+  const spread = e.meanSeedsHigh == null ? Infinity : e.meanSeedsHigh / e.meanSeedsLow;
+  return spread <= 1.05 ? 'very high' : spread <= 1.2 ? 'high' : spread <= 2 ? 'medium' : spread <= 10 ? 'low' : 'very low';
+}
+
+/** What the accuracy rests on, for its tooltip. */
+function accuracyBasis(e) {
+  // Between redraws the sample has moved on from the figures it last gave.
+  const s = e.sampling?.samples > e.samples ? e.sampling : e;
+  if (!s.samples) return 'calculated from the game\'s odds, not sampled';
+  const short = n => estimateNumber(n).replace('K','k');
+  const seen = `${s.hits >= 1000 ? '~' : ''}${short(s.hits)}/${short(s.samples)} sampled seeds`;
+  return e.method === 'model+sample' ? `rare parameters calculated, the others seen in ${seen}` : `exact parameters seen in ${seen}`;
+}
+
+// One node for good, so the tooltip survives the panel being redrawn under the mouse.
+const accuracyLine = el('p','estimate-accuracy','Estimation accuracy: '), accuracyLevel = el('b');
+accuracyLevel.tabIndex = 0; accuracyLine.append(accuracyLevel);
+for (const on of ['mouseenter','focus']) accuracyLevel.addEventListener(on, () => placeTip(accuracyLevel, [el('div', null, accuracyBasis(estimateValue))]));
+for (const off of ['mouseleave','blur']) accuracyLevel.addEventListener(off, () => hideTip(accuracyLevel));
+
+function renderAccuracy() {
+  if (!estimateValue) return;
+  const level = estimateAccuracy(estimateValue);
+  accuracyLevel.textContent = level; accuracyLevel.dataset.level = level.replace(' ','-');
+  if (tipFor === accuracyLevel) placeTip(accuracyLevel, [el('div', null, accuracyBasis(estimateValue))]);
 }
 
 /** Everything the panel shows of an estimate. The same text means there is nothing to redraw. */
@@ -4198,7 +4219,7 @@ async function followSample(revision, query) {
       const ended = !['running','paused'].includes(data.sampling?.state), changed = estimateText(data) !== estimateText(estimateValue);
       if (changed || ended) { estimateValue = data; renderEstimate(data); }
       // Between redraws only the count moves, so buttons and open sections stay put.
-      else { estimateValue = {...estimateValue, sampling:data.sampling}; renderSampled(); }
+      else { estimateValue = {...estimateValue, sampling:data.sampling}; renderAccuracy(); }
       if (ended) return;
     } catch (error) {
       if (revision !== estimateRevision || error.name === 'AbortError') return;
