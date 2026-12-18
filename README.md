@@ -31,8 +31,8 @@ This project would not exist without two others. Please check them out.
 Also: `MegaRandom` is xoshiro256\*\* (Blackman & Vigna, public domain) by way of Redzen (MIT,
 © Colin D. Green).
 
-My additions and changes are by Parker ([sp4rk3rs](https://github.com/sp4rk3rs)). They are listed
-below, and [docs/CHANGES.md](docs/CHANGES.md) explains how each one works.
+The additions and changes listed below are mine ([sp4rk3rs](https://github.com/sp4rk3rs)), and
+[docs/CHANGES.md](docs/CHANGES.md) explains how each one works.
 
 ## Benchmarks: this project vs the original v2.1.1
 
