@@ -32,7 +32,6 @@
 .difficulty-track.uncertain { background:repeating-linear-gradient(135deg,var(--bg-3),var(--bg-3) 6px,var(--bg-2) 6px,var(--bg-2) 12px); }
 .estimate-observed { margin-top:8px; padding-top:6px; border-top:1px solid var(--border); font-size:12px; }
 .estimate-accuracy { margin:6px 0 0; color:var(--text-1); }
-.estimate-accuracy b { cursor:help; }
 /* Sampled from the character portraits, like the difficulty bar: Silent, Fool, Regent, Ironclad, Necrobinder. */
 .estimate-accuracy [data-level=very-high] { color:#18AA30; }
 .estimate-accuracy [data-level=high] { color:#E9BD47; }
