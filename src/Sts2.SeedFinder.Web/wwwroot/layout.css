@@ -1,0 +1,298 @@
+/* Layout v3: one screen that never scrolls; each panel scrolls on its own. */
+
+html, body { height: 100%; overflow: hidden; }
+.app.v3 { height: 100vh; display: flex; flex-direction: column; box-sizing: border-box; padding: 10px 14px 14px; gap: 10px; }
+
+/* ---- Header ---- */
+.v3-head {
+  flex: none; display: flex; align-items: center; gap: 16px; flex-wrap: nowrap;
+  padding: 2px 4px; border: 0; background: none;
+}
+.v3-head h1 { font-size: 22px; letter-spacing: .4px; white-space: nowrap; }
+.v3-head .meta { display: none !important; }
+.v3-head .header-actions { margin-left: 0; flex-wrap: nowrap; }
+.v3-head .header-actions .icon-btn { font-size: 12px; padding: 3px 9px; color: var(--text-1); }
+.credits { margin-left: auto; text-align: right; color: var(--text-1); font-size: 13px; white-space: nowrap; }
+.credits a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.credits a:hover { text-decoration: underline; }
+
+/* ---- Grid ---- */
+.v3-grid {
+  flex: 1; min-height: 0; display: grid; gap: 12px;
+  grid-template-columns: minmax(300px, 370px) minmax(0, 1fr) minmax(250px, 330px);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "left active saved" "left output saved";
+}
+.panel {
+  min-height: 0; overflow-y: auto; overflow-x: hidden;
+  background: var(--bg-1); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; box-sizing: border-box;
+  scrollbar-width: thin; scrollbar-color: var(--bg-3) transparent;
+}
+.panel-title {
+  margin: 0 0 10px; color: var(--accent); font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.criteria.panel { grid-area: left; border-right: 1px solid var(--border); padding: 12px; }
+.active-panel { grid-area: active; max-height: 46vh; }
+.output-panel { grid-area: output; padding: 12px 14px; }
+.saved-panel { grid-area: saved; }
+
+/* Fieldsets inside the left panel sit on a slightly lighter card. */
+.criteria fieldset { background: var(--bg-2); margin-bottom: 10px; }
+.criteria fieldset[hidden] { display: none; }
+
+/* ---- Small explanatory text, removed ---- */
+.criteria .hint:not(.warn),
+#runSearchPanel > details,
+#saveHint,
+.inspect-bar,
+footer.about { display: none !important; }
+.criteria .hint.warn:not([hidden]) { display: block; }
+
+/* ---- Character portraits ---- */
+.char-portraits { margin-bottom: 10px; }
+.portrait-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.portrait {
+  position: relative; padding: 0; aspect-ratio: 132 / 196; overflow: hidden;
+  border: 2px solid var(--border); border-radius: 8px; background: var(--bg-2); cursor: pointer;
+  transition: border-color .15s, transform .15s, filter .15s;
+  filter: grayscale(.55) brightness(.8);
+}
+.portrait:hover:not(:disabled) { filter: none; transform: translateY(-1px); }
+.portrait[aria-pressed=true] {
+  border-color: var(--accent); filter: none;
+  box-shadow: 0 0 0 1px var(--accent), 0 0 12px rgba(215, 130, 22, .45);
+}
+.portrait:disabled { cursor: default; }
+.portrait .icon { display: block; width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0; }
+.portrait .icon.mono { display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.portrait-name {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 2px 2px;
+  font-size: 10px; text-align: center; color: var(--text-0);
+  background: linear-gradient(transparent, rgba(40, 38, 50, .9));
+}
+.portrait-badge {
+  position: absolute; top: 2px; right: 2px; padding: 0 4px; border-radius: 4px;
+  font-size: 10px; background: rgba(40, 38, 50, .85); color: var(--accent);
+}
+.slot-tabs { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
+.slot-tab { padding: 3px 9px; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-2); cursor: pointer; }
+.slot-tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+
+/* The old per-player character dropdowns: the portraits replace them. */
+#characters { display: none !important; }
+
+/* ---- Lobby, compact ---- */
+.criteria .branch-pick { margin-bottom: 8px; }
+.criteria .branch-pick button { padding: 4px 8px; }
+.lobby-compact { padding-top: 10px; }
+.lobby-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.lobby-grid .row { margin: 0; min-width: 0; }
+.lobby-grid .seg button { padding: 4px 0; flex: 1; min-width: 0; }
+.epoch-btn { width: 100%; font-size: 12px; }
+
+/* ---- Parameter picker ---- */
+.param-picker { margin: 14px 0 10px; }
+#paramAdd {
+  width: 100%; padding: 8px 10px; border-radius: 6px;
+  background: var(--bg-2); border: 1px solid var(--accent-dim); color: var(--text-0); cursor: pointer;
+}
+#paramAdd:disabled { opacity: .5; cursor: default; }
+.param-remove {
+  flex: none; margin-left: 8px; width: 18px; height: 18px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--bg-3); color: var(--text-1);
+  font: 600 13px/1 inherit; letter-spacing: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.param-remove:hover { background: #9E5034; color: var(--text-0); }
+/* The ? is pushed right with margin-left:auto; with no ? the × takes that job. */
+legend .info-btn + .param-remove { margin-left: 6px; }
+legend > .param-remove:only-child, legend > .param-remove:first-child { margin-left: auto; }
+legend:not(:has(.info-btn)) .param-remove { margin-left: auto; }
+
+/* ---- Active search ---- */
+.active-panel .status-bar { margin-bottom: 8px; font-size: 13px; color: var(--text-0); }
+.active-panel .top-bar { display: block; margin: 0; padding: 0; border: 0; }
+.active-panel .scan-bar { flex-wrap: wrap; gap: 8px 10px; }
+.active-panel .scan-bar input { width: 120px; }
+.scan-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.scan-actions .primary { width: auto; margin: 0; padding: 7px 24px; }
+.scan-actions .icon-btn { padding: 6px 12px; }
+.active-panel .history-bar { margin-bottom: 6px; }
+.active-panel .history-bar select { flex: 1; min-width: 0; max-width: none; }
+.active-panel .search-estimate { margin: 6px 0 0; }
+
+/* ---- Output ---- */
+.output-panel .hit-toggle { cursor: pointer; }
+.output-panel .hit-toggle:hover .seed { color: var(--accent); }
+.output-panel .empty { padding: 40px 16px; }
+
+/* ---- Saved seeds ---- */
+.saved-count {
+  display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 4px; border-radius: 9px;
+  background: var(--bg-3); color: var(--text-0); font-size: 11px; text-align: center; letter-spacing: 0;
+}
+.saved-panel .favorites-panel { padding: 0; border: 0; }
+.saved-panel #favoriteFilter { margin-top: 0; }
+.saved-panel #favoriteStatus:empty { display: none; }
+.saved-panel .favorite-entry .hint { font-size: 11.5px; }
+.saved-panel .favorite-actions .icon-btn { padding: 3px 8px; font-size: 12px; }
+.favorite-title.clickable { cursor: pointer; }
+.favorite-title.clickable:hover .seed { color: var(--accent); }
+
+/* ---- Inspection sheet ---- */
+.inspect-sheet { width: min(1100px, 94vw); max-width: none; }
+.inspect-sheet .sheet-body { max-height: 80vh; overflow-y: auto; }
+.inspect-sheet .hit { margin: 0; border: 0; background: none; }
+.inspect-sheet .hit-toggle { cursor: default; pointer-events: none; }
+.inspect-loading { color: var(--text-1); padding: 20px 0; }
+
+/* Narrow windows: stack the right column under the middle one. */
+@media (max-width: 900px) {
+  .v3-grid {
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 32%);
+    grid-template-areas: "left active" "left output" "left saved";
+  }
+  .v3-head .header-actions { display: none; }
+}
+
+/* At mid widths, tighten the side columns so the middle keeps room. */
+@media (max-width: 1280px) {
+  .v3-grid { grid-template-columns: minmax(280px, 310px) minmax(0, 1fr) minmax(220px, 260px); gap: 10px; }
+  .v3-head .header-actions .icon-btn { padding: 2px 7px; font-size: 11px; }
+  .portrait-name { font-size: 9px; }
+}
+.inspect-sheet .hit-chevron, .output-panel .hit-chevron { display: none; }
+
+/* Scan settings: three equal columns. */
+.active-panel .scan-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.active-panel .scan-bar input, .active-panel .scan-bar .row:last-child input { width: 100%; box-sizing: border-box; }
+
+/* Result rows: compact one-liners. */
+.output-panel .hit-toggle { gap: 10px; padding: 9px 6px 9px 12px; }
+.output-panel .hit .seed { font-size: 16px; }
+.output-panel .hit-facts { font-size: 12.5px; gap: 2px 12px; }
+.output-panel .hit-head { gap: 6px; padding-right: 8px; }
+.output-panel .hit-head .icon-btn { padding: 3px 8px; font-size: 12px; white-space: nowrap; }
+
+/* Compact top-left: branch, players, ascension and game mode take as little height as possible. */
+.char-portraits { margin-bottom: 6px; }
+.portrait-row { gap: 4px; }
+.portrait { aspect-ratio: 132 / 170; }
+.criteria .branch-pick { margin-bottom: 6px; gap: 4px; }
+.criteria .branch-pick button { padding: 2px 6px; font-size: 12px; line-height: 1.3; }
+.criteria .branch-pick .branch-ver { display: none; }
+.lobby-compact { padding: 6px 8px; margin-bottom: 6px; }
+.lobby-grid { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 4px 6px; align-items: end; }
+.lobby-grid label { font-size: 10.5px; margin-bottom: 2px; color: var(--text-2); }
+.lobby-grid .seg { flex-wrap: nowrap; gap: 2px; }
+.lobby-grid .seg button { width: 24px; flex: none; padding: 2px 0; font-size: 12px; }
+.lobby-grid .dd { padding: 3px 8px; min-height: 0; font-size: 12.5px; }
+.lobby-grid .epoch-row { grid-column: 1 / -1; }
+.lobby-grid .epoch-row label { display: none; }
+.lobby-grid .epoch-btn { padding: 2px 8px; font-size: 11.5px; }
+.param-picker { margin: 8px 0 8px; }
+.param-picker .panel-title { margin-bottom: 6px; }
+
+/* Disclaimer under the credits. */
+.credits .disclaimer { font-size: 11px; color: var(--text-2); white-space: normal; max-width: 460px; margin-left: auto; line-height: 1.35; }
+.credits .disclaimer a { color: var(--text-1); font-weight: 400; }
+
+/* Active Search Info is always fully visible: it sizes to its content and never scrolls.
+   The output panel below takes whatever height is left. */
+.active-panel { max-height: none; overflow: visible; padding: 10px 12px; }
+.active-panel .panel-title { margin-bottom: 6px; }
+.active-panel .status-bar { margin-bottom: 6px; }
+.active-panel .scan-bar label { font-size: 11px; margin-bottom: 2px; }
+.active-panel .scan-bar input { padding-top: 4px; padding-bottom: 4px; }
+.scan-actions { margin: 8px 0 6px; }
+.scan-actions .primary { padding: 5px 20px; }
+.scan-actions .icon-btn { padding: 4px 10px; }
+.active-panel .history-bar { margin-bottom: 4px; }
+.active-panel .history-bar input, .active-panel .history-bar select, .active-panel .history-bar a { padding-top: 4px; padding-bottom: 4px; }
+.active-panel .search-estimate { padding: 6px 10px; }
+.active-panel .search-estimate .hint,
+.active-panel .estimate-planner,
+.active-panel .estimate-details { display: none !important; }
+.active-panel .estimate-observed { margin-top: 4px; padding-top: 4px; }
+.v3-head .header-actions .icon-btn { white-space: nowrap; }
+.lobby-grid { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.3fr); }
+
+/* Branch buttons show their real version, on one line. */
+.criteria .branch-pick .branch-ver { display: inline; margin-left: 6px; font-size: 11px; }
+.criteria .branch-pick button { padding: 3px 6px; }
+
+/* Bigger portraits: the left column is a little wider and every name fits. */
+.v3-grid { grid-template-columns: minmax(340px, 400px) minmax(0, 1fr) minmax(250px, 330px); }
+.portrait { aspect-ratio: 132 / 180; }
+.portrait-name { font-size: 10px; letter-spacing: -.2px; white-space: nowrap; overflow: visible; padding: 10px 0 3px; }
+@media (max-width: 1280px) {
+  .v3-grid { grid-template-columns: minmax(330px, 350px) minmax(0, 1fr) minmax(220px, 260px); }
+  .portrait-name { font-size: 9.5px; letter-spacing: -.3px; }
+}
+.app-version { color: var(--text-2); font-size: 12px; white-space: nowrap; align-self: flex-end; margin: 0 4px 4px -6px; }
+.criteria .branch-pick button { flex-direction: row; justify-content: center; align-items: baseline; display: flex; }
+@media (max-width: 1280px) { .portrait-name { font-size: 8.5px; letter-spacing: -.35px; } }
+
+/* ---- Colour scheme: every colour is sampled from the Slay the Spire II title art ---- */
+:root {
+  --bg-0: #282632;          /* page: the dark night sky */
+  --bg-1: #342F3E;          /* panels: the upper sky, lighter than the page */
+  --bg-2: #3F3644;          /* inputs and cards: the purple cloud */
+  --bg-3: #3E4850;          /* hover and raised: the lower sky */
+  --border: #4B484B;
+  --text-0: #ECFFFF;        /* main text: the starlight */
+  --text-1: #B0AC8E;
+  --text-2: #8F877C;
+  --accent: #D78216;        /* headings and highlights: the tower's flame */
+  --accent-dim: #98573F;
+  --sel: #45CED9;           /* selected: the cyan of the II */
+  --curse: #966C73;
+  --good: #688B84;
+  --warn: #D37E4D;
+}
+.seg button[aria-pressed=true],
+.criteria .branch-pick button[aria-pressed=true] {
+  background: rgba(69, 206, 217, .14); border-color: var(--sel); color: var(--sel);
+}
+.criteria .branch-pick button[aria-pressed=true] .branch-ver { color: var(--sel); }
+.portrait[aria-pressed=true] {
+  border-color: var(--sel);
+  box-shadow: 0 0 0 1px var(--sel), 0 0 12px rgba(69, 206, 217, .4);
+}
+.slot-tab[aria-pressed=true],
+.estimate-planner button[aria-pressed=true] { border-color: var(--sel); color: var(--sel); }
+.tile.is-picked { border-color: var(--sel); }
+.dd-opt.is-active { color: var(--sel); }
+input[type=checkbox], input[type=radio] { accent-color: var(--sel); }
+
+/* app.css's fixed colours, swapped for their nearest colour in the title art. */
+.primary, .info-btn:hover { color: #282632; }
+.danger { background: #9E5034; color: var(--text-0); }
+.branch.is-curse .branch-tag, .pill.is-curse { color: #D2D2A7; }
+.epoch-drop .epoch-err { color: #BEAD7C; }
+.report-note.is-warn { color: #D8CC79 !important; }
+.alert { border-color: #83553B; background: rgba(131, 85, 59, .16); }
+.pill.is-match, .route-step.is-match { background: #382E18; }
+.route-step.is-match .room-icon { background: #55481D; }
+.err { color: #BEAD7C; background: #362220; border-color: #6B3636; }
+.tip { box-shadow: 0 8px 22px rgba(40, 38, 50, .6); }
+.mk-blue { color: #77C3CC; }
+.mk-red { color: #D38159; }
+.mk-purple { color: #90BAC5; }
+.mk-orange { color: #D5B15B; }
+.mk-aqua { color: #6BC4C1; }
+.mk-rainbow { color: #D5B15B; }
+::-webkit-scrollbar-thumb:hover { background: #444152; background-clip: padding-box; }
+.map-edge { stroke: #4A4B54; }
+.map-edge.is-route { stroke: #E9C15A; }
+.map-node circle.route-ring { stroke: #E9C15A; }
+.map-node circle.match-ring { stroke: #FAC23E; }
+.route-choices { border-color: #E9C15A; }
+.route-choice { border-left-color: #FAC23E; }
+
+/* Difficulty bar: blends Silent green → Fool gold → Regent orange → Ironclad red as it fills.
+   The colour (set by layout.js) and the width both ease, so it never jumps. */
+.difficulty-fill { background: var(--diff-color, #18AA30) !important; transition: width .6s ease, background-color .6s ease; }

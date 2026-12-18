@@ -3,68 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StS2 Co-op Seed Finder</title>
+<title>STS2 Seed Finder</title>
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="layout.css?v=7">
 </head>
 <body>
 
-<div class="app">
+<div class="app v3">
 
-<header>
-  <h1>Slay the Spire 2 <span>Co-op Seed Finder</span></h1>
-  <span class="meta" id="meta"></span>
-  <!-- Pushed to the right of the header, which never scrolls away, because both are wanted at
-       moments the criteria column is not: one before a run and one after it disappointed you. -->
+<header class="v3-head">
+  <h1>STS2 Seed Finder</h1>
+  <span class="app-version" id="appVersion">v3.0.0</span>
+  <span class="meta" id="meta" hidden></span>
   <div class="header-actions">
     <span class="update-note" id="updateNote" hidden></span>
     <button type="button" class="icon-btn" id="whyBtn"
-            title="Ways a correct seed still gives you the wrong run">Why did my seed produce unexpected results?</button>
+            title="Ways a correct seed still gives you the wrong run">Unexpected results?</button>
     <button type="button" class="icon-btn" id="reportBtn"
             title="Send a bug report, with what this build knows about itself">Report a problem</button>
     <button type="button" class="icon-btn" id="updateBtn"
             title="Compare this copy with the newest release on GitHub">Check for updates</button>
   </div>
+  <div class="credits">
+    <div>Special thanks to
+      <a href="https://searchthespire.app/" target="_blank" rel="noopener noreferrer">SearchTheSpire</a>
+      &amp;
+      <a href="https://github.com/AlejandroGA-GHUB" target="_blank" rel="noopener noreferrer">AlejandroGA</a></div>
+    <div class="disclaimer">Unofficial fan project, not affiliated with or endorsed by
+      <a href="https://www.megacrit.com/" target="_blank" rel="noopener noreferrer">Mega Crit</a>.
+      Slay the Spire 2 and all of its art, names and trademarks belong to Mega Crit.</div>
+  </div>
 </header>
 
-<div class="layout">
-  <form class="criteria" id="form" autocomplete="off" inert>
+<div class="v3-grid">
+  <form class="criteria panel" id="form" autocomplete="off" inert>
 
-    <!-- Which Steam branch to predict for. Above the Lobby because every panel depends on it: the
-         two branches run different builds, and the beta has a character and pools main lacks. -->
+    <div id="charPortraits" class="char-portraits" role="group" aria-label="Character"></div>
+
     <div class="seg branch-pick" id="branch" role="group" aria-label="Game branch"></div>
 
-    <fieldset>
-      <legend>Lobby</legend>
-      <div class="row">
-        <label>Players</label>
-        <div class="seg" id="players">
-          <button type="button" data-n="1" aria-pressed="false">1</button>
-          <button type="button" data-n="2" aria-pressed="true">2</button>
-          <button type="button" data-n="3" aria-pressed="false">3</button>
-          <button type="button" data-n="4" aria-pressed="false">4</button>
+    <fieldset class="lobby-compact">
+      <div class="lobby-grid">
+        <div class="row">
+          <label>Players</label>
+          <div class="seg" id="players">
+            <button type="button" data-n="1" aria-pressed="false">1</button>
+            <button type="button" data-n="2" aria-pressed="true">2</button>
+            <button type="button" data-n="3" aria-pressed="false">3</button>
+            <button type="button" data-n="4" aria-pressed="false">4</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>Ascension</label>
+          <div id="ascension"></div>
+        </div>
+        <div class="row">
+          <label>Game mode</label>
+          <div id="gameMode"></div>
+        </div>
+        <div class="row epoch-row">
+          <label>&nbsp;</label>
+          <button type="button" class="icon-btn epoch-btn" id="epochBtn">
+            Import Friend Epoch<span class="epoch-count" id="epochCount" hidden></span>
+          </button>
         </div>
       </div>
       <div class="row" id="characters"></div>
-      <div class="row">
-        <label>Game mode</label>
-        <div id="gameMode"></div>
-      </div>
       <p class="hint" id="gameModeHint" hidden></p>
-      <div class="row">
-        <label>Ascension</label>
-        <div id="ascension"></div>
-      </div>
-      <div class="row">
-        <button type="button" class="icon-btn epoch-btn" id="epochBtn">
-          Import Friend Epoch<span class="epoch-count" id="epochCount" hidden></span>
-        </button>
-      </div>
-      <p class="hint">Lobby order matters, with P1 being whoever joins first. Swapping who joins
-        first swaps their offers. Characters are needed for anything about Acts 2&ndash;3.</p>
       <p class="hint" id="ascensionHint"></p>
     </fieldset>
 
-    <fieldset>
+    <div class="param-picker">
+      <h2 class="panel-title">Search parameters</h2>
+      <select id="paramAdd" aria-label="Add a search parameter"></select>
+    </div>
+
+<fieldset data-param="act1" hidden>
       <legend>Act 1 map<button type="button" class="info-btn" data-info="act1map"
               title="How the Act 1 map works" aria-label="How the Act 1 map works">?</button></legend>
       <div class="row">
@@ -74,26 +88,20 @@
       <p class="hint" id="act1Hint" hidden></p>
     </fieldset>
 
-    <fieldset id="chestStreakPanel">
+    <fieldset id="chestStreakPanel" data-param="chestStreak" hidden>
       <legend>Chests in a row</legend>
       <div class="row"><label for="chestStreak">Minimum in a row</label><input type="number" id="chestStreak" min="2" max="10" step="1" placeholder="Off" style="width:5em"></div>
       <div class="row"><label><input type="checkbox" id="chestJuzu"> Use Juzu Bracelet</label></div>
       <p class="hint" id="chestStreakHint"></p>
     </fieldset>
 
-    <fieldset id="chestTotalPanel">
+    <fieldset id="chestTotalPanel" data-param="chestTotal" hidden>
       <legend>Chests in total</legend>
       <div class="row"><label for="chestTotal">Minimum in total</label><input type="number" id="chestTotal" min="2" max="12" step="1" placeholder="Off" style="width:5em"></div>
       <p class="hint" id="chestTotalHint"></p>
     </fieldset>
 
-    <fieldset id="chestTotalPanel">
-      <legend>Chests in total</legend>
-      <div class="row"><label for="chestTotal">Minimum in total</label><input type="number" id="chestTotal" min="2" max="12" step="1" placeholder="Off" style="width:5em"></div>
-      <p class="hint" id="chestTotalHint"></p>
-    </fieldset>
-
-    <fieldset id="runSearchPanel">
+    <fieldset id="runSearchPanel" data-param="runSearch" hidden>
       <legend>Find cards or relics across sources <span class="hint">Preview</span></legend>
       <p class="hint">Choose what you want without assigning its source. All selected items must fit one route and compatible choices. Ancient relics automatically require their Ancient.</p>
       <div id="runItems"></div>
@@ -111,7 +119,7 @@
     <!-- Rows rather than one relic with one shared rule, matching the Ancients panel below.
          Every player rolls their own offer, so "Silken Tress for everyone, and Golden Pearl
          for P2" is the ordinary co-op ask and a single rule cannot express it. -->
-    <fieldset>
+    <fieldset data-param="neow" hidden>
       <legend>Neow (Act 1)<button type="button" class="info-btn" data-info="neow"
               title="How Neow's offers work" aria-label="How Neow's offers work">?</button></legend>
       <div id="neow"></div>
@@ -121,7 +129,7 @@
 
     <!-- Directly under Neow: the Ancients are the same kind of thing one act later, and each
          act's relic offer reads in order down the column. -->
-    <fieldset>
+    <fieldset data-param="ancients" hidden>
       <legend>Ancients (Acts 2 &amp; 3)<button type="button" class="info-btn" data-info="ancients"
               title="How the Ancients work" aria-label="How the Ancients work">?</button></legend>
       <div id="ancients"></div>
@@ -129,7 +137,7 @@
       <p class="hint" id="ancientHint">Pick a character for every player to enable these.</p>
     </fieldset>
 
-    <fieldset>
+    <fieldset data-param="cards" hidden>
       <legend>Fight card rewards<button type="button" class="info-btn" data-info="cards"
               title="How fight card rewards work" aria-label="How fight card rewards work">?</button></legend>
       <div id="cards"></div>
@@ -144,7 +152,7 @@
       <p class="hint" id="cardHint"></p>
     </fieldset>
 
-    <fieldset>
+    <fieldset data-param="shops" hidden>
       <legend>Shop relic (third slot)<button type="button" class="info-btn" data-info="shops"
               title="How the shop relic slot works" aria-label="How the shop relic slot works">?</button></legend>
       <div id="shops"></div>
@@ -153,7 +161,7 @@
 
     <!-- Run-level, so no player column: the chest is a shared pick and the party decides who
          takes what. One chest per act, at a map row no route can avoid. -->
-    <fieldset>
+    <fieldset data-param="chests" hidden>
       <legend>Treasure chest<button type="button" class="info-btn" data-info="chests"
               title="How treasure chests work" aria-label="How treasure chests work">?</button></legend>
       <div id="chests"></div>
@@ -161,7 +169,7 @@
       <p class="hint" id="chestHint"></p>
     </fieldset>
 
-    <fieldset>
+    <fieldset data-param="bosses" hidden>
       <legend>Bosses<button type="button" class="info-btn" data-info="bosses"
               title="How bosses work" aria-label="How bosses work">?</button></legend>
       <div id="bosses"></div>
@@ -170,7 +178,7 @@
       <p class="hint" id="bossHint">Pick a character for every player to enable these.</p>
     </fieldset>
 
-    <fieldset>
+    <fieldset data-param="events" hidden>
       <legend>Events<button type="button" class="info-btn" data-info="events"
               title="How events work" aria-label="How events work">?</button></legend>
       <div id="events"></div>
@@ -181,7 +189,7 @@
 
     <!-- Last, and deliberately so: a modifier is not another filter to stack on the ones above,
          it changes what kind of run this is. Ticking one takes Neow away entirely. -->
-    <fieldset>
+    <fieldset data-param="modifiers" hidden>
       <legend>Modifiers<button type="button" class="info-btn" data-info="modifiers"
               title="How Custom run modifiers work" aria-label="How Custom run modifiers work">?</button></legend>
       <!-- One block per modifier, each with its own rule above it. With several of these on the
@@ -249,16 +257,14 @@
 
   </form>
 
-  <main class="results">
-    <!-- Scan settings and Inspect share the top row: both are about running a search rather
-         than describing one, and keeping them out of the criteria column leaves that column
-         free to grow. -->
+  <section class="panel active-panel" aria-label="Active search">
+    <h2 class="panel-title">Active Search Info</h2>
+    <div class="status-bar" id="status"></div>
+    <div class="alert" id="drift" hidden></div>
     <div class="top-bar">
       <div class="scan-bar">
         <div class="row">
-          <label for="results">Pause after at least</label>
-          <!-- Capped at 100 because every result renders a full run card with art. A few
-               hundred is enough to make the page lag badly, and nobody reads that many. -->
+          <label for="results">Pause after</label>
           <input type="number" id="results" value="25" min="1" max="10000"
                  title="The current short batch finishes before pausing; all matches are saved.">
         </div>
@@ -270,59 +276,42 @@
           <label for="start">Start index</label>
           <input type="text" id="start" placeholder="random">
         </div>
-        <!-- Outside the form, so `form="form"` is what still fires its submit handler and
-             keeps the Enter key working from the criteria fields. -->
+      </div>
+      <div class="scan-actions">
         <button type="submit" form="form" class="primary" id="go">Search</button>
         <button type="button" class="danger icon-btn" id="stop" disabled>Stop &amp; save</button>
+        <button type="button" class="icon-btn" id="resume" disabled>Resume</button>
         <button type="button" class="icon-btn" id="savePreset"
-                title="Save these criteria under a name, to bring back later with Load criteria">Save criteria</button>
+                title="Save these criteria under a name">Save criteria</button>
         <button type="button" class="icon-btn" id="loadPreset"
-                title="Bring back criteria saved with Save criteria, or delete them">Load criteria</button>
+                title="Bring back saved criteria">Load criteria</button>
         <button type="button" class="icon-btn" id="clear"
                 title="Reset every criterion, the scan settings and the results">Clear</button>
+      </div>
+      <div class="history-bar">
+        <input id="searchName" placeholder="Search name (optional)" maxlength="100" aria-label="Search name">
+        <select id="savedSearches" aria-label="Saved searches"><option value="">Choose a saved search</option></select>
+        <a id="exportSeeds" class="icon-btn" hidden>Export seeds</a>
+        <p class="hint" id="saveHint" hidden></p>
       </div>
       <div id="searchEstimate" class="search-estimate" role="status" aria-live="polite">
         <strong>Match estimate</strong>
         <p class="hint">Select requirements to estimate the odds and seeds needed.</p>
       </div>
-      <div class="history-bar">
-        <label for="searchName">Search name</label><input id="searchName" placeholder="Optional name" maxlength="100">
-        <label for="savedSearches">Saved searches</label><select id="savedSearches"><option value="">Choose a saved search</option></select>
-        <button type="button" class="icon-btn" id="resume" disabled>Resume</button>
-        <a id="exportSeeds" class="icon-btn" hidden>Export seeds</a>
-        <p class="hint" id="saveHint">Searches and all found seeds are saved automatically on this computer.</p>
-      </div>
-      <div class="inspect-bar">
-        <label for="inspectSeed">Already have a seed?</label>
-        <input type="text" id="inspectSeed" placeholder="paste a seed, e.g. 1EMQY13NZN03" maxlength="14">
+      <!-- Kept for the code that still refers to them; seeds are inspected by clicking them. -->
+      <div class="inspect-bar" hidden>
+        <input type="text" id="inspectSeed" maxlength="14">
         <button type="button" class="icon-btn" id="inspectGo">Inspect</button>
-        <!-- Pulls the seed out of the run you are currently playing, along with the party and
-             ascension the breakdown needs to say anything past Neow. -->
-        <button type="button" class="icon-btn" id="fromRun" title="Read the seed of the run you are playing">From my current run</button>
-      </div>
-      <details id="favoritesPanel" class="favorites-panel">
-        <summary>Saved fun seeds (<span id="favoriteCount">0</span>)</summary>
-        <input id="favoriteFilter" aria-label="Find saved seeds" placeholder="Find by name, seed or notes…">
-        <p id="favoriteStatus" class="hint" role="status"></p>
-        <div id="favoriteList"></div>
-        <details id="removedFavorites" hidden><summary>Recently removed · restore</summary><div id="removedFavoriteList"></div></details>
-      </details>
-    </div>
-    <!-- Only ever shown when the installed game's logic differs from the build this checkout
-         was verified against, or when mods are installed. Both make results wrong in a way
-         that otherwise looks entirely fine. -->
-    <div class="alert" id="drift" hidden></div>
-    <div class="status-bar" id="status"></div>
-    <div id="out">
-      <div class="empty">
-        Set what you want, then hit <b>Search</b>.<br>
-        Or paste a seed above to look at just that one.
+        <button type="button" class="icon-btn" id="fromRun">From my current run</button>
       </div>
     </div>
+  </section>
 
-    <!-- The map view takes over the results area rather than opening in a sheet: three acts side
-         by side need the full width, and there is nothing useful to see behind them. Results are
-         hidden rather than discarded, so coming back costs no re-search. -->
+  <main class="results panel output-panel" aria-label="Current search output">
+    <h2 class="panel-title">Current Search Output</h2>
+    <div id="out">
+      <div class="empty">Matching seeds appear here. Click a seed to inspect it.</div>
+    </div>
     <button type="button" id="loadMore" class="icon-btn" hidden>Show 20 more saved seeds</button>
     <div id="mapView" hidden>
       <div class="map-head">
@@ -336,33 +325,27 @@
       <div class="map-cols" id="mapCols"></div>
     </div>
   </main>
+
+  <aside class="panel saved-panel" aria-label="Saved seeds">
+    <h2 class="panel-title">Saved Seeds <span class="saved-count" id="favoriteCount">0</span></h2>
+    <div id="favoritesPanel" class="favorites-panel">
+      <input id="favoriteFilter" aria-label="Find saved seeds" placeholder="Find by name, seed or notes">
+      <p id="favoriteStatus" class="hint" role="status"></p>
+      <div id="favoriteList"></div>
+      <details id="removedFavorites" hidden><summary>Recently removed</summary><div id="removedFavoriteList"></div></details>
+    </div>
+  </aside>
 </div>
 
 </div>
 
-<!-- Below the app rather than inside it: the app fills exactly one window, so this band is off
-     screen until you scroll past the end of a column, and takes nothing from the options. -->
-<footer class="about">
-  <section>
-    <h3>Credits</h3>
-    <p>
-      Huge shoutout to <b>the creator of SearchTheSpire</b> for strong UI and functionality
-      references for the tool early on. Check out their site:
-      <a href="https://searchthespire.app/" target="_blank" rel="noopener noreferrer">SearchTheSpire</a>
-    </p>
-  </section>
-  <section>
-    <h3>Unofficial fan project</h3>
-    <p>
-      Not affiliated with, endorsed by, or sponsored by Mega Crit. <i>Slay the Spire 2</i>, its
-      artwork and its trademarks are the property of Mega Crit.
-    </p>
-    <p>
-      Relic, card and event art and descriptions are read from your own installed copy of the
-      game at runtime. None of it is distributed with this tool.
-    </p>
-  </section>
-</footer>
+<dialog class="sheet inspect-sheet" id="inspectSheet">
+  <div class="sheet-head">
+    <h2 id="inspectTitle">Seed</h2>
+    <button type="button" class="picker-close" id="inspectClose" aria-label="Close" title="Close">&times;</button>
+  </div>
+  <div class="sheet-body" id="inspectBody"></div>
+</dialog>
 
 <dialog class="picker" id="picker">
   <div class="picker-head">
@@ -659,6 +642,7 @@
 <script src="implications.js"></script>
 <script src="route-visual.js"></script>
 <script src="app.js"></script>
+<script src="layout.js?v=3"></script>
 </body>
 </html>
 

@@ -63,9 +63,9 @@ together.
 
 `Core/Cards/CardMatchPlan.cs`, `Core/SeedSearcher.cs`, `Gpu/Cards/CardFilter.cs`
 
-**What it does.** Card rewards no longer need a fight number. **All selected cards** needs every
-card somewhere in the first three rewards. **Any selected card** needs at least one. The **+ / −**
-buttons ask for a minimum number of copies.
+**What it does.** You can ask for cards anywhere in a player's first three card rewards instead of
+naming the exact fight. **All selected cards** needs every listed card to show up; **Any selected
+card** needs at least one of them. The **+ / −** buttons ask for two or more copies of a card.
 
 **How it works.** The pools, groups and card ids for a search are worked out once per search
 instead of once per seed, then each seed's first three rewards are compared against that plan.
@@ -165,12 +165,28 @@ and **50 / 95 / 99% scan sizing**.
 
 ---
 
-## Results view
+## Interface
 
-`Web/wwwroot/app.js`, `app.css`, `index.html`
+`Web/wwwroot/index.html`, `layout.js`, `layout.css`
 
-Result cards were redesigned to be easier to scan, with expandable details for starting cards,
-routes and chest streaks.
+**What it does.** The page was redesigned to fit on one screen with no scrolling:
+
+- **Left:** character portraits (with P1 to P4 tabs in co-op), a compact lobby, and a **Search
+  parameters** menu. Each filter (Neow, card rewards, shops, chests, chests in a row, route search,
+  modifiers and so on) is added from the menu only when you want it, and its × removes it.
+- **Middle:** the running search's details and its results as they come in.
+- **Right:** your saved seeds.
+- Clicking a seed anywhere opens its full breakdown in a pop-up, without pausing the search.
+- Every colour is taken from the Slay the Spire 2 title art. The difficulty bar blends the
+  characters' portrait colours.
+
+**How it works.** The redesign is two add-on files, `layout.js` and `layout.css`, loaded after
+`app.js`. `app.js` still owns every filter, the search and how a seed is drawn. `layout.js` only
+rearranges where things show, by wrapping a few of its drawing functions. Removing a filter from
+the menu resets its settings to their defaults, so a hidden filter can never keep narrowing the
+search. Result cards were also redesigned to be easier to scan, with expandable details for
+starting cards, routes and chest streaks. Searches run on the local server, so reloading the
+page never stops one.
 
 ---
 

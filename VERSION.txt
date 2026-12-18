@@ -17,7 +17,7 @@ Seed Finder v2.1.1. Numbered after it so the two version histories never overlap
 6. Match odds, difficulty bar, "what makes this hard" and scan sizing.
 7. Route search preview through Acts 1 to 3 (experimental).
 8. Standard / Dread switch.
-9. Clearer results view.
+9. Redesigned one-screen interface.
 
 # FIXES AND SPEED
 
