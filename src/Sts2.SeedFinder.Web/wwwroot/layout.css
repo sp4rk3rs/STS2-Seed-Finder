@@ -315,3 +315,23 @@ fieldset.is-dragging .param-drag, fieldset.is-dragging .param-grip { cursor: gra
 
 /* The explanation above it is hidden, so the list has to clear the floated title itself. */
 #runItems { clear: both; }
+
+/* ---- Active Search Info, as Parker laid it out ----
+   Estimation accuracy sits at the right end of the first row of odds, under the difficulty
+   level, and what was observed is the last line. Sized by the box, not by the window. */
+.active-panel .panel-title { font-size: 16px; }
+.active-panel .search-estimate { container-type: inline-size; }
+.active-panel .difficulty-header b { color: var(--text-0); }
+.active-panel .estimate-values { gap: 4px 22px; margin-top: 6px; }
+.active-panel .estimate-values .estimate-accuracy { margin: 0 0 0 auto; }
+.active-panel .estimate-observed { margin: 0; padding: 0; border: 0; }
+.active-panel .estimate-observed p { margin-top: 4px; }
+/* Wide: both rows share their columns. */
+@container (min-width: 700px) {
+  .active-panel .estimate-values { display: grid; grid-template-columns: auto auto 1fr; column-gap: 36px; }
+  .active-panel .estimate-values .estimate-accuracy { justify-self: end; margin: 0; }
+}
+/* Narrow: the values stack, so accuracy joins the left edge and goes last. */
+@container (max-width: 520px) {
+  .active-panel .estimate-values .estimate-accuracy { order: 1; margin: 0; }
+}

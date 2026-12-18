@@ -25,7 +25,7 @@
 .search-estimate p { margin: 4px 0 0; }
 .search-estimate .estimate-values { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 5px; }
 .search-estimate .estimate-values span { color: var(--text-1); }
-.search-estimate .estimate-values b { color: var(--text-0); font-variant-numeric: tabular-nums; }
+.search-estimate .estimate-values span b { color: var(--text-0); font-variant-numeric: tabular-nums; }
 .difficulty-header { display:flex; justify-content:space-between; gap:12px; margin:8px 0 4px; font-size:12px; }
 .difficulty-track { height:10px; border-radius:8px; background:var(--bg-3); overflow:hidden; }
 .difficulty-fill { height:100%; width:0; border-radius:8px; background:hsl(120 55% 48%); transition:width .4s ease, background-color .4s ease; }

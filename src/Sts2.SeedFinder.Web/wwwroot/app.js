@@ -4270,11 +4270,11 @@ function renderEstimate(estimate) {
   }
   value('Odds', '1 in ' + estimateRange(estimate.meanSeedsLow, estimate.meanSeedsHigh).replace(/^~/,''));
   value('Average seeds', estimateRange(estimate.meanSeedsLow, estimate.meanSeedsHigh));
+  values.appendChild(accuracyLine); renderAccuracy();   // right end of the first row
   value('Seeds for 95% chance', estimateRange(estimate.seeds95Low, estimate.seeds95High));
   if (target > 1) value('Average seeds for ' + target.toLocaleString() + ' matches',
     estimateRange(estimate.meanSeedsLow * target, estimate.meanSeedsHigh == null ? null : estimate.meanSeedsHigh * target));
   box.appendChild(values);
-  box.appendChild(accuracyLine); renderAccuracy();
   const observed = el('div','estimate-observed'); observed.id = 'estimateObserved'; box.appendChild(observed);
 
   const planner = el('div','estimate-planner');
@@ -4461,7 +4461,6 @@ function currentSpeed(d) {
 function renderObserved() {
   const box=$('#estimateObserved'); if (!box) return;
   const text=JSON.stringify(observedOdds); if (box.dataset.last===text) return; box.dataset.last=text; box.replaceChildren();
-  box.appendChild(el('b',null,'Observed vs predicted'));
   if (!observedOdds || observedOdds.checked<=0) {box.appendChild(el('p','hint','Observed odds appear after completed search batches.')); return;}
   const o=observedOdds;
   box.appendChild(el('p',null,`${o.found.toLocaleString()} ${o.found===1?'match':'matches'} / ${estimateNumber(o.checked)} checked · ` +
@@ -4723,7 +4722,7 @@ function updateSearchStatus(d, observation) {
   const label = d.status === 'stopping' ? 'Stopping after this batch…' : d.status === 'running' ? 'Searching…'
     : d.status === 'complete' ? 'Range finished — Resume scans the next range.'
     : d.status === 'ready' ? 'Result target reached — Resume finds more.' : d.status === 'error' ? d.error : 'Paused and saved.';
-  setBusy(searchRunning, `${d.found.toLocaleString()} seeds found · ${BigInt(d.scanned).toLocaleString()} checked · ${formatRate(Number(d.scanned),d.seconds) || 'Starting…'} · ${d.engine} · ${label}`);
+  setBusy(searchRunning, `${d.found.toLocaleString()} seeds found · ${BigInt(d.scanned).toLocaleString()} checked · ${formatRate(Number(d.scanned),d.seconds) || 'Starting…'} · ${label}`);
   if (estimateSearchId === currentSearchId) {
     observedOdds=observation; savedNext=d.next;
     estimateRate = currentSpeed(d); searchLeft = Math.max(0, (d.target ?? 0) - d.found);
