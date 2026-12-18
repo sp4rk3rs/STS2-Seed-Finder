@@ -618,6 +618,67 @@ function cardCopies(picks) {
 }
 
 /**
+ * The picks with one moved to another fight and the ones between shifted along, or the reason it
+ * cannot go there. A move that would leave any card in a fight that cannot offer it is refused,
+ * rather than dropping a card the way removing an earlier pick has to.
+ */
+function movedPicks({ max, chosen, disableAt, itemFor }, from, to) {
+  const next = Array.from({ length: max }, (_, i) => chosen[i] ?? null);
+  next.splice(to, 0, ...next.splice(from, 1));
+  const bad = next.findIndex((slug, i) => slug && disableAt?.(itemFor?.(slug), i, next.slice(0, i)));
+  return bad < 0 ? { picks: trimSkips(next) }
+    : { problem: `${itemFor?.(next[bad])?.name ?? next[bad]} can’t be offered in fight ${bad + 1}.` };
+}
+
+/**
+ * Drags one numbered card onto another place in its row, then calls `drop` with that place's
+ * index. The others stay put until release, so the target never jumps about under the pointer.
+ */
+function dragNumbered(event, slots, from, drop) {
+  if (event.button !== 0) return;
+  const slot = slots[from], id = event.pointerId;
+  const rects = slots.map(s => s.getBoundingClientRect());
+  let active = false, to = from;
+
+  // Captured, so letting go outside the dialog is not taken for a click on the backdrop.
+  slot.setPointerCapture(id);
+
+  const move = e => {
+    const dx = e.clientX - event.clientX, dy = e.clientY - event.clientY;
+    if (!active && Math.hypot(dx, dy) < 4) return;
+    if (!active) hideTip();
+    active = true;
+    slot.classList.add('is-dragging');
+    slot.style.transform = `translate(${dx}px, ${dy}px)`;
+    const gaps = rects.map(r => Math.hypot(
+      Math.max(r.left - e.clientX, 0, e.clientX - r.right),
+      Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)));
+    const near = gaps.indexOf(Math.min(...gaps));
+    to = gaps[near] <= 40 ? near : from;
+    slots.forEach((s, i) => s.classList.toggle('is-drop', i === to && to !== from));
+  };
+  const end = e => {
+    slot.removeEventListener('pointermove', move);
+    slot.removeEventListener('pointerup', end);
+    slot.removeEventListener('pointercancel', end);
+    slot.classList.remove('is-dragging');
+    slot.style.transform = '';
+    slots.forEach(s => s.classList.remove('is-drop'));
+    if (!active) return;
+
+    // The click that follows a drag is not a click on whatever holds the card.
+    const swallow = c => { c.stopPropagation(); c.preventDefault(); };
+    window.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
+
+    if (e.type === 'pointerup' && to !== from && slot.isConnected) drop(to);
+  };
+  slot.addEventListener('pointermove', move);
+  slot.addEventListener('pointerup', end);
+  slot.addEventListener('pointercancel', end);
+}
+
+/**
  * Opens the picker.
  *
  * Single-select by default: one click resolves with the item and closes. Passing `multi` turns
@@ -769,7 +830,24 @@ function openPicker(title, groups, kind = 'relic', multi = null) {
         slot.classList.add('is-skip');
         slot.appendChild(el('span', null, 'Skipped'));
       } else if (f < chosen.length) {
-        slot.appendChild(el('span', null, pickerMulti.itemFor?.(chosen[f])?.name ?? chosen[f]));
+        const name = pickerMulti.itemFor?.(chosen[f])?.name ?? chosen[f];
+        slot.appendChild(el('span', null, name));
+        slot.classList.add('is-movable');
+        slot.tabIndex = 0;
+        slot.setAttribute('role', 'button');
+        slot.setAttribute('aria-label', `${name}, fight ${f + 1}. Use the left and right arrow keys to change the fight.`);
+        slot.title = 'Drag to another fight, or use the arrow keys';
+        slot.onpointerdown = e => {
+          const open = pickerMulti;
+          dragNumbered(e, [...strip.querySelectorAll('.fight-slot')], f,
+            to => { if (pickerMulti === open) movePick(f, to); });
+        };
+        slot.onkeydown = e => {
+          const to = f + (e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0);
+          if (to === f) return;
+          e.preventDefault();
+          if (to >= 0 && to < pickerMulti.max) movePick(f, to);
+        };
       } else if (f === chosen.length) {
         slot.classList.add('is-next');
         slot.appendChild(el('span', null, 'Next pick'));
@@ -792,6 +870,21 @@ function openPicker(title, groups, kind = 'relic', multi = null) {
       undo.onclick = () => { chosen.pop(); render(filter); };
       strip.appendChild(undo);
     }
+  }
+
+  /** Moves a pick to another fight, or says why it cannot go there. */
+  function movePick(from, to) {
+    const { picks, problem } = movedPicks(pickerMulti, from, to);
+    if (picks) pickerMulti.chosen = picks;
+
+    render($('#pickerSearch').value);
+    const strip = $('#pickerFights');
+    if (problem) {
+      const note = el('span', 'fight-note', problem);
+      note.setAttribute('role', 'status');
+      strip.appendChild(note);
+    }
+    strip.querySelectorAll('.fight-slot')[picks ? to : from]?.focus();
   }
 
   /**
@@ -2746,6 +2839,7 @@ function renderCards() {
       // One chip per pick, each carrying the fight it stands for. The badge is the whole point
       // of the multi-select: it replaces what used to be a per-fight dropdown on every row.
       const list = el('span', 'picks');
+      const numbered = [];
       const displayPicks=state.cardOrder==='exact' ? want.picks.map(slug => ({slug,count:1})) : cardCopies(want.picks);
       displayPicks.forEach(({slug,count}, k) => {
         // A skipped fight has no chip; the badges on the others say which fights they are.
@@ -2756,7 +2850,24 @@ function renderCards() {
         chip.appendChild(iconFor(slug, card?.name ?? slug, 22, 'card'));
         chip.appendChild(el('span', null, (card?.name ?? slug) + (count>1 ? ' ×'+count : '')));
         list.appendChild(withTip(chip, slug, card?.name ?? slug, 'card'));
+        if (state.cardOrder === 'exact') { chip.dataset.fight = k; numbered.push(chip); }
       });
+      // The same cards the picker numbers, so they change fights the same way.
+      if (numbered.length > 1) for (const chip of numbered) {
+        chip.classList.add('is-movable');
+        chip.onpointerdown = e => {
+          if (searchRunning || field.disabled) return;
+          dragNumbered(e, numbered, numbered.indexOf(chip), to => {
+            const { picks, problem } = movedPicks({
+              max: MAX_FIGHT, chosen: want.picks, disableAt: (c, at) => !cardAllowedAt(c, at),
+              itemFor: slug => pool.find(c => c.slug === slug),
+            }, +chip.dataset.fight, +numbered[to].dataset.fight);
+            if (picks) want.picks = picks;
+            renderCards();
+            if (problem) setHint('#cardHint', problem);
+          });
+        };
+      }
       field.appendChild(list);
       const clear = el('span', 'clear', '×');
       clear.dataset.clear = '1';
@@ -2785,7 +2896,7 @@ function renderCards() {
           disableAt: state.cardOrder === 'exact' ? (c, at) => !cardAllowedAt(c, at) : null,
           skippable: state.cardOrder === 'exact', ordered: state.cardOrder === 'exact',
           hint: state.cardOrder === 'exact'
-            ? 'Click cards in fight order. One card per fight; + on a picked card asks for it again in the next fight, and Skip leaves a fight open. Click a picked card to clear it. Close when done.'
+            ? 'Click cards in fight order. One card per fight; + on a picked card asks for it again in the next fight, and Skip leaves a fight open. Click a picked card to clear it. Drag the cards below to change their fights. Close when done.'
             : 'Click a card to pick it, then + for another copy; click it again to clear it. A card can appear once per fight, up to three copies across these rewards. All requires every requested copy (nine total). Any requires one chosen card’s full copy count.',
         });
       if (picked) { want.picks = picked; renderCards(); }
@@ -4095,7 +4206,7 @@ function renderEstimate(estimate) {
   if (key === estimateRenderKey) { renderObserved(); renderExpectedTime(); renderPlan(); return; }
   estimateRenderKey = key;
   const box = $('#searchEstimate'); box.replaceChildren();
-  box.appendChild(el('strong', null, estimate.complete ? 'Match estimate · first seed' : 'Starting-card estimate only · first seed'));
+  box.appendChild(el('strong', null, estimate.complete ? 'Match estimate' : 'Starting-card estimate only'));
   const logMean = estimate.meanSeedsHigh == null ? Math.log10(estimate.meanSeedsLow)
     : (Math.log10(estimate.meanSeedsLow) + Math.log10(estimate.meanSeedsHigh)) / 2;
   const difficulty = Math.max(0,Math.min(100, logMean / 12 * 100));
