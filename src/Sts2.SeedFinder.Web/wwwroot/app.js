@@ -1035,9 +1035,6 @@ $('#picker').addEventListener('click', e => { if (e.target === $('#picker')) $('
 
 // All prose, written in index.html, so opening it is the whole feature. Same close behaviour as
 // the picker rather than a second convention.
-$('#whyBtn').onclick = () => $('#whySheet').showModal();
-$('#whyClose').onclick = () => $('#whySheet').close();
-$('#whySheet').addEventListener('click', e => { if (e.target === $('#whySheet')) $('#whySheet').close(); });
 
 // ---- Per-section info ------------------------------------------------------------------------
 //
