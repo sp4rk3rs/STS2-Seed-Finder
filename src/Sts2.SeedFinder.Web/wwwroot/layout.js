@@ -109,6 +109,83 @@
     fs.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 
+  // The browser's own list for a <select> is clipped by the app window, so on a short window the
+  // last parameters could not be reached. This list is drawn by the page instead: it opens below
+  // the box, or above it when there is more room there, and scrolls inside the space it has.
+  (function () {
+    const sel = document.getElementById('paramAdd');
+    let menu = null;
+
+    function close(refocus) {
+      if (!menu) return;
+      menu.remove(); menu = null;
+      window.removeEventListener('resize', onAway); document.removeEventListener('pointerdown', onOutside, true);
+      document.removeEventListener('scroll', onScroll, true);
+      if (refocus) sel.focus();
+    }
+    const onAway = () => close(false);
+    const onOutside = e => { if (menu && !menu.contains(e.target) && e.target !== sel) close(false); };
+    // Scrolling the panel behind would leave the list hanging in the wrong place.
+    const onScroll = e => { if (menu && !menu.contains(e.target)) close(false); };
+
+    function choose(value) {
+      close(true);
+      sel.value = value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function open() {
+      if (sel.disabled) return;
+      const items = [...sel.options].filter(o => !o.hidden && o.value);
+      if (!items.length) return;
+      menu = document.createElement('div');
+      menu.className = 'param-menu';
+      menu.setAttribute('role', 'listbox');
+      for (const o of items) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'param-menu-item'; b.setAttribute('role', 'option');
+        b.textContent = o.textContent; b.dataset.value = o.value;
+        b.addEventListener('click', () => choose(o.value));
+        menu.appendChild(b);
+      }
+      menu.addEventListener('keydown', e => {
+        const all = [...menu.querySelectorAll('.param-menu-item')], at = all.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown') { e.preventDefault(); all[Math.min(all.length - 1, at + 1)].focus(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); all[Math.max(0, at - 1)].focus(); }
+        else if (e.key === 'Home') { e.preventDefault(); all[0].focus(); }
+        else if (e.key === 'End') { e.preventDefault(); all[all.length - 1].focus(); }
+        else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); close(true); }
+      });
+      document.body.appendChild(menu);
+
+      const r = sel.getBoundingClientRect(), gap = 4, edge = 8;
+      const below = window.innerHeight - r.bottom - gap - edge, above = r.top - gap - edge;
+      const want = menu.scrollHeight, up = want > below && above > below;
+      const room = up ? above : below;
+      menu.style.left = r.left + 'px';
+      menu.style.width = r.width + 'px';
+      menu.style.maxHeight = Math.max(120, room) + 'px';
+      if (up) menu.style.bottom = (window.innerHeight - r.top + gap) + 'px';
+      else menu.style.top = (r.bottom + gap) + 'px';
+
+      window.addEventListener('resize', onAway);
+      document.addEventListener('pointerdown', onOutside, true);
+      document.addEventListener('scroll', onScroll, true);
+      menu.querySelector('.param-menu-item').focus();
+    }
+
+    sel.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      if (menu) close(true); else { sel.focus(); open(); }
+    });
+    sel.addEventListener('keydown', e => {
+      if (['Enter', ' ', 'ArrowDown', 'ArrowUp', 'F4'].includes(e.key) || (e.altKey && e.key === 'ArrowDown')) {
+        e.preventDefault(); open();
+      }
+    });
+  })();
+
   // ---- Drag to reorder ------------------------------------------------------------------
 
   // Only where the panels sit. The order never reaches the search.

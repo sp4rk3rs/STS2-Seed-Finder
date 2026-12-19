@@ -99,6 +99,17 @@ footer.about { display: none !important; }
   background: var(--bg-2); border: 1px solid var(--accent-dim); color: var(--text-0); cursor: pointer;
 }
 #paramAdd:disabled { opacity: .5; cursor: default; }
+.param-menu {
+  position: fixed; z-index: 1000; overflow-y: auto; box-sizing: border-box; padding: 4px 0;
+  background: var(--bg-2); border: 1px solid var(--accent-dim); border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+}
+.param-menu-item {
+  display: block; width: 100%; padding: 6px 12px; border: 0; border-radius: 0; text-align: left;
+  background: transparent; color: var(--text-0); font: inherit; cursor: pointer;
+}
+.param-menu-item:hover, .param-menu-item:focus { background: var(--bg-3); outline: none; }
+.param-menu-item:focus-visible { box-shadow: inset 2px 0 0 var(--sel); }
 .param-remove {
   flex: none; margin-left: 8px; width: 18px; height: 18px; padding: 0;
   border: 0; border-radius: 50%; background: var(--bg-3); color: var(--text-1);
