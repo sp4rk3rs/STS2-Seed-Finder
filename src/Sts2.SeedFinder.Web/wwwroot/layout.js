@@ -382,7 +382,7 @@
   };
 
   // App version (this project's own numbering) plus the game build the catalog predicts for.
-  const APP_VERSION = 'v3.0.0';
+  const APP_VERSION = 'v1.0.0';
   function renderVersion() {
     const v = document.getElementById('appVersion');
     if (!v) return;

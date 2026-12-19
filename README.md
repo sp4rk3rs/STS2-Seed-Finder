@@ -68,8 +68,7 @@ matters too: a search can find its first matches early or late.
 ### Search speed over a minute
 
 Each search ran for 65 to 74 seconds; seeds per second is seeds scanned divided by the whole run
-time, startup included. These searches are strict enough that matches are rare, so this measures
-searching rather than printing results.
+time, startup included. 
 
 | Search | Speed |
 |---|---:|
@@ -85,7 +84,7 @@ Speeds depend heavily on the GPU and the search. How the speed is reached is in
 
 ## What I added and changed
 
-Short version here. [docs/CHANGES.md](docs/CHANGES.md) explains how each one works.
+[docs/CHANGES.md](docs/CHANGES.md) explains how each one works.
 
 - **A fast GPU search** (see the benchmarks above). Every search starts on the CPU
   at once, so easy ones finish in a fraction of a second, and the GPU takes over if it is still

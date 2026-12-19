@@ -1,11 +1,11 @@
-v3.0.0
+v1.0.0
 
 Release Date: x/xx/xxxx
 
 v0.111.1 main and v0.115.0 beta steam releases
 
 First release of StS2 Seed Finder, built on Alejandro Gonzalez-Anleo Alonso's StS2 Multiplayer
-Seed Finder v2.1.1. Numbered after it so the two version histories never overlap.
+Seed Finder v2.1.1.
 
 # NEW
 
