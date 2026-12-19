@@ -504,6 +504,75 @@ function monogram(name, size) {
 
 // ---- Descriptions -----------------------------------------------------------------------------
 
+/**
+ * What each event gives and costs, in one line. The game's own text is a script of every choice, with
+ * blanks for anything it works out during a run. An event missing here shows that text instead.
+ */
+const EVENT_SUMMARIES = {
+  abyssal_baths: "Heal 10 HP, or take 3 damage to gain 2 Max HP.",
+  amalgamator: "Trade 2 Strikes for an Ultimate Strike, or 2 Defends for an Ultimate Defend.",
+  aroma_of_chaos: "Transform a card, or upgrade a card.",
+  battleworn_dummy: "Fight a dummy for a random potion, 2 random upgrades or a random relic. Better prizes have more HP.",
+  brain_leech: "Choose 1 of 5 cards, or lose 5 HP for a colorless card reward.",
+  bugslayer: "Add an Exterminate or a Squash card.",
+  byrdonis_nest: "Gain 7 Max HP, or add a Byrdonis Egg card.",
+  colorful_philosophers: "Get 3 cards from another character, or a Prismatic Shard.",
+  colossal_flower: "Take 35 gold, or lose HP to reach 75 gold, then 135 gold or a Pollinous Core.",
+  crystal_sphere: "Pay 51 to 99 gold for 3 tries at uncovering prizes, or take a Debt curse for 6.",
+  dense_vegetation: "Lose 8 HP for 61 to 99 gold, or heal as if at a rest site and then fight.",
+  doll_room: "Get a random doll relic, or lose HP to choose from 2 or 3.",
+  doors_of_light_and_dark: "Upgrade a card, or remove a card.",
+  drowning_beacon: "Get a Glowwater Potion, or lose 13 Max HP for a Fresnel Lens.",
+  endless_conveyor: "Pay 40 gold per dish for random effects, or upgrade a random card.",
+  fake_merchant: "Buy fake relics, or throw a Foul Potion to fight for all of them.",
+  field_of_man_sized_holes: "Remove 2 cards and take a Normality curse, or enchant a card with Perfect Fit.",
+  grave_of_the_forgotten: "Get a Forgotten Soul, or take a Decay curse to enchant a card with Soul's Power.",
+  hungry_for_mushrooms: "Gain 20 Max HP but draw 2 fewer cards on turn 1 of each fight, or lose 15 HP to upgrade 2 random cards.",
+  infested_automaton: "Get a random Power, or a random 0-cost card.",
+  jungle_maze_adventure: "Take about 50 gold, or lose 18 HP for about 150 gold.",
+  lost_wisp: "Take about 60 gold, or a Lost Wisp relic and a Decay curse.",
+  luminous_choir: "Pay 100 to 149 gold for a random relic, or remove 2 cards and take a Spore Mind curse.",
+  morphic_grove: "Gain 5 Max HP, or lose all your gold to transform 2 cards.",
+  museum_of_torture: "Take the relic on display and a random curse, or lose 10 Max HP to leave.",
+  potion_courier: "Get 3 Foul Potions, or a random uncommon potion.",
+  punch_off: "Fight for better rewards, or take a random relic and an Injury curse.",
+  ranwid_the_elder: "Give 100 gold or a potion for a random relic, or give a relic for 2.",
+  reflections: "Downgrade 2 random cards and upgrade 4, or duplicate your deck and take a Bad Luck curse.",
+  relic_trader: "Trade one of up to 3 of your relics for a new one.",
+  room_full_of_cheese: "Choose 2 of 8 common cards, or lose 14 HP for a Chosen Cheese.",
+  round_tea_party: "Heal to full and take a Royal Poison relic, or lose 11 HP for a random relic.",
+  sapphire_seed: "Heal 9 HP and upgrade a card, or enchant a card with Sown.",
+  self_help_book: "Enchant an attack with Sharp 2, a skill with Nimble 2 or a power with Swift 2.",
+  shrine_of_the_warlord: "Add a Mighty Weapon or Mighty Shield card, or take Mighty Wings and a Clumsy curse.",
+  slippery_bridge: "Lose a random card, or lose 3 HP to change which card. It costs 1 more HP each time.",
+  spiraling_whirlpool: "Heal 33% of your Max HP, or enchant a Strike or Defend with Spiral.",
+  spirit_grafter: "Heal 25 HP and add a Metamorphosis card, or lose 10 HP to upgrade a card.",
+  stone_of_all_time: "Give up a random potion for 10 Max HP, or lose 6 HP to enchant an attack with Vigorous 8.",
+  sunken_statue: "Get a Sword of Stone, or lose 7 HP for about 111 gold.",
+  sunken_treasury: "Take about 60 gold, or about 333 gold and a Greed curse.",
+  symbiote: "Enchant an attack with Corrupted, or transform a card.",
+  tablet_of_truth: "Heal 20 HP, or lose 3 Max HP to upgrade a random card. You can repeat it for a higher cost.",
+  tea_master: "Pay 50 or 150 gold for a tea that helps in your next fights, or take a free one that hurts.",
+  the_future_of_potions: "Trade a potion for a choice of 3 upgraded cards of the same rarity.",
+  the_lantern_key: "Take 100 gold, or fight to keep the Lantern Key.",
+  the_legends_were_true: "Get a Spoils Map, or lose 8 HP for a random potion.",
+  thermae_nonupeipe: "Pay 88 gold or all your gold for a healing relic, or lose 31 HP and take 3 Guilty curses for an Ancient's relic.",
+  this_or_that: "Lose 6 HP for 41 to 68 gold, or take a random relic and a Clumsy curse.",
+  tinker_time: "Build a custom card and add it to your deck.",
+  trash_heap: "Lose 8 HP for an old relic, or take 100 gold and an old card.",
+  trial: "Judge 1 of 3 random cases. Rewards include a relic, 300 gold or upgrades, and most verdicts add a curse.",
+  unrest_site: "Heal to full and take a Poor Sleep curse, or lose 8 Max HP for a random relic.",
+  war_historian_repy: "Give the Lantern Key for a History Course, or for 2 potions and 2 relics.",
+  waterfall_of_obvious_secrets: "Add a Dingy Dagger card, pay 70 gold for a random rare card, or take a random relic and 2 Guilty curses.",
+  waterlogged_scriptorium: "Gain 6 Max HP, or pay 55 or 120 gold to enchant 1 or 2 cards with Steady.",
+  welcome_to_wongos: "Pay 100, 200 or 300 gold for relics, or leave and have a random card downgraded.",
+  wellspring: "Get a random potion, or remove a card and take a Guilty curse.",
+  whispering_hollow: "Pay gold for 2 random potions, or lose 9 HP to transform a card.",
+  wood_carvings: "Turn a starter card into Peck or Toric Toughness, or enchant a card with Slither.",
+  wuppy_in_trouble: "Get Wuppy with 60 HP and an Injury curse, lose a little HP for Wuppy with 30 HP, or take a random potion.",
+  zen_weaver: "Pay gold to remove 1 or 2 cards, or to add an Enlightenment card.",
+};
+
 const textIndex = new Map();   // "kind:slug" -> { description, note }
 
 /**
@@ -5494,8 +5563,9 @@ async function loadCatalog(branch) {
 
   const note = (r, kind = 'relic') => {
     if (r.hasArt) artIndex.set(key(kind, r.slug), true);
-    if (r.description || r.note)
-      textIndex.set(key(kind, r.slug), { description: r.description, note: r.note });
+    const description = (kind === 'event' && EVENT_SUMMARIES[r.slug]) || r.description;
+    if (description || r.note)
+      textIndex.set(key(kind, r.slug), { description, note: r.note });
   };
   // Not `list.forEach(note)`: forEach hands the callback the index as a second argument, which
   // would land in `kind` and file every relic under "0:", "1:", … where nothing looks for it.
