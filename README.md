@@ -22,8 +22,8 @@ This project would not exist without two others. Please check them out!
 > reproduces the game's RNG, co-op support, the original GPU search, the web app and desktop
 > window, save-file reading, art loading, the verification tools, `repair.bat`, and the technical
 > notes in `docs/` are Alejandro's work. It is shared under the same MIT license, and
-> Alejandro's copyright notice stays in [LICENSE](LICENSE). The full git history of the original is
-> kept in this repository.
+> Alejandro's copyright notice is in [LICENSE](LICENSE). The full git history of the original is
+> in this repository.
 
 > **[SearchTheSpire](https://searchthespire.app/)**, the single-player seed finder whose clean
 > interface and feature set were a strong reference for the original app's design and for this
@@ -42,14 +42,13 @@ The additions and changes listed below are mine ([sp4rk3rs](https://github.com/s
 
 ## Benchmarks
 
-Measured on 2026-12-18 on one laptop, with nothing else using the GPU: Ryzen 9 6900HS, Radeon
-RX 6700S laptop GPU, game branch beta (v0.115.0). It is expected that most people will have
-similar results, but better GPUs should be faster.
+Measured using the GPU: Ryzen 9 6900HS, Radeon RX 6700S laptop GPU, game branch beta (v0.115.0). 
+It is expected that most people will have similar results, but better GPUs should be faster.
 
 ### Time until 10 matches
 
 What a player actually waits for: start a search and time it until 10 matches are found,
-startup included. Solo Ironclad, median of 3 runs. Every search starts on the CPU and brings in
+startup included. Solo Ironclad. Every search starts on the CPU and brings in
 the GPU if it is still going.
 
 | Search | How rare* | Time |
