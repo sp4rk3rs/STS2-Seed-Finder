@@ -15,7 +15,7 @@ static class PauseRegression
     public static void Run()
     {
         using var planner = GpuSearchPlanner.Create();
-        if (!planner.Available) throw new Exception(planner.Status.Detail);
+        if (!planner.Available) Console.WriteLine("SKIP GPU cases, no usable GPU: " + planner.Status.Detail);
         var solo = new SearchCriteria { Context = new NeowContext { Rules = Branch.Rules, PlayerCount = 1 }, Characters = [Character.Ironclad] };
         const ulong start = 1329023578038374493;
         Try("GPU streak", solo with { ChestStreak = 5 }, start, 60_000_000, true);
@@ -25,6 +25,7 @@ static class PauseRegression
 
         void Try(string name, SearchCriteria c, ulong from, ulong count, bool gpu)
         {
+            if (gpu && !planner.Available) return;
             SeedSearcher.Validate(c);
             string dir = Path.Combine(TestStorage.Root, "pause-" + Guid.NewGuid().ToString("N"));
             var random = new Random(5);

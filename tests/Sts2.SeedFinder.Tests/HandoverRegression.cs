@@ -15,6 +15,9 @@ static class HandoverRegression
 {
     public static void Run()
     {
+        // A handover needs a GPU to hand over to. Without one there is nothing to test.
+        using (var probe = GpuSearchPlanner.Create())
+            if (!probe.Available) { Console.WriteLine("SKIP handover, no usable GPU: " + probe.Status.Detail); return; }
         var solo = new SearchCriteria { Context = new NeowContext { Rules = Branch.Rules, PlayerCount = 1 }, Characters = [Character.Ironclad] };
         const ulong start = 1329023578038374493;
         // Each range takes the CPU seconds, so that there is something left to hand over.

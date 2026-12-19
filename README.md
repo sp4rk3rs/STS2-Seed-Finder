@@ -30,7 +30,8 @@ This project would not exist without two others. Please check them out!
 > one. It is a great choice for single-player seeds.
 
 Also: `MegaRandom` is xoshiro256\*\* (Blackman & Vigna, public domain) by way of Redzen (MIT,
-© Colin D. Green).
+© Colin D. Green). The app icon is a sprout from
+[Danaida's Free Growing Plants Pack](https://danaida.itch.io/free-growing-plants-pack-32x32).
 
 This project was made with the help of [Claude](https://claude.ai), Anthropic's AI assistant,
 specifically **Claude Opus 5.5**, which helped write the code, run the benchmarks and write the
@@ -120,8 +121,14 @@ Speeds depend heavily on the GPU and the search. How the speed is reached is in
 
 ## Getting started
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download). Clone this repository, or
-download it as a ZIP from the green **Code** button.
+**Easiest (Windows 10 or 11, 64-bit):** download `StS2-Seed-Finder-v1.0.0-win-x64.zip` from
+[Releases](../../releases/latest), unzip it anywhere, and double-click **StS2 Seed Finder.cmd**.
+Nothing else to install. If the app window will not open, **Open in browser.cmd** runs the same
+app in your browser. Your saved searches are kept in the `app\search-history` folder, so copy it
+across when you move to a newer version.
+
+**From source:** you need the [.NET 10 SDK](https://dotnet.microsoft.com/download). Clone this
+repository, or download it as a ZIP from the green **Code** button.
 
 **Windows:** double-click `seed-finder.bat`. It builds the app the first time and opens it in its
 own window. `seed-finder.bat /browser` opens it in your browser at <http://localhost:5173> instead.
