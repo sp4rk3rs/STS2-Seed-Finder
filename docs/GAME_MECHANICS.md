@@ -1,12 +1,10 @@
 # Game mechanics, as read out of the game
 
 Everything here was established by decompiling Slay the Spire 2 and checking it against the
-game's own code or a real run. It lives outside `CLAUDE.md` because it is reference material:
-each section matters intensely when working in that one area and is dead weight otherwise, and
-`CLAUDE.md` is re-read on every request.
+game's own code or a real run. It is reference material: each section matters intensely when
+working in that one area and is dead weight otherwise.
 
-**`CLAUDE.md` says which of these to read before touching which part of the code.** If you are
-about to change generation, draw order, or anything that has to match the game bit for bit, read
+If you are about to change generation, draw order, or anything that has to match the game bit for bit, read
 the relevant section first. Several of these record mistakes that were made once already.
 
 Anything marked *wiki-sourced* is unverified: confirm against decompiled source or a live run

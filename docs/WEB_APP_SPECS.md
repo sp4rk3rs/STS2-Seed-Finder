@@ -92,8 +92,7 @@ and `Assets__GameDirectory` overrides it. The app still runs correctly with no g
 ## 4. Game art and descriptions — the constraint
 
 Relic icons, card portraits, character portraits, Ancient node icons, event illustrations and the
-descriptions of relics and cards are all Mega Crit's assets. The project's provenance rules (see
-`CLAUDE.md`) forbid committing or redistributing them, and that rule does not bend because a
+descriptions of relics and cards are all Mega Crit's assets. The project's provenance rules forbid committing or redistributing them, and that rule does not bend because a
 feature would be nicer with them. Each new kind changed the volume — 633 card portraits on top
 of 324 relic icons, then 55 event illustrations — but not the boundary: same .pck, same runtime
 read, same in-memory cache, nothing on disk.
@@ -890,7 +889,7 @@ user cannot find is a file they will lose.
 
 ### Finding the player’s files
 
-Moved here from `CLAUDE.md`: it is one subject (where this tool reads and writes user data)
+This is one subject (where this tool reads and writes user data)
 that both the web app and the CLI verifiers go through, so they cannot disagree about it.
 
 Two separate lookups, both needed for an open-source release and both with an override:

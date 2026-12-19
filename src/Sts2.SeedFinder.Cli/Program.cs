@@ -806,7 +806,7 @@ internal static class Program
     {
         Console.WriteLine($"""
 
-          sts2seed — Slay the Spire 2 co-op seed finder (main {VersionOf(GameRules.Main)}, beta {VersionOf(GameRules.Beta)})
+          sts2seed — Slay the Spire 2 seed finder (main {VersionOf(GameRules.Main)}, beta {VersionOf(GameRules.Beta)})
 
           Searches Neow's full Act 1 offer: the curse-branch relic and both positive
           options. In co-op each player rolls their own offer, so you can require

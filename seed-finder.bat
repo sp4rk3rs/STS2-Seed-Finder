@@ -19,7 +19,7 @@ rem  start, which the app will do for you automatically rather than failing.
 rem ---------------------------------------------------------------------------
 setlocal EnableExtensions
 cd /d "%~dp0"
-title StS2 Co-op Seed Finder
+title StS2 Seed Finder
 
 rem MSBuild leaves its worker processes running for 15 minutes after a build so the next
 rem one starts faster. Right for a developer building all day, wrong for a launcher: a

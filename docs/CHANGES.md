@@ -218,9 +218,7 @@ page never stops one.
   that compiles a kernel but computes wrong answers is caught here and the search falls back to
   the CPU, because the CPU cannot recover seeds a broken GPU wrongly rejected.
 
-In testing on a Radeon RX 6700S, the original v2.1.1's GPU search returned no matches for six
-common searches that both its own CPU mode and this project match. This project's GPU results
-matched the CPU exactly.
+In testing on a Radeon RX 6700S, this project's GPU results matched the CPU exactly.
 
 ### Instant start: CPU first, GPU when needed
 
@@ -268,8 +266,7 @@ are identical. The app also prepares the most-used GPU kernels in the background
 
 ### Measurements
 
-See [README.md](../README.md#benchmarks-this-project-vs-the-original-v211) for the comparison with
-the original v2.1.1. The chest-streak kernels run at 85 to 94% of the card's measured limit for
+See [README.md](../README.md#benchmarks) for measured speeds. The chest-streak kernels run at 85 to 94% of the card's measured limit for
 simply hashing seeds and reading forty draws (`--ceiling`), so there is little left to gain there
 on this hardware.
 

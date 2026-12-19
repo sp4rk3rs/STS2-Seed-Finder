@@ -41,7 +41,7 @@ internal static class Program
         {
             // Nothing to fall back to: without the server there is no seed finder in any window.
             MessageBox.Show(
-                ex.Message, "StS2 Co-op Seed Finder", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ex.Message, "StS2 Seed Finder", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 

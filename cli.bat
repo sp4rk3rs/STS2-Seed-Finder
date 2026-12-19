@@ -14,7 +14,7 @@ rem  only inside the window this opens, and goes when you close it.
 rem ---------------------------------------------------------------------------
 setlocal EnableExtensions
 cd /d "%~dp0"
-title StS2 Co-op Seed Finder - command line
+title StS2 Seed Finder - command line
 
 rem MSBuild leaves its worker processes running for 15 minutes after a build so the next
 rem one starts faster. Right for a developer building all day, wrong for a launcher: a
@@ -44,7 +44,7 @@ set "PATH=%OUT%;%PATH%"
 
 cls
 echo.
-echo   StS2 Co-op Seed Finder - command line
+echo   StS2 Seed Finder - command line
 echo   =====================================
 echo.
 echo   Try:

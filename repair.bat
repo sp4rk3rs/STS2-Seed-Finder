@@ -1,6 +1,6 @@
 @echo off
 rem ---------------------------------------------------------------------------
-rem  StS2 Co-op Seed Finder - check and repair after a game patch.
+rem  StS2 Seed Finder - check and repair after a game patch.
 rem
 rem  Double-click this if the app shows a banner saying your game has changed.
 rem  It checks whether predictions are still correct, and offers to fix what can

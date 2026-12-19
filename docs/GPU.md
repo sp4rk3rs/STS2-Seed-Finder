@@ -1,7 +1,7 @@
 # The GPU accelerator
 
-Everything about `src/Sts2.SeedFinder.Gpu`. Split out of `CLAUDE.md` because none of it is
-needed to work on the project, only to work on the accelerator. The one rule that matters
+Everything about `src/Sts2.SeedFinder.Gpu`. None of it is needed to work on the rest of the
+project, only to work on the accelerator. The one rule that matters
 everywhere else is the first paragraph below: it may only NARROW.
 
 **Run `--gpu-verify` after any change to `Core/MegaRandom.cs`, `Core/Rng.cs`,

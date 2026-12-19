@@ -61,7 +61,7 @@ public sealed class ShellWindow : Form
         _webViewAvailable = webViewAvailable;
         _webViewProblem = webViewProblem;
 
-        Text = "StS2 Co-op Seed Finder";
+        Text = "StS2 Seed Finder";
 
         // Assigned here, hidden from the caption in OnHandleCreated. Windows fixes the caption
         // icon about 13px from the window edge while the page's own header starts at 20px, and
@@ -430,7 +430,7 @@ public sealed class ShellWindow : Form
         {
             MessageBox.Show(
                 $"Could not open that link in your browser.\r\n\r\n{ex.Message}",
-                "StS2 Co-op Seed Finder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                "StS2 Seed Finder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }

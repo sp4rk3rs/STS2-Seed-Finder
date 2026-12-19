@@ -1,7 +1,6 @@
 # Verification
 
-What each harness proves and which to reach for. Split out of `CLAUDE.md` because this is
-reference you consult when choosing one, not context needed on every change.
+What each harness proves and which to reach for.
 
 ```
 dotnet run -c Release --project src\Sts2.SeedFinder.Oracle              # vs sts2.dll, no run needed
